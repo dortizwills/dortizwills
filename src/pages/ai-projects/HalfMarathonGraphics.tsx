@@ -12,19 +12,19 @@ export const trainingWeekSteps = (miles: number) => DAILY_STEPS * 7 + miles * ST
 const fmt = (n: number) => `${(n / 1000).toFixed(1)}K`;
 
 export const TrainingPlanPreview = () => (
-  <figure className="mx-auto w-full max-w-md overflow-hidden rounded-lg border border-editorial-line bg-[#0f172a] p-4 text-left text-white shadow-lg">
-    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">Santa Cruz Half · {schedule.length}-week plan</p>
+  <figure className="flex h-full w-full flex-col rounded-lg border border-editorial-line bg-editorial-card p-4 text-left">
+    <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-editorial-muted">Santa Cruz Half · {schedule.length}-week plan</p>
     <div className="mt-3 grid grid-cols-2 gap-1.5">
       {schedule.map((w) => (
-        <div key={w.week} className="flex items-center gap-2 rounded bg-white/5 px-2 py-1 text-[11px]">
+        <div key={w.week} className="flex items-center gap-2 rounded bg-editorial-soft px-2 py-1 text-[11px]">
           <span className="w-5 font-semibold" style={{ color: w.phaseColor }}>{w.week}</span>
-          <span className="flex-1 truncate text-white/80">{w.phase}</span>
+          <span className="flex-1 truncate text-editorial-fg">{w.phase}</span>
           <span className="h-1.5 rounded-full" style={{ width: `${w.totalMiles * 1.5}px`, background: w.phaseColor }} />
-          <span className="w-12 text-right text-white/70">{w.totalMiles.toFixed(1)} mi</span>
+          <span className="w-12 text-right text-editorial-muted">{w.totalMiles.toFixed(1)} mi</span>
         </div>
       ))}
     </div>
-    <figcaption className="mt-3 text-[11px] text-white/50">A preview of the training plan app I built for the race.</figcaption>
+    <figcaption className="mt-3 text-[11px] leading-normal text-editorial-muted">The week-by-week plan inside the training app.</figcaption>
   </figure>
 );
 
@@ -33,11 +33,11 @@ export const StepGrowthChart = () => {
   const max = Math.max(...data.map((d) => d.steps));
   const peak = data.reduce((a, b) => (b.steps > a.steps ? b : a));
   return (
-    <figure className="rounded-lg border border-editorial-line bg-editorial-media p-6">
-      <p className="text-sm font-semibold text-editorial-fg">Weekly steps: from about {fmt(BASELINE_WEEKLY_STEPS)} to {fmt(peak.steps)} at peak</p>
+    <figure className="flex h-full flex-col rounded-lg border border-editorial-line bg-editorial-card p-4">
+      <p className="text-sm font-semibold leading-snug text-editorial-fg">Weekly steps: from about {fmt(BASELINE_WEEKLY_STEPS)} to {fmt(peak.steps)} at peak</p>
       <div className="mt-6 flex h-48 items-end gap-1.5" role="img" aria-label={`Weekly steps grew from about ${BASELINE_WEEKLY_STEPS} before training to ${Math.round(peak.steps)} in week ${peak.week}`}>
         <div className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-          <div className="w-full rounded-t bg-slate-400" style={{ height: `${(BASELINE_WEEKLY_STEPS / max) * 100}%` }} />
+          <div className="w-full rounded-t bg-editorial-muted" style={{ height: `${(BASELINE_WEEKLY_STEPS / max) * 100}%` }} />
           <span className="text-[10px] text-editorial-muted">Before</span>
         </div>
         {data.map((d) => (
@@ -47,7 +47,21 @@ export const StepGrowthChart = () => {
           </div>
         ))}
       </div>
-      <figcaption className="mt-4 text-xs text-editorial-muted">Training weeks = {DAILY_STEPS.toLocaleString()} everyday steps × 7 + {STEPS_PER_MILE.toLocaleString()} steps per planned mile.</figcaption>
+      <figcaption className="mt-4 text-xs leading-normal text-editorial-muted">Training weeks = {DAILY_STEPS.toLocaleString()} everyday steps × 7 + {STEPS_PER_MILE.toLocaleString()} steps per planned mile.</figcaption>
     </figure>
   );
 };
+
+export const TrainingPlanStory = () => (
+  <div className="rounded-xl border border-editorial-line bg-editorial-soft p-4 md:p-5">
+    <div className="mb-4">
+      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-editorial-accent">The plan in practice</p>
+      <h3 className="mt-2 text-xl font-medium leading-snug text-editorial-fg">Weekly mileage became everyday movement</h3>
+      <p className="mt-2 text-sm leading-relaxed text-editorial-muted">The app guided each week's distance; the step chart shows how that training added to my normal routine.</p>
+    </div>
+    <div className="grid items-stretch gap-4 xl:grid-cols-2">
+      <TrainingPlanPreview />
+      <StepGrowthChart />
+    </div>
+  </div>
+);

@@ -12,6 +12,10 @@
 
 ## Half-marathon portfolio
 
+- [ ] Replace the case-study lead image with the supplied race banner.
+- [ ] Add a nine-photo auto-scrolling race gallery with manual controls.
+- [ ] Combine the training-plan preview and step chart in What I Did; rename and reposition the app link.
+- [ ] Verify gallery controls, image loading, and desktop/mobile layout.
 - [x] Present both plans as tilted, mutually exclusive expandable cards with truthful quick stats.
 - [x] Match Santa Cruz workout cards and tutorial viewer to the current plan.
 - [x] Include the finish photo and course map; verify desktop/mobile selection and saved progress.
