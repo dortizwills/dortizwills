@@ -45,7 +45,7 @@ const About = () => {
 
   return (
     <div className="pt-16">
-      <main className="max-w-[1600px] mx-auto px-4 md:px-8 py-16">
+      <main className="max-w-content mx-auto px-4 md:px-8 py-16">
         <h1 className="font-heading text-5xl md:text-6xl font-medium mb-12 text-editorial-fg">About Me</h1>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-16">

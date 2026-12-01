@@ -36,7 +36,7 @@ const TopNavigation: FC = () => {
     <>
       {/* Desktop Navigation */}
       <nav className="hidden md:flex fixed top-0 left-0 w-full bg-editorial-bg/95 backdrop-blur-sm border-b border-editorial-line z-50" style={{ height: '64px' }}>
-        <div className="flex items-center justify-between w-full max-w-[1600px] mx-auto px-8">
+        <div className="flex items-center justify-between w-full px-8">
           <Link to="/" className="flex items-center gap-3">
             <img 
               src={logoFull} 

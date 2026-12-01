@@ -115,7 +115,7 @@ export const ProjectNavigation = ({ current }: { current: string }) => {
 };
 
 export const CaseStudyShell = ({ children }: { children: ReactNode }) => (
-  <main className="mx-auto max-w-[1600px] px-4 pb-16 pt-16 md:px-8">{children}</main>
+  <main className="mx-auto max-w-content px-4 pb-16 pt-16 md:px-8">{children}</main>
 );
 
 export interface GalleryShot { src: string; alt: string; caption: string }

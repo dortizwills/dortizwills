@@ -28,7 +28,7 @@ export default function RoomScanner() {
     } catch (error) { setStatus(error instanceof Error ? error.message : 'The scan could not be completed.'); }
     finally { setBusy(false); }
   };
-  return <main className="mx-auto max-w-[1600px] px-4 py-10 md:px-8">
+  return <main className="mx-auto max-w-content px-4 py-10 md:px-8">
     <h1 className="font-heading text-4xl font-semibold md:text-5xl">Room Scanner</h1>
     <section className="mt-6 border-t border-border py-6">
       <h2 className="font-heading text-xl font-semibold">Live spatial scan</h2>

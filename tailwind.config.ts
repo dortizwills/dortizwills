@@ -18,6 +18,10 @@ export default {
 			}
 		},
 		extend: {
+			maxWidth: {
+				// Page content width: 1080 on-screen px, compensating for the root --site-scale zoom
+				content: 'calc(1080px / var(--site-scale, 1))',
+			},
 			screens: {
 				'custom': '680px',
 			},

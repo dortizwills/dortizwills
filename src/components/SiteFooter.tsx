@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 const SiteFooter: FC = () => (
   <footer className="border-t border-editorial-line">
-    <div className="mx-auto max-w-[1600px] px-4 py-12 md:px-8">
+    <div className="mx-auto max-w-content px-4 py-12 md:px-8">
       <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
         <div>
           <h2 className="mb-2 text-lg font-medium text-editorial-fg">Daniel Ortiz-Wills</h2>
