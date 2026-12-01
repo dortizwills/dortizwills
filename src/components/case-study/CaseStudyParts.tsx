@@ -43,7 +43,7 @@ export const CaseStudySection = ({ title, label, children }: { title: string; la
         <span className="rounded-full border border-editorial-line px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-editorial-muted">{label}</span>
       )}
     </div>
-    <div className="max-w-2xl space-y-5 text-lg leading-relaxed text-editorial-muted">{children}</div>
+    <div className="min-w-0 max-w-2xl space-y-5 text-lg leading-relaxed text-editorial-muted">{children}</div>
   </section>
 );
 

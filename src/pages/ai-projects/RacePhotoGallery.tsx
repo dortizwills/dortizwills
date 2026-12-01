@@ -12,7 +12,7 @@ import race07 from '@/assets/santa-cruz-race-pov-07.jpeg.asset.json';
 import race08 from '@/assets/santa-cruz-race-pov-08.jpeg.asset.json';
 
 const photos = [
-  { src: finish.url, alt: 'Daniel crossing the finish line at the Santa Cruz Half Marathon', caption: 'Crossing the finish line' },
+  { src: finish.url, alt: 'Daniel crossing the finish line at the Santa Cruz Half Marathon', caption: 'Crossing the finish line', objectPosition: 'center top' },
   { src: race01.url, alt: 'Daniel and a friend smiling together during the race', caption: 'Sharing the miles' },
   { src: race02.url, alt: 'Daniel taking a selfie with other runners behind him on the course', caption: 'Out on the course' },
   { src: race03.url, alt: 'Daniel and a supporter smiling near the race course', caption: 'Race-day encouragement' },
@@ -25,6 +25,7 @@ const photos = [
 
 const RacePhotoGallery = () => {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const scrollTimerRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isInteracting, setIsInteracting] = useState(false);
@@ -39,7 +40,8 @@ const RacePhotoGallery = () => {
     const slide = viewport?.children[nextIndex] as HTMLElement | undefined;
     if (viewport && slide) {
       const left = viewport.scrollLeft + slide.getBoundingClientRect().left - viewport.getBoundingClientRect().left;
-      viewport.scrollTo({ left, behavior: manual ? 'smooth' : 'smooth' });
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      viewport.scrollTo({ left, behavior: reducedMotion ? 'auto' : 'smooth' });
     }
     setActiveIndex(nextIndex);
     if (manual) setIsPlaying(false);
@@ -52,20 +54,27 @@ const RacePhotoGallery = () => {
   }, [activeIndex, isInteracting, isPlaying, showPhoto]);
 
   const updateActivePhoto = () => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    const viewportLeft = viewport.getBoundingClientRect().left;
-    const slides = Array.from(viewport.children) as HTMLElement[];
-    const closest = slides.reduce((best, slide, index) => {
-      const distance = Math.abs(slide.getBoundingClientRect().left - viewportLeft);
-      return distance < best.distance ? { index, distance } : best;
-    }, { index: 0, distance: Number.POSITIVE_INFINITY });
-    setActiveIndex(closest.index);
+    if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current);
+    scrollTimerRef.current = window.setTimeout(() => {
+      const viewport = viewportRef.current;
+      if (!viewport) return;
+      const viewportLeft = viewport.getBoundingClientRect().left;
+      const slides = Array.from(viewport.children) as HTMLElement[];
+      const closest = slides.reduce((best, slide, index) => {
+        const distance = Math.abs(slide.getBoundingClientRect().left - viewportLeft);
+        return distance < best.distance ? { index, distance } : best;
+      }, { index: 0, distance: Number.POSITIVE_INFINITY });
+      setActiveIndex(closest.index);
+    }, 120);
   };
+
+  useEffect(() => () => {
+    if (scrollTimerRef.current) window.clearTimeout(scrollTimerRef.current);
+  }, []);
 
   return (
     <section
-      className="mt-10"
+      className="mt-10 w-full min-w-0"
       aria-label="Race day photo gallery"
       aria-roledescription="carousel"
       onMouseEnter={() => setIsInteracting(true)}
@@ -104,6 +113,7 @@ const RacePhotoGallery = () => {
                 src={assetUrl(photo.src)}
                 alt={photo.alt}
                 className="h-full w-full object-cover"
+                style={{ objectPosition: photo.objectPosition ?? 'center' }}
                 loading={index < 2 ? 'eager' : 'lazy'}
               />
             </div>
