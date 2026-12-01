@@ -12,3 +12,5 @@
 - Render uploaded room images as aspect-correct planes positioned by surface raycasts, not textured furniture boxes.
 - Keep training history in separate browser-storage keys from active training and archive immutable workout/check-off snapshots, so reviewing prior plans never changes the active plan.
 - Keep training-plan selection in one nullable plan ID and share tutorial cards/player across active and archived views, so only one plan expands and tutorial behavior stays consistent.
+- Use Embla with its auto-scroll plugin for the race gallery, so continuous motion, seamless looping and manual snapping share one scroll engine.
+- Apply global visual scaling with the root CSS scale token and native CSS zoom, so fixed-pixel and rem-based elements shrink together without breaking document flow.

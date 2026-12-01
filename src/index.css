@@ -194,6 +194,11 @@
 }
 
 @layer base {
+  html {
+    --site-scale: 0.8;
+    zoom: var(--site-scale);
+  }
+
   * {
     @apply border-border;
   }

@@ -12,6 +12,10 @@
 
 ## Half-marathon portfolio
 
+- [ ] Make race photos scroll continuously in a seamless loop, pause on hover, and snap with manual navigation.
+- [ ] Stack the plan preview above its chart at all screen sizes.
+- [ ] Reduce the entire site's visual scale to 80% and verify desktop/mobile behavior.
+
 - [x] Replace the case-study lead image with the supplied race banner.
 - [x] Add a nine-photo auto-scrolling race gallery with manual controls.
 - [x] Combine the training-plan preview and step chart in What I Did; rename and reposition the app link.

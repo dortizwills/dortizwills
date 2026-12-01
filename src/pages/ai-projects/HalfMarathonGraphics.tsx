@@ -59,7 +59,7 @@ export const TrainingPlanStory = () => (
       <h3 className="mt-2 text-xl font-medium leading-snug text-editorial-fg">Weekly mileage became everyday movement</h3>
       <p className="mt-2 text-sm leading-relaxed text-editorial-muted">The app guided each week's distance; the step chart shows how that training added to my normal routine.</p>
     </div>
-    <div className="grid items-stretch gap-4 xl:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-1 items-stretch gap-4">
       <TrainingPlanPreview />
       <StepGrowthChart />
     </div>
