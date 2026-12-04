@@ -23,17 +23,23 @@ export const ProjectHero = ({ eyebrow, title, summary, details }: {
   </header>
 );
 
-export const MetricGrid = ({ metrics }: { metrics: Metric[] }) => (
-  <section className="grid grid-cols-2 gap-x-8 gap-y-10 border-y border-editorial-line py-12 lg:grid-cols-4" aria-label="Key metrics">
-    {metrics.map((m) => (
-      <div key={m.label}>
-        <p className="text-4xl font-medium text-editorial-fg md:text-5xl">{m.value}</p>
-        <p className="mt-3 font-medium text-editorial-fg">{m.label}</p>
-        {m.note && <p className="mt-1 text-sm text-editorial-muted">{m.note}</p>}
-      </div>
-    ))}
+export const MetricGrid = ({ metrics, title }: { metrics: Metric[]; title?: string }) => {
+  const wide = metrics.some((m) => m.value.length > 10);
+  return (
+  <section className="border-y border-editorial-line py-12" aria-label={title ?? 'Key metrics'}>
+    {title && <h2 className="mb-8 text-2xl font-medium text-editorial-fg md:text-3xl">{title}</h2>}
+    <div className={metrics.length === 3 ? 'grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-3' : 'grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4'}>
+      {metrics.map((m) => (
+        <div key={m.label}>
+          <p className={`font-medium text-editorial-fg ${wide ? 'text-3xl md:text-4xl' : 'text-4xl md:text-5xl'}`}>{m.value}</p>
+          <p className="mt-3 font-medium text-editorial-fg">{m.label}</p>
+          {m.note && <p className="mt-1 text-sm text-editorial-muted">{m.note}</p>}
+        </div>
+      ))}
+    </div>
   </section>
-);
+  );
+};
 
 export const CaseStudySection = ({ title, label, children }: { title: string; label?: string; children: ReactNode }) => (
   <section className="grid gap-6 py-16 md:grid-cols-[1fr_2fr] md:gap-12">

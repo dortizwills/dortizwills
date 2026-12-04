@@ -19,11 +19,10 @@ const HalfMarathonCaseStudy = () => (
     />
     <MediaBlock src={marathonBanner.url} alt="Santa Cruz Half Marathon summary showing an 11:09 per-mile pace, 200.1 training miles, and the 17-week training plan" />
     <div className="mt-16">
-      <MetricGrid metrics={[
-        { value: '0', label: 'Prior running experience', note: 'Started from scratch' },
-        { value: '18', label: 'Weeks of training', note: 'Base, build, peak, taper' },
-        { value: '13.1', label: 'Miles completed', note: 'Santa Cruz Half Marathon' },
-        { value: '<12:00', label: 'Pace per mile', note: 'Race-day finish pace' },
+      <MetricGrid title="Metrics" metrics={[
+        { value: '0.5\u00a0miles → 13.3\u00a0miles', label: 'Ran without stops in a single session' },
+        { value: '0 → 3', label: 'Training plan adopters' },
+        { value: '16:00 → 11:09', label: 'Pace per mile' },
       ]} />
     </div>
     <CaseStudySection title="The Problem">
@@ -46,7 +45,7 @@ const HalfMarathonCaseStudy = () => (
       <RacePhotoGallery />
     </CaseStudySection>
     <CaseStudySection title="What's Next">
-      <p>I archived the completed plan and built a new 17-week plan targeting a 10:40 per mile personal record, with both plans side by side so the progress is easy to compare.</p>
+      <p>I archived the completed plan and built a new 17-week plan targeting below 10:00 per mile personal record, with both plans side by side so the progress is easy to compare.</p>
     </CaseStudySection>
     <ProjectNavigation current="/ai-projects/half-marathon-case-study" />
   </CaseStudyShell>
