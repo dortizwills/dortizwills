@@ -1,3 +1,4 @@
+import insuranceBanner from '@/assets/hivey-insurance-banner.png.asset.json';
 import s05 from '@/assets/hivey-05-event-creation-layout-templates.png.asset.json';
 import s06 from '@/assets/hivey-06-event-creation-categories-fees.png.asset.json';
 import s07 from '@/assets/hivey-07-event-creation-compliance-docs.png.asset.json';
@@ -15,7 +16,7 @@ const VendorInsurance = () => (
         { label: 'Collaborators', value: 'Product · Engineering · Vertical Insure' },
       ]}
     />
-    <MediaBlock />
+    <MediaBlock src={insuranceBanner.url} alt="Hivey vendor liability insurance screen on a laptop beside a Hivey mug" />
     <MetricGrid metrics={[
       { value: '$12K', label: 'Projected insurance revenue', note: 'Modeled at 60% adoption across +4,000 vendors' },
       { value: '10%', label: 'Revenue share secured', note: 'Versus 8% if the deadline was missed' },

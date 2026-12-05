@@ -1,4 +1,4 @@
-import hiveyInsurance from '@/assets/hivey-05-event-creation-layout-templates.png.asset.json';
+import hiveyInsurance from '@/assets/hivey-insurance-card.png.asset.json';
 import hiveyCheckout from '@/assets/hivey-01-event-day-overview.png.asset.json';
 import hiveyOnboarding from '@/assets/hivey-08-onboarding-start.png.asset.json';
 import santaCruzFinish from '@/assets/santa-cruz-finish.png.asset.json';
