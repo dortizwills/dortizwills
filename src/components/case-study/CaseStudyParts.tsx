@@ -126,8 +126,10 @@ export const CaseStudyShell = ({ children }: { children: ReactNode }) => (
 export interface GalleryShot { src: string; alt: string; caption: string }
 
 /** Captioned screenshot sequence. Pointer URLs resolve against the Lovable-hosted origin so they also load on external hosting. */
-export const ScreenshotGallery = ({ title, intro, shots, variant = 'desktop', cropAspect, embedded }: {
+export const ScreenshotGallery = ({ title, intro, shots, variant = 'desktop', cropAspect, embedded, captions = true }: {
   title: string; intro?: string; shots: GalleryShot[]; variant?: 'mobile' | 'desktop';
+  /** Show numbered captions under each image. */
+  captions?: boolean;
   /** Crop every image from the bottom to this width/height ratio so they share one height. */
   cropAspect?: string;
   /** Render without its own section heading/border, e.g. inside another section. */
@@ -145,15 +147,17 @@ export const ScreenshotGallery = ({ title, intro, shots, variant = 'desktop', cr
                 className={cropAspect ? 'w-full object-cover object-top' : 'w-full'}
                 style={cropAspect ? { aspectRatio: cropAspect } : undefined} />
             </div>
-            <figcaption className="mt-3 text-sm text-editorial-muted">
-              <span className="mr-2 font-semibold text-editorial-accent">{String(i + 1).padStart(2, '0')}</span>{s.caption}
-            </figcaption>
+            {captions && (
+              <figcaption className="mt-3 text-sm text-editorial-muted">
+                <span className="mr-2 font-semibold text-editorial-accent">{String(i + 1).padStart(2, '0')}</span>{s.caption}
+              </figcaption>
+            )}
           </figure>
         </li>
       ))}
     </ol>
   );
-  if (embedded) return <div className="mt-10" aria-label={title}>{list}</div>;
+  if (embedded) return <div className={captions ? 'mt-10' : 'pb-16'} aria-label={title}>{list}</div>;
   return (
     <section className="border-t border-editorial-line py-16" aria-label={title}>
       <div className="mb-10 max-w-3xl">
