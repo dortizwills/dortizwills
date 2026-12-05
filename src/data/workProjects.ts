@@ -1,5 +1,4 @@
 import hiveyInsurance from '@/assets/hivey-insurance-card.png.asset.json';
-import hiveyCheckout from '@/assets/hivey-01-event-day-overview.png.asset.json';
 import hiveyOnboarding from '@/assets/hivey-08-onboarding-start.png.asset.json';
 import santaCruzFinish from '@/assets/santa-cruz-finish.png.asset.json';
 import mobileAppConcepts from '@/assets/mobile-app-concepts.png.asset.json';
@@ -15,8 +14,7 @@ export interface WorkProject {
 }
 
 export const hiveyProjects: WorkProject[] = [
-  { title: 'Embedded Vendor Insurance & Compliance', description: 'Insurance adoption tripled from 20% to 60% in one month by building coverage into event registration.', path: '/product-designs/hivey/vendor-insurance', image: assetUrl(hiveyInsurance.url), meta: 'Hivey · Product Design' },
-  { title: 'Enterprise Partnership & Checkout Architecture', description: 'An enterprise partnership turned into a reusable checkout system, increasing ARR by 22%.', path: '/product-designs/hivey/enterprise-checkout', image: assetUrl(hiveyCheckout.url), meta: 'Hivey · Product Strategy & Design' },
+  { title: 'Enterprise Partnership: Checkout & Embedded Insurance', description: 'One enterprise customer\'s requests became a reusable checkout system and built-in vendor insurance, increasing ARR by 22% and tripling insurance adoption.', path: '/product-designs/hivey/enterprise-partnership', image: assetUrl(hiveyInsurance.url), meta: 'Hivey · Product Strategy & Design' },
   { title: 'Self-Service Onboarding & Automated Engagement', description: 'Onboarding redesigned so new hosts launch a live event without a support call.', path: '/product-designs/hivey/self-service-onboarding', image: assetUrl(hiveyOnboarding.url), meta: 'Hivey · Product Design' },
 ];
 

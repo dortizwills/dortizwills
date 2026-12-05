@@ -1,5 +1,5 @@
 import { FC, useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import Index from './pages/Index';
 import About from './pages/About';
 import Contact from './pages/Contact';
@@ -26,8 +26,7 @@ import CaseStudies from './pages/graphic-designs/CaseStudies';
 // UX/UI Designs inner pages
 import AdherePlus from './pages/AdherePlus';
 import GrammyMuseum from './pages/GrammyMuseum';
-import VendorInsurance from './pages/hivey/VendorInsurance';
-import EnterpriseCheckout from './pages/hivey/EnterpriseCheckout';
+import EnterprisePartnership from './pages/hivey/EnterprisePartnership';
 import SelfServiceOnboarding from './pages/hivey/SelfServiceOnboarding';
 import RoomScanner from './pages/lab/RoomScanner';
 import HalfMarathonCaseStudy from './pages/ai-projects/HalfMarathonCaseStudy';
@@ -64,8 +63,9 @@ const AppContent: FC = () => {
           <Route path="/mobile-apps" element={<MobileApps />} />
           <Route path="/product-designs/mobile-apps" element={<MobileApps />} />
           <Route path="/product-designs/grammy-museum" element={<GrammyMuseum />} />
-          <Route path="/product-designs/hivey/vendor-insurance" element={<VendorInsurance />} />
-          <Route path="/product-designs/hivey/enterprise-checkout" element={<EnterpriseCheckout />} />
+          <Route path="/product-designs/hivey/enterprise-partnership" element={<EnterprisePartnership />} />
+          <Route path="/product-designs/hivey/vendor-insurance" element={<Navigate to="/product-designs/hivey/enterprise-partnership" replace />} />
+          <Route path="/product-designs/hivey/enterprise-checkout" element={<Navigate to="/product-designs/hivey/enterprise-partnership" replace />} />
           <Route path="/product-designs/hivey/self-service-onboarding" element={<SelfServiceOnboarding />} />
           <Route path="/ai-projects/half-marathon-case-study" element={<HalfMarathonCaseStudy />} />
           <Route path="/graphic-designs" element={<MarketingDesigns />} />
