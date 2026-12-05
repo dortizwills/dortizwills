@@ -41,16 +41,15 @@ const EnterprisePartnership = () => (
     <CaseStudySection title="What I Did">
       <div className="space-y-10">
         <Decision number="01" title="Separated the requests into three groups" body="Partner-specific needs that closed the deal, conflicting priorities that had to be reordered so no other commitments slipped, and platform-level patterns worth reusing across Hivey." />
-        <Decision number="02" title="Rebuilt checkout around reusable payment patterns" body="I established one consistent transaction experience across the app: restructured season passes, standardized booth fees and commission payments, and configurable fee processes built on Stripe Embedded Elements." />
-        <Decision number="03" title="Standardized business data" body="I helped define a consistent business and address structure that works for independent makers, pop-up businesses, and cottage-food vendors. Licensing for pop-up vendors varies, so the system had to handle both business and personal addresses." />
-        <Decision number="04" title="Removed the insurance landing page" body="Data showed the biggest drop-off happened before vendors ever saw a quote, because a skip button came first. Vendors chose to provide insurance later but never uploaded it before their event, so our first event reached only 20% adoption, barely better than before." />
-        <Decision number="05" title="Tightened the compliance guardrails" body="Vendors can no longer skip. They either buy coverage through a quote or upload their existing proof of insurance. Once every vendor saw a quote, they began using the integrated coverage or actually uploading their own." />
-        <Decision number="06" title="Balanced speed with architecture" body="Every design had to answer three questions so we could secure the contract. Does it solve the partner's immediate request? Can Engineering ship it on the agreed timeline, or should we reduce scope? How does the pattern support future customers?" />
+        <Decision number="02" title="Balanced speed with architecture" body="Every design had to answer three questions so we could secure the contract. Does it solve the partner's immediate request? Can Engineering ship it on the agreed timeline, or should we reduce scope? How does the pattern support future customers?" />
+        <Decision number="03" title="Rebuilt checkout around reusable payment patterns" body="I established one consistent transaction experience across the app: restructured season passes, standardized booth fees and commission payments, and configurable fee processes built on Stripe Embedded Elements." />
+        <Decision number="04" title="Standardized business data" body="I helped define a consistent business and address structure that works for independent makers, pop-up businesses, and cottage-food vendors. Licensing for pop-up vendors varies, so the system had to handle both business and personal addresses." />
       </div>
     </CaseStudySection>
 
     <ScreenshotGallery
       title="New event creation"
+      intro="Decisions 03 and 04 in the product: hosts set up layouts, vendor categories and fees, and required documents in one consistent event-creation flow."
       shots={[
         { src: s05.url, alt: 'Create New Event step for choosing a layout and templates', caption: 'Layout and templates' },
         { src: s06.url, alt: 'Create New Event step for setting vendor categories and fees', caption: 'Vendor categories and fees' },
@@ -58,9 +57,25 @@ const EnterprisePartnership = () => (
       ]}
     />
 
+    <CaseStudySection title="Built-In Insurance">
+      <div className="space-y-10">
+        <Decision number="05" title="Removed the insurance landing page" body="Data showed the biggest drop-off happened before vendors ever saw a quote, because a skip button came first. Vendors chose to provide insurance later but never uploaded it before their event, so our first event reached only 20% adoption, barely better than before." />
+        <Decision number="06" title="Tightened the compliance guardrails" body="Vendors can no longer skip. They either buy coverage through a quote or upload their existing proof of insurance. Once every vendor saw a quote, they began using the integrated coverage or actually uploading their own." />
+      </div>
+    </CaseStudySection>
+
     <ScreenshotGallery
-      title="Enterprise requests we answered"
-      intro="These screens show day-of vendor operations in the Hivey mobile app: the operational requests the enterprise customer brought, answered through the platform."
+      title="Vendor insurance integration"
+      intro="Decisions 05 and 06 in the product: vendors see a quote alongside the upload option, and hosts choose which vendor categories must carry insurance and what coverage counts."
+      shots={[
+        { src: '/lovable-uploads/hivey/vendor-insurance-options.png', alt: 'Vendor Liability Insurance screen offering to upload an existing certificate or purchase a policy with a quote', caption: 'Vendor view: upload a certificate or buy a compliant policy' },
+        { src: '/lovable-uploads/hivey/host-insurance-requirements.png', alt: 'Host settings for requiring certificate of insurance collection by vendor category and configuring coverage requirements', caption: 'Host view: require insurance by vendor category' },
+      ]}
+    />
+
+    <ScreenshotGallery
+      title="Day-of event management"
+      intro="On event day, hosts manage booths from the Hivey mobile app: check-in progress, arrival instructions, a color-coded booth map, and role-based access for staff and volunteers."
       variant="mobile"
       shots={[
         { src: s01.url, alt: 'Hivey mobile event-day overview showing vendor check-in progress', caption: 'Event-day overview with check-in progress' },

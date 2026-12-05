@@ -135,7 +135,7 @@ export const ScreenshotGallery = ({ title, intro, shots, variant = 'desktop', cr
 }) => {
   const list = (
     <ol className={variant === 'mobile'
-      ? 'grid grid-cols-2 gap-6 lg:grid-cols-4'
+      ? 'grid grid-cols-2 gap-6 md:grid-cols-4'
       : 'grid gap-8 md:grid-cols-2'}>
       {shots.map((s, i) => (
         <li key={s.src}>
