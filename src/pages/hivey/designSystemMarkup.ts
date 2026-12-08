@@ -118,6 +118,7 @@ export const designSystemMarkup = `<header class="wrap hero">
     <h2>Nine type styles, one family, three breakpoints</h2>
     <p>Inter carries everything. Headings step down at tablet and mobile, and every button label shares one size so actions read the same everywhere.</p>
   </div>
+  <div class="found">
   <div class="typ">
     <div class="tr"><div class="nm">H1<small>Page titles</small></div><div class="sp" style="font-size:28px;font-weight:700">Events Dashboard</div><div class="rs">28 / 26 / 22 · Bold</div></div>
     <div class="tr"><div class="nm">H2<small>Card and section</small></div><div class="sp" style="font-size:22px;font-weight:700">Vendor Payments</div><div class="rs">22 / 20 / 18 · Bold</div></div>
@@ -133,6 +134,7 @@ export const designSystemMarkup = `<header class="wrap hero">
     <div class="panel"><h3>4px spacing grid</h3><p>Gaps, padding and gutters all come from one scale.</p><div class="bars"><i style="height:12%"></i><i style="height:22%"></i><i style="height:32%"></i><i style="height:45%"></i><i style="height:58%"></i><i style="height:72%"></i><i style="height:86%"></i><i style="height:100%"></i></div></div>
     <div class="panel"><h3>Radius ladder</h3><p>Chips, controls, cards, modals.</p><div class="rad"><div><i style="border-radius:4px"></i><span>4</span></div><div><i style="border-radius:6px"></i><span>6</span></div><div><i style="border-radius:8px"></i><span>8</span></div><div><i style="border-radius:16px"></i><span>16</span></div></div></div>
     <div class="panel"><h3>One shadow</h3><p>Every card uses it, and it deepens on hover.</p><div class="shd">Hover me</div></div>
+  </div>
   </div>
 </div></section>
 
