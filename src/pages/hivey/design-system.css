@@ -226,3 +226,25 @@
 .hds .ba .lbl{top:auto}
 .hds ul{list-style:disc}
 .hds li::marker{color:var(--mute)}
+
+/* Implemented products are editorial bands, distinct from exploratory rows. */
+.hds{--product-compliance-surface:#F0F7F2;--product-compliance-accent:#237044;--product-host-surface:#111827;--product-host-ink:#FFFFFF;--product-host-muted:#D1D5DB}
+.hds .implemented-product{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);align-items:center;gap:40px;margin:36px 0;padding:40px 32px;border-top:3px solid var(--blue);background:var(--tint)}
+.hds .implemented-product h3{font-size:28px;line-height:1.15;margin-bottom:16px;letter-spacing:0}
+.hds .product-status{display:block;font-size:12px;font-weight:600;color:var(--blue);margin-bottom:16px}
+.hds .implemented-product ul{padding-left:18px;margin:16px 0 0}
+.hds .implemented-product li{font-size:15px;margin-bottom:8px}
+.hds .implemented-product figure{margin:0}
+.hds .implemented-insurance{background:var(--product-compliance-surface);border-color:var(--product-compliance-accent);grid-template-columns:minmax(0,7fr) minmax(0,4fr)}
+.hds .implemented-insurance .product-status{color:var(--product-compliance-accent)}
+.hds .implemented-insurance .product-copy{grid-column:2;grid-row:1}
+.hds .implemented-insurance figure{grid-column:1;grid-row:1}
+.hds .implemented-onboarding{background:var(--card);border-color:var(--ink)}
+.hds .implemented-onboarding .product-status{color:var(--mute)}
+.hds .implemented-host{background:var(--product-host-surface);color:var(--product-host-ink);border-color:var(--product-host-surface);grid-template-columns:minmax(0,1fr)}
+.hds .implemented-host .product-copy{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:40px}
+.hds .implemented-host .product-status{grid-column:1/-1;color:var(--product-host-muted)}
+.hds .implemented-host h3{grid-column:1;grid-row:2/4}
+.hds .implemented-host p,.hds .implemented-host ul{grid-column:2}
+.hds .implemented-host figcaption,.hds .implemented-host li::marker{color:var(--product-host-muted)}
+@media(max-width:860px){.hds .implemented-product{grid-template-columns:minmax(0,1fr);gap:24px;padding:28px 20px}.hds .implemented-insurance .product-copy,.hds .implemented-insurance figure{grid-column:auto;grid-row:auto}.hds .implemented-host .product-copy{display:block}}

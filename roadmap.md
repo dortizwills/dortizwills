@@ -41,3 +41,7 @@
 - [x] Add four-corner capture with measured room-shell fallback, explicitly not automatic reconstruction.
 - [ ] Reconstruct actual geometry automatically from four corner photos (requires a validated reconstruction service; four views alone do not guarantee enough overlap).
 - [x] Allow aspect-correct image uploads to be placed and moved on room surfaces; verified in browser on desktop and phone sizes.
+## Hivey implemented products
+
+- [x] Present the four implemented products separately from explorations with distinct visual sections.
+- [x] Verify the design-system page at desktop and mobile widths.

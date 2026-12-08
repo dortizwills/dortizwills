@@ -3,7 +3,7 @@
 export const designSystemMarkup = `<header class="wrap hero">
   <div class="kicker">Hivey · Founding Product Designer</div>
   <h1>One system for a growing marketplace platform</h1>
-  <p class="lede">I redesigned Hivey's design system from the tokens up, turned it into a coded component library, and used it to design the new products the business was launching next.</p>
+  <p class="lede">I redesigned Hivey's design system from the tokens up, turned it into a coded component library, and used it to design and implement new products in the platform.</p>
   <div class="meta">
     <div><b>Role</b><span>Founding Product Designer</span></div>
     <div><b>Scope</b><span>Design system, host web app, new web and mobile products</span></div>
@@ -215,7 +215,7 @@ export const designSystemMarkup = `<header class="wrap hero">
   <div class="kicker">From Figma to code</div>
   <h2>A component library that keeps people, and AI tools, on-system</h2>
   <p style="margin-top:20px">Tokens are exported from Figma into CSS and JSON, and every component exists in code with typed props and a short usage note. Lint rules flag raw hex colors, raw pixel values and off-system fonts, so drift gets caught in review instead of in production.</p>
-  <p>Each component also carries a plain-language prompt file. That lets AI design and coding tools generate new Hivey screens that already follow the rules, which is how the new products below were prototyped quickly.</p>
+  <p>Each component also carries a plain-language prompt file. That lets AI design and coding tools generate new Hivey screens that already follow the rules, supporting iteration on the products implemented below.</p>
   <div class="stat">
     <div><b>21</b><span>coded components across buttons, forms, feedback, layout and navigation</span></div>
     <div><b>9</b><span>type styles in one scale, responsive across three breakpoints</span></div>
@@ -247,14 +247,14 @@ export const designSystemMarkup = `<header class="wrap hero">
 
 
 <section><div class="wrap">
-  <div class="kicker">New products</div>
-  <h2>New products, designed on the same foundation</h2>
-  <p style="margin-top:20px">With the system in place, new features could be explored in several directions quickly and still feel native, on the web and on a phone.</p>
+  <div class="kicker">Implemented products</div>
+  <h2>One foundation, four products implemented in Hivey</h2>
+  <p style="margin-top:20px">I designed these products as part of the design system update and brought them into Hivey. From event-day operations to host setup and vendor discovery, each uses the shared components and rules in the actual product—not just as an exploration.</p>
 
-  <div class="feature">
-    <div>
-      <span class="tagline">New mobile product</span>
-      <h3>Event Check-in</h3>
+  <article class="implemented-product implemented-checkin" aria-labelledby="implemented-checkin">
+    <div class="product-copy">
+      <span class="product-status">Implemented · Event operations</span>
+      <h3 id="implemented-checkin">Event Check-in</h3>
       <p>Event-day check-in for the people actually standing at the market. Separate logins for owners, day-of managers and volunteers, each unlocked for the right window of time. The same flow is the groundwork for accepting SNAP benefits.</p>
       <ul>
         <li>Role-based sign in with access windows: owners always, day-of managers 72 hours before, volunteers 2 hours before and after.</li>
@@ -267,8 +267,26 @@ export const designSystemMarkup = `<header class="wrap hero">
       <div class="phone"><img src="/lovable-uploads/hivey-design-system/checkin-overview.png" alt="Check-in overview with arrived, waiting, late and flagged counts and a vendor list" loading="lazy"></div>
       <div class="phone"><img src="/lovable-uploads/hivey-design-system/checkin-arrival.png" alt="Arrival instructions tab with load-in times and rules" loading="lazy"></div>
     </div>
-  </div>
+  </article>
 
+  <article class="implemented-product implemented-insurance" aria-labelledby="implemented-insurance">
+    <div class="product-copy"><span class="product-status">Implemented · Vendor compliance</span><h3 id="implemented-insurance">Vendor Insurance Coverage</h3><p>I integrated coverage requirements into event creation and policy purchasing into vendor checkout, using the updated system to connect host requirements with vendor compliance.</p><ul><li>Common or custom coverage requirements.</li><li>Requirements tailored to vendor categories.</li><li>A compliant policy available at checkout.</li></ul></div>
+    <figure><img class="shot" src="/lovable-uploads/hivey-design-system/insurance.webp" alt="Insurance requirements setup with common or custom requirements and vendor categories" loading="lazy"><figcaption>Coverage requirements built into the host's event setup.</figcaption></figure>
+  </article>
+  <article class="implemented-product implemented-onboarding" aria-labelledby="implemented-onboarding">
+    <div class="product-copy"><span class="product-status">Implemented · Host activation</span><h3 id="implemented-onboarding">Self-service Account Onboarding</h3><p>I implemented a guided setup flow before the dashboard, bringing the steps a host needs to launch into one consistent experience.</p><ul><li>Payment processing and account setup.</li><li>Vendor and booth types, required documents and applications.</li><li>Shared components and navigation patterns that stay consistent as steps change.</li></ul></div>
+    <figure><img class="shot" src="/lovable-uploads/hivey-design-system/onboarding.webp" alt="Welcome to Hivey onboarding checklist with payment processing step expanded" loading="lazy"><figcaption>A guided checklist connects account setup to the host dashboard.</figcaption></figure>
+  </article>
+  <article class="implemented-product implemented-host" aria-labelledby="implemented-host">
+    <div class="product-copy"><span class="product-status">Implemented · Vendor discovery</span><h3 id="implemented-host">Public Host Page</h3><p>I implemented a shareable page that brings a host's events together, extending the design system beyond the dashboard into the vendor-facing experience.</p><ul><li>Recurring markets and one-day events in one place.</li><li>Visible application status for each event.</li><li>One link for vendors to find and apply to a host's events.</li></ul></div>
+    <figure><img class="shot" src="/lovable-uploads/hivey-design-system/host-page.webp" alt="Public host page listing recurring markets and one-day events with confirmed application status" loading="lazy"><figcaption>A public destination for discovering a host's markets and events.</figcaption></figure>
+  </article>
+  <p class="note">Screens use sample data. Business names, people and locations are placeholders.</p>
+</div></section>
+<section><div class="wrap">
+  <div class="kicker">Further explorations</div>
+  <h2>Additional directions built on the system</h2>
+  <p style="margin-top:20px">Alongside the implemented products, I explored additional ways to support recurring markets and payment management.</p>
   <div class="prod" style="margin-top:36px">
     <div><span class="tagline">Monetization</span><h3>Event Series and Season Passes</h3><p>Managers can run a recurring market as one series and sell full-time or part-time season passes, paid in full or as a monthly subscription. I explored six ways to report pass payments, from a billing-cycle board that puts past-due vendors first to lighter options that fit the existing table.</p></div>
     <figure><img class="shot" src="/lovable-uploads/hivey-design-system/seasonpass.webp" alt="Season pass payments grouped by billing cycle with past-due vendors first" loading="lazy"></figure>
@@ -276,18 +294,6 @@ export const designSystemMarkup = `<header class="wrap hero">
   <div class="prod">
     <div><span class="tagline">Monetization</span><h3>Late Fees</h3><p>A series-level late fee policy with an escalation schedule. Managers choose whether fees go to a review queue or apply automatically, and can mark a final step as a final notice.</p></div>
     <figure><img class="shot" src="/lovable-uploads/hivey-design-system/latefees.webp" alt="Set Late Fees modal with review queue or automatic options and a stepped escalation schedule" loading="lazy"></figure>
-  </div>
-  <div class="prod">
-    <div><span class="tagline">Monetization</span><h3>Vendor Insurance Coverage</h3><p>A requirement model hosts set during event creation, with common or custom coverage, per-category requirements and an option for vendors to buy a compliant policy at checkout.</p></div>
-    <figure><img class="shot" src="/lovable-uploads/hivey-design-system/insurance.webp" alt="Insurance requirements setup with common or custom requirements and vendor categories" loading="lazy"></figure>
-  </div>
-  <div class="prod">
-    <div><span class="tagline">Growth</span><h3>Self-service Account Onboarding</h3><p>A setup flow that comes before the dashboard, covering payments, vendor and booth types, required documents and event applications. Three navigation patterns share one engine, so any step change updates all three.</p></div>
-    <figure><img class="shot" src="/lovable-uploads/hivey-design-system/onboarding.webp" alt="Welcome to Hivey onboarding checklist with payment processing step expanded" loading="lazy"></figure>
-  </div>
-  <div class="prod">
-    <div><span class="tagline">Reporting</span><h3>Public Host Page</h3><p>A shareable page for each host that lists their recurring markets and one-day events, with application status, so vendors can find and apply to everything a host runs from one link.</p></div>
-    <figure><img class="shot" src="/lovable-uploads/hivey-design-system/host-page.webp" alt="Public host page listing recurring markets and one-day events with confirmed application status" loading="lazy"></figure>
   </div>
   <p class="note">Screens use sample data. Business names, people and locations are placeholders.</p>
 </div></section>
