@@ -95,6 +95,7 @@ export const Decision = ({ number, title, body, media }: { number: string; title
 );
 
 const order = [
+  { title: 'Hivey Design System', path: '/product-designs/hivey/design-system' },
   { title: 'Enterprise Partnership', path: '/product-designs/hivey/enterprise-partnership' },
   { title: 'Self-Service Onboarding', path: '/product-designs/hivey/self-service-onboarding' },
   { title: 'Zero to Half Marathon', path: '/ai-projects/half-marathon-case-study' },

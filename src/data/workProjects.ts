@@ -14,6 +14,7 @@ export interface WorkProject {
 }
 
 export const hiveyProjects: WorkProject[] = [
+  { title: 'Hivey Design System & New Products', description: 'As founding designer, I rebuilt Hivey\'s design system as tokens and coded components, then used it to redesign the host app and launch new products, from mobile check-in to season passes.', path: '/product-designs/hivey/design-system', image: '/lovable-uploads/hivey-design-system/hivey-design-system-cover.webp', meta: 'Hivey · Founding Product Designer' },
   { title: 'Enterprise Partnership: Checkout & Embedded Insurance', description: 'One enterprise customer\'s requests became a reusable checkout system and built-in vendor insurance, increasing ARR by 22% and tripling insurance adoption.', path: '/product-designs/hivey/enterprise-partnership', image: assetUrl(hiveyInsurance.url), meta: 'Hivey · Product Strategy & Design' },
   { title: 'Self-Service Onboarding & Automated Engagement', description: 'Onboarding redesigned so new hosts launch a live event without a support call.', path: '/product-designs/hivey/self-service-onboarding', image: assetUrl(hiveyOnboarding.url), meta: 'Hivey · Product Design' },
 ];

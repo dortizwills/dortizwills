@@ -28,6 +28,7 @@ import AdherePlus from './pages/AdherePlus';
 import GrammyMuseum from './pages/GrammyMuseum';
 import EnterprisePartnership from './pages/hivey/EnterprisePartnership';
 import SelfServiceOnboarding from './pages/hivey/SelfServiceOnboarding';
+import HiveyDesignSystem from './pages/hivey/DesignSystem';
 import RoomScanner from './pages/lab/RoomScanner';
 import HalfMarathonCaseStudy from './pages/ai-projects/HalfMarathonCaseStudy';
 import HalfMarathonPRPlan from './pages/ai-projects/HalfMarathonPRPlan';
@@ -67,6 +68,7 @@ const AppContent: FC = () => {
           <Route path="/product-designs/hivey/vendor-insurance" element={<Navigate to="/product-designs/hivey/enterprise-partnership" replace />} />
           <Route path="/product-designs/hivey/enterprise-checkout" element={<Navigate to="/product-designs/hivey/enterprise-partnership" replace />} />
           <Route path="/product-designs/hivey/self-service-onboarding" element={<SelfServiceOnboarding />} />
+          <Route path="/product-designs/hivey/design-system" element={<HiveyDesignSystem />} />
           <Route path="/ai-projects/half-marathon-case-study" element={<HalfMarathonCaseStudy />} />
           <Route path="/graphic-designs" element={<MarketingDesigns />} />
           <Route path="/graphic-designs/data-driven-ebooks" element={<DataDrivenEbooks />} />
