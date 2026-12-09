@@ -15,3 +15,4 @@
 - Use Embla with its auto-scroll plugin for the race gallery, so continuous motion, seamless looping and manual snapping share one scroll engine.
 - Apply global visual scaling with the root CSS scale token and native CSS zoom, so fixed-pixel and rem-based elements shrink together without breaking document flow.
 - Keep the alternative /deck homepage isolated from the standard site shell and derive its category-filtered, cyclic card order from shared Work data, so experimentation never changes the existing homepage or duplicates portfolio records.
+- Show deck case studies, About and Contact inside the /deck window through a path-keyed registry of the existing page components, with internal links intercepted in place, so in-window content never duplicates the standalone pages or their routes.
