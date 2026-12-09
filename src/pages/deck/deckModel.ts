@@ -63,46 +63,86 @@ export function resolveDeckLink(pathname: string, projectPaths: string[]): DeckL
   return filter ? { kind: 'deck', filter } : { kind: 'leave' };
 }
 
-/**
- * One step from `from` toward `to` along the canonical list (down the list when `to` is later, up when earlier),
- * so a large hover jump plays as consecutive single rotations. Unknown paths jump straight to `to`.
- */
-export function walkDeck<T extends { path: string }>(projects: T[], from: string, to: string): string {
-  const start = projects.findIndex(project => project.path === from);
-  const end = projects.findIndex(project => project.path === to);
-  if (start < 0 || end < 0 || start === end) return to;
-  return projects[start + (end > start ? 1 : -1)].path;
+export interface CardPosition {
+  /** Slot in the angled stack: 0 is the front. */
+  index: number;
+  /** Vertical travel: off the top of the screen, off the bottom, or none. */
+  shift: 'none' | 'top' | 'bottom';
+  /** Transition delay in ms. */
+  delay: number;
+  /** Skip the transition (used to place cards before they animate, or to park cards unseen). */
+  instant: boolean;
+}
+export type CardPositions = Record<string, CardPosition>;
+
+export interface DeckTiming {
+  /** Duration of one card move. */
+  move: number;
+  /** Pause before the new front card (down the list) or the dropping bundle (up the list) starts. */
+  lead: number;
+  /** Extra pause before the remaining cards follow the new front card. */
+  gap: number;
+  /** Delay between each remaining card as it settles in behind. */
+  stagger: number;
+}
+export const DECK_TIMING: DeckTiming = { move: 1800, lead: 450, gap: 350, stagger: 140 };
+
+export interface DeckMovePlan {
+  /** Positions to render now. */
+  start: CardPositions;
+  /** Positions to render on the next frame, after `start` has painted (cards that drop in from the top). */
+  next?: CardPositions;
+  /** Positions to apply once the move is over (cards parked unseen at the back of the stack). */
+  settle?: CardPositions;
+  /** When the whole move has finished, in ms. */
+  duration: number;
 }
 
-/** Off-stage slot to the left of the front card, used for cards entering or leaving across the wrap. */
-export const DECK_LEFT_SLOT = -3;
-
-export interface CardMotion {
-  /** Positions to render now. `instant` positions skip the transition. */
-  start: Record<string, { index: number; instant: boolean }>;
-  /** Paths to move with a transition to their real index on the next frame (they start in the left slot). */
-  enter: string[];
-  /** Paths that slide out to the left and jump, unseen, to their real index once the transition ends. */
-  leave: string[];
-}
+const at = (index: number, delay = 0, instant = false, shift: CardPosition['shift'] = 'none'): CardPosition => ({ index, shift, delay, instant });
+export const restingPositions = (order: string[]): CardPositions => Object.fromEntries(order.map((path, index) => [path, at(index, 0, true)]));
 
 /**
- * Plan how cards move between two cyclic orders of the same projects. A card that wraps from the back of the
- * stack to the front enters from the left instead of travelling across the whole deck; a card that wraps from
- * the front to the back leaves to the left. Every other card moves directly. A changed project set snaps.
+ * Plan the move between two cyclic orders of the same projects.
+ *
+ * Down the list (direction 1): the old front card and any skipped cards drop off the bottom together, the chosen
+ * card slides to the front, then the rest settle in behind it one after another. The dropped cards are parked at the
+ * back of the stack afterwards.
+ *
+ * Up the list (direction -1): the current cards recede, then the earlier cards drop in from the top as one bundle.
+ *
+ * A changed project set (a filter change) snaps into place.
  */
-export function planCardMotion(previous: string[], next: string[]): CardMotion {
-  const start: CardMotion['start'] = {};
-  const enter: string[] = [];
-  const leave: string[] = [];
+export function planDeckMove(previous: string[], next: string[], direction: 1 | -1, timing: DeckTiming = DECK_TIMING): DeckMovePlan {
   const sameSet = previous.length === next.length && next.every(path => previous.includes(path));
+  if (!sameSet || next.length === 0) return { start: restingPositions(next), duration: 0 };
+  const n = next.length;
+  const shiftBy = (previous.indexOf(next[0]) + n) % n;
+  if (shiftBy === 0) return { start: Object.fromEntries(next.map((path, index) => [path, at(index)])), duration: 0 };
+
+  if (direction === 1) {
+    const start: CardPositions = {};
+    const settle: CardPositions = {};
+    previous.slice(0, shiftBy).forEach((path, index) => {
+      start[path] = at(index, 0, false, 'bottom');
+      settle[path] = at(next.indexOf(path), 0, true);
+    });
+    const followers = Math.min(n - shiftBy - 1, 5);
+    next.slice(0, n - shiftBy).forEach((path, index) => {
+      start[path] = at(index, index === 0 ? timing.lead : timing.lead + timing.gap + (Math.min(index, 6) - 1) * timing.stagger);
+    });
+    return { start, settle, duration: timing.lead + timing.gap + Math.max(followers - 1, 0) * timing.stagger + timing.move };
+  }
+
+  const entering = n - shiftBy;
+  const start: CardPositions = {};
+  const nextFrame: CardPositions = {};
   next.forEach((path, index) => {
-    const before = previous.indexOf(path);
-    if (!sameSet || before < 0) { start[path] = { index, instant: true }; return; }
-    const half = next.length / 2;
-    if (next.length > 2 && before - index > half) { start[path] = { index: DECK_LEFT_SLOT, instant: true }; enter.push(path); return; }
-    if (next.length > 2 && index - before > half) { start[path] = { index: DECK_LEFT_SLOT, instant: false }; leave.push(path); return; }
-    start[path] = { index, instant: false };
+    if (index < entering) {
+      start[path] = at(index, 0, true, 'top');
+      nextFrame[path] = at(index, timing.lead);
+    } else {
+      start[path] = at(index);
+    }
   });
-  return { start, enter, leave };
+  return { start, next: nextFrame, duration: timing.lead + timing.move };
 }

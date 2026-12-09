@@ -4,8 +4,8 @@ import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, User 
 import { Button } from '@/components/ui/button';
 import { EmbeddedContext } from '@/components/case-study/EmbeddedContext';
 import {
-  DECK_LEFT_SLOT, deckProjects, filterDeck, planCardMotion, resolveDeckLink, rotateDeck, stepDeck, walkDeck,
-  type DeckFilter, type DeckPage, type DeckView,
+  DECK_TIMING, deckProjects, filterDeck, planDeckMove, resolveDeckLink, restingPositions, rotateDeck, stepDeck,
+  type CardPositions, type DeckFilter, type DeckPage, type DeckView,
 } from './deckModel';
 import { caseStudyContent, pageContent } from './deckContent';
 import './deck.css';
@@ -17,10 +17,8 @@ const filters: { id: DeckFilter; label: string }[] = [
 const projectPaths = deckProjects.map(project => project.path);
 
 /** Timings in ms; deck.css uses the same values. */
-const CARD_MS = 1100;
-const ZOOM_MS = 1000;
+const ZOOM_MS = 1100;
 const SLIDE_MS = 750;
-const WALK_MS = 140;
 const HINT_MS = 900;
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -63,45 +61,50 @@ export default function DeckHome() {
   const prevPath = selected ? stepDeck(visibleProjects, selected.path, -1) : undefined;
   const nextPath = selected ? stepDeck(visibleProjects, selected.path, 1) : undefined;
 
-  // ---- Stepped walk: a big hover jump plays as consecutive single rotations.
+  // ---- Card moves: the deck catches up with the selection one bundled move at a time.
+  const busyUntil = useRef(0);
+  /** The collapsed-nav description waits for the current card move to finish, then 700ms more. */
+  const [descriptionDelay, setDescriptionDelay] = useState(700);
+  const moveDirection = useRef<1 | -1>(1);
   useEffect(() => {
     if (displayedPath === selectedPath) return;
-    if (reducedMotion() || !visibleProjects.some(project => project.path === displayedPath)) { setDisplayedPath(selectedPath); return; }
-    const timer = window.setTimeout(() => setDisplayedPath(current => walkDeck(visibleProjects, current, selectedPath)), WALK_MS);
+    const advance = () => {
+      const from = visibleProjects.findIndex(project => project.path === displayedPath);
+      const to = visibleProjects.findIndex(project => project.path === selectedPath);
+      moveDirection.current = to < from ? -1 : 1;
+      setDisplayedPath(selectedPath);
+    };
+    const wait = busyUntil.current - Date.now();
+    if (wait <= 0 || expanded || !visibleProjects.some(project => project.path === displayedPath)) { advance(); return; }
+    const timer = window.setTimeout(advance, wait);
     return () => window.clearTimeout(timer);
-  }, [displayedPath, selectedPath, visibleProjects]);
+  }, [displayedPath, selectedPath, visibleProjects, expanded]);
 
-  // ---- Card positions: wrap moves enter or leave on the left instead of crossing the deck.
   const orderKey = orderedProjects.map(project => project.path).join('|');
-  const [positions, setPositions] = useState<Record<string, { index: number; instant: boolean }>>(
-    () => Object.fromEntries(orderedProjects.map((project, index) => [project.path, { index, instant: true }])),
-  );
+  const [positions, setPositions] = useState<CardPositions>(() => restingPositions(orderedProjects.map(project => project.path)));
   const previousOrder = useRef(orderKey);
-  const motionTimers = useRef<Record<string, number>>({});
+  const motionTimers = useRef<number[]>([]);
   useLayoutEffect(() => {
     const before = previousOrder.current.split('|');
     const after = orderKey.split('|');
     previousOrder.current = orderKey;
-    const plan = planCardMotion(before, after);
-    if (reducedMotion()) {
-      setPositions(Object.fromEntries(after.map((path, index) => [path, { index, instant: true }])));
+    motionTimers.current.forEach(timer => window.clearTimeout(timer));
+    motionTimers.current = [];
+    if (reducedMotion() || expanded) {
+      setPositions(restingPositions(after)); busyUntil.current = 0; setDescriptionDelay(700);
       return;
     }
-    for (const path of [...plan.enter, ...plan.leave]) window.clearTimeout(motionTimers.current[path]);
+    const plan = planDeckMove(before, after, moveDirection.current, DECK_TIMING);
+    busyUntil.current = Date.now() + plan.duration;
+    setDescriptionDelay(plan.duration + 700);
     setPositions(plan.start);
-    if (plan.enter.length) {
-      requestAnimationFrame(() => requestAnimationFrame(() => setPositions(current => ({
-        ...current, ...Object.fromEntries(plan.enter.map(path => [path, { index: after.indexOf(path), instant: false }])),
-      }))));
-    }
-    for (const path of plan.leave) {
-      motionTimers.current[path] = window.setTimeout(() => setPositions(current => {
-        const index = previousOrder.current.split('|').indexOf(path);
-        return index < 0 || current[path]?.index !== DECK_LEFT_SLOT ? current : { ...current, [path]: { index, instant: true } };
-      }), CARD_MS);
-    }
+    const { next, settle } = plan;
+    if (next) requestAnimationFrame(() => requestAnimationFrame(() => setPositions(current => ({ ...current, ...next }))));
+    if (settle) motionTimers.current.push(window.setTimeout(() => setPositions(current => ({ ...current, ...settle })), plan.duration));
+    // expanded is read for the current move only
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderKey]);
-  useEffect(() => () => Object.values(motionTimers.current).forEach(timer => window.clearTimeout(timer)), []);
+  useEffect(() => () => motionTimers.current.forEach(timer => window.clearTimeout(timer)), []);
 
   // ---- Window sheets: next slides the current page away, previous slides the earlier page back on top.
   const windowTarget: WindowTarget | undefined = view === 'deck' ? undefined : { view, path: selectedPath };
@@ -259,7 +262,7 @@ export default function DeckHome() {
             {filters.map(item => <Button key={item.id} variant="ghost" className="deck-filter" aria-pressed={filter === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</Button>)}
           </div>
           <nav className="deck-nav" aria-label="Portfolio projects" ref={navRef}>
-            <Button variant="ghost" className="deck-collapse" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} title={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={() => setCollapsed(value => !value)}>
+            <Button variant="ghost" className="deck-collapse" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} title={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={() => { setDescriptionDelay(Math.max(0, busyUntil.current - Date.now()) + 700); setCollapsed(value => !value); }}>
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}<span className="deck-collapse-label">Collapse navigation</span>
             </Button>
             <div className="deck-project-list" ref={listRef} onScroll={onListScroll} onMouseLeave={() => setHintState('none')}>
@@ -279,12 +282,14 @@ export default function DeckHome() {
         </aside>
         <section className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
           data-active-path={front?.path} data-selected-path={selectedPath} data-expanded={expanded} data-view={view}>
-          {orderedProjects.map((project, order) => {
-            const position = positions[project.path] ?? { index: order, instant: true };
+          {/* Rendered in canonical order: reordering DOM nodes would cancel their CSS transitions. */}
+          {visibleProjects.map(project => {
+            const order = orderedProjects.indexOf(project);
+            const position = positions[project.path] ?? { index: order, shift: 'none', delay: 0, instant: true };
             const isFront = order === 0;
             return <article key={project.path}
-              className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''} ${position.index > 4 ? 'is-hidden' : ''} ${position.index < 0 ? 'is-left' : ''} ${position.instant ? 'is-instant' : ''}`}
-              style={{ '--deck-index': position.index } as CSSProperties} aria-hidden={!isFront || expanded} data-project-path={project.path}>
+              className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''} ${position.index > 4 ? 'is-hidden' : ''} ${position.shift !== 'none' ? `is-shift-${position.shift}` : ''} ${position.instant ? 'is-instant' : ''}`}
+              style={{ '--deck-index': position.index, '--deck-delay': `${position.delay}ms` } as CSSProperties} aria-hidden={!isFront || expanded} data-project-path={project.path}>
               <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{project.meta}</span></div>
               <div className="deck-card-body">
                 <div className="deck-art"><img src={project.image} alt={project.title} loading={order < 5 ? 'eager' : 'lazy'} decoding="async" /></div>
@@ -293,7 +298,7 @@ export default function DeckHome() {
               {!expanded && isFront && <Button variant="ghost" className="deck-open-preview" aria-label={`Expand ${project.title}`} onClick={() => open(project.path)} />}
             </article>;
           })}
-          {collapsed && !expanded && front && <p className="deck-description" key={front.path} aria-live="polite">{front.description}</p>}
+          {collapsed && !expanded && front && <p className="deck-description" key={front.path} aria-live="polite" style={{ animationDelay: `${descriptionDelay}ms` }}>{front.description}</p>}
           {expanded && windowTarget && <article className={`deck-window ${page ? 'is-page' : `deck-${selected?.category ?? 'product'}`} ${closing ? 'is-closing' : ''}`} aria-label={windowTitle}>
             <div className="deck-card-header">
               <span className="deck-window-dots"><Button variant="ghost" className="deck-exit" aria-label="Return to project deck" title="Return to project deck" onClick={close} /><i /><i /></span>
