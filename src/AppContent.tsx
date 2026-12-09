@@ -14,6 +14,7 @@ import MobileApps from './pages/MobileApps';
 import TopNavigation from './components/TopNavigation';
 import SiteFooter from './components/SiteFooter';
 import Work from './pages/Work';
+import DeckHome from './pages/deck/DeckHome';
 
 // Marketing Designs inner pages
 import DataDrivenEbooks from './pages/graphic-designs/DataDrivenEbooks';
@@ -42,6 +43,9 @@ const AppContent: FC = () => {
   }, [location]);
 
   const privateTrainingPaths = ['/ai-projects/half-marathon-pr', '/ai-projects/half-marathon'];
+  if (location.pathname.replace(/\/$/, '') === '/deck') {
+    return <DeckHome />;
+  }
   if (privateTrainingPaths.includes(location.pathname.replace(/\/$/, ''))) {
     return <HalfMarathonPRPlan />;
   }

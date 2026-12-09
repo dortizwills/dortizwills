@@ -1,5 +1,11 @@
 # Current work
 
+## Alternative homepage — Phase 1
+
+- [x] Build isolated /deck page with category filters, shared portfolio data and hover-driven cyclic previews.
+- [x] Animate selected card expansion and navigation collapse; verify desktop/mobile and ordering tests.
+- [x] Deliver a plain-text Claude handoff describing completed work and remaining Phase 2.
+
 ## External-hosted portfolio images
 
 - [x] Resolve portfolio cards, case-study media and training-plan media against the hosted asset origin.
