@@ -43,6 +43,23 @@
 .hm-summary-side { display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
 .hm-summary-link, .hm-summary-switch { display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--journey-muted); text-decoration:none; background:none; border:0; padding:0; cursor:pointer; }
 .hm-summary-link:hover, .hm-summary-switch:hover { color:var(--journey-text); text-decoration:underline; }
+.hm-summary-done { display:inline-flex; align-items:center; gap:4px; background:var(--journey-success); color:var(--journey-bg); padding:3px 8px 3px 6px; border-radius:999px; letter-spacing:.08em; }
+.hm-summary-date { color:var(--journey-muted); letter-spacing:.08em; }
+.hm-summary-eyebrow { gap:8px; }
+.hm-summary-more { display:none; }
+.hm-map-thumb { display:flex; flex-direction:column; gap:5px; padding:0; border:0; background:none; cursor:zoom-in; color:var(--journey-muted); font-size:11px; text-align:left; }
+.hm-map-thumb img { width:132px; height:74px; object-fit:cover; border-radius:9px; border:1px solid var(--journey-border); background:var(--journey-card); transition:border-color .2s ease; }
+.hm-map-thumb span { display:inline-flex; align-items:center; gap:5px; }
+.hm-map-thumb:hover img, .hm-map-thumb:focus-visible img { border-color:var(--journey-teal); }
+.hm-map-thumb:hover span { color:var(--journey-text); }
+.hm-map-backdrop { position:fixed; inset:0; z-index:200; background:#000c; display:grid; place-items:center; padding:16px; }
+.hm-map-view { margin:0; width:min(920px,100%); max-height:100%; display:flex; flex-direction:column; background:var(--journey-surface); border:1px solid var(--journey-border); border-radius:14px; overflow:hidden; box-shadow:0 24px 70px #000b; }
+.hm-map-view-head, .hm-map-view-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; font-size:12px; color:var(--journey-muted); }
+.hm-map-view-head figcaption { color:var(--journey-text); font-weight:800; font-size:13px; }
+.hm-map-view img { display:block; width:100%; min-height:0; flex:1; object-fit:contain; background:var(--journey-card); }
+.hm-map-view-foot a { display:inline-flex; align-items:center; gap:5px; color:var(--journey-text); text-decoration:none; font-weight:700; white-space:nowrap; }
+.hm-map-view-foot a:hover { color:var(--journey-teal); }
+.hm-map-close { width:30px; height:30px; display:grid; place-items:center; border-radius:8px; border:1px solid var(--journey-border); background:var(--journey-card); color:var(--journey-text); cursor:pointer; }
 
 /* Week strip: every week at a glance */
 .hm-weekstrip { position:sticky; top:0; z-index:30; background:rgba(13,17,23,.94); backdrop-filter:blur(16px); border-bottom:1px solid var(--journey-border); padding:12px 0; margin-top:18px; }
@@ -114,11 +131,22 @@
 .hm-private-toolbar .hm-history-link { margin-bottom:0; }
 
 @media(max-width:700px) {
-  .hm-summary { grid-template-columns:auto minmax(0,1fr); gap:12px 14px; padding:14px 14px 0; align-items:start; }
+  .hm-summary { grid-template-columns:auto minmax(0,1fr); gap:10px 12px; padding:14px 12px 0; align-items:center; }
   .hm-summary.is-private { grid-template-columns:minmax(0,1fr); }
-  .hm-summary-photo { width:64px; height:64px; border-radius:10px; }
-  .hm-summary h1 { font-size:22px; }
-  .hm-summary-side { grid-column:1 / -1; flex-direction:row; justify-content:space-between; }
+  .hm-summary-photo { width:52px; height:52px; border-radius:10px; align-self:start; }
+  .hm-summary-eyebrow { font-size:10px; }
+  .hm-summary h1 { font-size:clamp(19px, 6.4vw, 24px); line-height:1.15; margin:6px 0 2px; }
+  .hm-summary-more { display:inline-flex; align-items:center; gap:4px; margin-top:4px; padding:0; border:0; background:none; color:var(--journey-muted); font-size:12px; cursor:pointer; }
+  .hm-summary-details { display:none; }
+  .hm-summary-details.is-open { display:block; padding:8px 0 2px; }
+  .hm-summary p { font-size:12px; }
+  .hm-summary-stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 12px; }
+  .hm-summary-stats dd { font-size:14px; }
+  .hm-summary-side { grid-column:1 / -1; flex-direction:row; align-items:center; justify-content:space-between; gap:12px; }
+  .hm-map-thumb { flex-direction:row; align-items:center; gap:8px; }
+  .hm-map-thumb img { width:64px; height:38px; border-radius:7px; }
+  .hm-map-backdrop { padding:10px; }
+  .hm-map-view-foot { flex-wrap:wrap; }
   .hm-weekstrip { padding:10px 0; margin-top:12px; }
   .hm-weekstrip-inner { padding:0 12px; }
   .hm-weekstrip-grid { grid-template-columns:repeat(var(--weeks), 44px); }
