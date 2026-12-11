@@ -132,6 +132,8 @@
 .deck-card:not(.is-front):not(.is-hidden):not(.is-shift-bottom):not(.is-shift-top):hover { translate:0 -14px; }
 .deck-card.is-front:not(.is-shift-bottom):hover { rotate:y calc(var(--card-ry) * -.65); translate:0 -4px; }
 .deck-card.is-instant { transition:translate 320ms var(--deck-ease),rotate 520ms var(--deck-ease); }
+/* Touch: the deck takes sideways swipes (DeckHome steps the cards); vertical swipes still scroll the page. */
+.deck-stage:not(.is-expanded) { touch-action:pan-y; }
 /* Bundles leave off the bottom of the screen (down the list) or arrive from the top (up the list). */
 .deck-card.is-shift-bottom { --deck-shift:calc(110dvh / var(--site-scale, .8)); }
 .deck-card.is-shift-top { --deck-shift:calc(-110dvh / var(--site-scale, .8)); }

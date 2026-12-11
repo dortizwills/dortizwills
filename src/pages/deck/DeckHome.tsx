@@ -29,6 +29,9 @@ const WHEEL_MORE_PX = 260;
 const WHEEL_GAP_MS = 220;
 /** Moving from the nav toward the cards: items crossed on the way wait this long before they take over the deck. */
 const AIM_MS = 260;
+/** A touch swipe this long moves one card; each further stretch of SWIPE_MORE_PX moves one more. */
+const SWIPE_PX = 40;
+const SWIPE_MORE_PX = 140;
 /** Scrolling down this far over the front card opens it. */
 const OPEN_SCROLL_PX = 40;
 /** Scrolling up this far past the top of an open case study (in a gesture that began at the top) returns to the deck. */
@@ -75,6 +78,8 @@ export default function DeckHome() {
   const stageRef = useRef<HTMLElement>(null);
   const wheelGesture = useRef({ travel: 0, steps: 0, last: 0, atTop: false });
   const wheelPath = useRef('');
+  /** A swipe ends with a click on the card under the finger; this swallows it. */
+  const suppressClick = useRef(false);
   const pointerTrail = useRef<{ x: number; y: number; t: number }[]>([]);
   const aimTimer = useRef(0);
   const aimAction = useRef<(() => void) | null>(null);
@@ -271,6 +276,16 @@ export default function DeckHome() {
   }, [finalSheet?.id]);
 
   useEffect(() => { wheelPath.current = selectedPath; }, [selectedPath]);
+  /** Step the deck by count cards in one direction, wrapping around (sideways scroll and touch swipes). */
+  const stepCards = (delta: 1 | -1, count: number) => {
+    let path = wheelPath.current;
+    for (let i = 0; i < count; i++) path = stepDeck(deckCards, path, delta) ?? path;
+    if (!path || path === wheelPath.current) return;
+    wheelPath.current = path;
+    forcedDirection.current = delta;
+    setSelectedPath(path);
+    listRef.current?.querySelector<HTMLElement>(`[data-nav-path="${path}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  };
   // ---- Sideways scroll over the cards steps through the deck: one card for a soft scroll, more as it keeps going.
   useEffect(() => {
     const stage = stageRef.current;
@@ -311,15 +326,35 @@ export default function DeckHome() {
       if (due <= gesture.steps) return;
       const delta = gesture.travel > 0 ? 1 : -1;
       gesture.steps += 1;
-      const path = stepDeck(deckCards, wheelPath.current, delta);
-      if (!path) return;
-      wheelPath.current = path;
-      forcedDirection.current = delta;
-      setSelectedPath(path);
-      listRef.current?.querySelector<HTMLElement>(`[data-nav-path="${path}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      stepCards(delta, 1);
     };
+    // Touch: swipe left for the next card, right for the previous; a longer swipe moves more cards.
+    let swipe: { id: number; x: number; y: number } | null = null;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse' || expanded) return;
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      if (!swipe || swipe.id !== event.pointerId) return;
+      const dx = event.clientX - swipe.x;
+      const dy = event.clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      suppressClick.current = true;
+      window.setTimeout(() => { suppressClick.current = false; }, 400);
+      stepCards(dx < 0 ? 1 : -1, 1 + Math.floor((Math.abs(dx) - SWIPE_PX) / SWIPE_MORE_PX));
+    };
+    const onPointerCancel = () => { swipe = null; };
     stage.addEventListener('wheel', onWheel, { passive: false });
-    return () => stage.removeEventListener('wheel', onWheel);
+    stage.addEventListener('pointerdown', onPointerDown);
+    stage.addEventListener('pointerup', onPointerUp);
+    stage.addEventListener('pointercancel', onPointerCancel);
+    return () => {
+      stage.removeEventListener('wheel', onWheel);
+      stage.removeEventListener('pointerdown', onPointerDown);
+      stage.removeEventListener('pointerup', onPointerUp);
+      stage.removeEventListener('pointercancel', onPointerCancel);
+    };
   // openCard and close read current state; the listener is rebuilt whenever that state changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expanded, closing, deckCards, front]);
@@ -464,7 +499,7 @@ export default function DeckHome() {
             return <article key={project.path}
               className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''} ${position.index > 4 ? 'is-hidden' : ''} ${position.shift !== 'none' ? `is-shift-${position.shift}` : ''} ${position.duration === 0 ? 'is-instant' : ''}`}
               style={{ '--deck-index': position.index, '--deck-delay': `${position.delay}ms`, '--deck-duration': `${position.duration}ms` } as CSSProperties} aria-hidden={!isFront || expanded} data-project-path={project.path}
-              onClick={!isFront && !expanded ? () => setSelectedPath(project.path) : undefined}>
+              onClick={!isFront && !expanded ? () => { if (!suppressClick.current) setSelectedPath(project.path); } : undefined}>
               <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{project.meta}</span></div>
               <div className="deck-card-body">
                 <div className={`deck-art ${project.page ? `deck-art-${project.page}` : ''}`}>
@@ -477,7 +512,7 @@ export default function DeckHome() {
                 </div>
                 <div className="deck-card-caption">{isFront ? <h1>{project.title}</h1> : <h2>{project.title}</h2>}</div>
               </div>
-              {!expanded && isFront && <Button variant="ghost" className="deck-open-preview" aria-label={`Expand ${project.title}`} onClick={() => openCard(project)} />}
+              {!expanded && isFront && <Button variant="ghost" className="deck-open-preview" aria-label={`Expand ${project.title}`} onClick={() => { if (!suppressClick.current) openCard(project); }} />}
             </article>;
           })}
           {collapsed && !expanded && front && <p className="deck-description" key={front.path} aria-live="polite" style={{ animationDelay: `${descriptionDelay}ms` }}>{front.description}</p>}

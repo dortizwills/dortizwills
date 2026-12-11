@@ -14,5 +14,5 @@
 - Keep training-plan selection in one nullable plan ID and share tutorial cards/player across active and archived views, so only one plan expands and tutorial behavior stays consistent.
 - Use Embla with its auto-scroll plugin for the race gallery, so continuous motion, seamless looping and manual snapping share one scroll engine.
 - Apply global visual scaling with the root CSS scale token and native CSS zoom, so fixed-pixel and rem-based elements shrink together without breaking document flow.
-- Keep the alternative /deck homepage isolated from the standard site shell and derive its category-filtered, cyclic card order from shared Work data, so experimentation never changes the existing homepage or duplicates portfolio records.
+- The deck (src/pages/deck) is the homepage at / (since 2026-12-11; /deck redirects there, the previous homepage lives unlinked at /classic). Keep it outside the standard site shell and derive its category-filtered, cyclic card order from shared Work data, so it never duplicates portfolio records.
 - Show deck case studies, About and Contact inside the /deck window through a path-keyed registry of the existing page components, with internal links intercepted in place, so in-window content never duplicates the standalone pages or their routes.
