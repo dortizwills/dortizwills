@@ -216,3 +216,28 @@ export function TutorialPlayer({ video, open, onToggle }) {
     {video ? <><div className="hm-video-frame"><iframe src={`https://www.youtube-nocookie.com/embed/${video.videoId}?rel=0`} title={video.label} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div><div className="hm-video-caption">{video.label}</div></> : <div className="hm-video-empty"><Play size={28} /><span>Workout tutorials</span></div>}
   </aside>;
 }
+
+/** Plays one week's stretch videos in order, labeled "Week N stretches · 1/3", with skip controls. */
+export function WeekStretchPlayer({ week, videos, index, onIndex, open, onToggle }) {
+  const video = videos[index];
+  const count = videos.length;
+  return <aside className={`hm-video-panel hm-week-player${open ? " is-open" : ""}`} aria-label={`Week ${week} stretch videos`}>
+    <div className="hm-video-head">
+      <Button variant="ghost" className="hm-tutorial-toggle" onClick={onToggle} aria-expanded={open}>
+        <span><span className="hm-player-eyebrow">Week {week} stretches</span>{count > 0 && <span className="hm-player-count">{index + 1}/{count}</span>}</span><ChevronDown size={16} />
+      </Button>
+    </div>
+    {video ? <>
+      <div className="hm-video-frame"><iframe key={video.videoId} src={`https://www.youtube-nocookie.com/embed/${video.videoId}?rel=0`} title={video.label} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>
+      <div className="hm-player-info">
+        <div><div className="hm-player-title">{video.exerciseName}</div><div className="hm-video-caption">{video.label} · {video.day}</div></div>
+        <a className="hm-video-open" href={video.url} target="_blank" rel="noreferrer">YouTube ↗</a>
+      </div>
+      <div className="hm-player-controls">
+        <button type="button" className="hm-player-btn" disabled={index === 0} onClick={() => onIndex(index - 1)}>‹ Previous</button>
+        <div className="hm-player-dots" aria-hidden="true">{videos.map((v, i) => <span key={v.videoId} className={i === index ? "is-active" : ""} />)}</div>
+        <button type="button" className="hm-player-btn is-next" disabled={index >= count - 1} onClick={() => onIndex(index + 1)}>Skip to next ›</button>
+      </div>
+    </> : <div className="hm-video-empty"><Play size={28} /><span>No stretch videos for this week yet</span></div>}
+  </aside>;
+}

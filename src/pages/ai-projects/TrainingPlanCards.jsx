@@ -1,30 +1,32 @@
-import { Button } from "@/components/ui/button";
-import { ArrowDown, ArrowUp, ArrowUpRight, Flag, Route, Timer, Trophy } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check } from "lucide-react";
 import finishPhoto from "@/assets/santa-cruz-finish.png.asset.json";
-import courseMap from "@/assets/santa-cruz-course-map.png.asset.json";
 import coursePdf from "@/assets/santa-cruz-course-map.pdf.asset.json";
 import { SANTA_CRUZ_SCHEDULE } from "./SantaCruzPriorPlan";
 import { assetUrl } from "@/lib/assetUrl";
 
-export default function TrainingPlanCards({ selected, onSelect, currentMiles, currentCompletion, currentPercent }) {
+/**
+ * Compact summary of the plan on screen. The completed Santa Cruz plan leads; the private
+ * plan is reachable through a quiet text switch so it carries less weight.
+ */
+export default function TrainingPlanCards({ selected, onSelect, currentMiles, currentPercent }) {
   const priorMiles = SANTA_CRUZ_SCHEDULE.reduce((sum, week) => sum + week.totalMiles, 0);
-  const plans = [
-    { id:"current", name:"Private training plan", heading:"The next personal best.", badge:"Follow along", status:"Training in progress", pace:"10:40 / mi goal", total:currentMiles, completion:currentCompletion, percent:currentPercent, weeks:"17-week PR plan", image:courseMap.url, imageAlt:"Santa Cruz coastal half marathon course map", action:"Open current plan" },
-    { id:"santa-cruz", name:"Santa Cruz Half Marathon", heading:"From zero to the finish line.", badge:"Completed", status:"Race completed", pace:"Under 12:00 / mi", total:priorMiles, completion:"Prior plan completed", percent:100, weeks:`${SANTA_CRUZ_SCHEDULE.length} scheduled training weeks`, image:finishPhoto.url, imageAlt:"Smiling runner at the finish of the Santa Cruz race", action:"Explore completed plan" },
-  ];
-  return <section className="hm-plan-selection" id="hm-plan-cards" aria-label="Choose a training plan">
-    <header className="hm-selection-header"><div className="hm-eyebrow">The running journey</div><h1>One finish line.<br />A new personal best ahead.</h1><p>Santa Cruz Half Marathon & the current PR training plan</p></header>
-    <div className="hm-plan-grid">{plans.map(plan => {
-      const open = selected === plan.id;
-      return <article key={plan.id} tabIndex={0} aria-label={`${plan.name} card`} onClick={event => { if (!event.target.closest("button,a")) onSelect(plan.id); }} onKeyDown={event => { if (event.target === event.currentTarget && ["Enter", " "].includes(event.key)) { event.preventDefault(); onSelect(plan.id); } }} className={`hm-plan-project hm-plan-${plan.id}${open ? " is-selected" : ""}`}>
-        <div className="hm-plan-art">{plan.id === "santa-cruz" ? <img src={assetUrl(plan.image)} alt={plan.imageAlt} /> : <div className="hm-pr-bib"><span>HALF MARATHON / NEXT PR</span><strong>13.1</strong><span>MILES · 10:40 GOAL PACE</span></div>}<div className="hm-plan-art-shade" />{plan.id === "santa-cruz" ? <span className="hm-completed-ribbon">✓ Completed</span> : <span className="hm-follow-badge"><Flag size={13} /> Follow along</span>}<div className="hm-plan-art-caption"><span>{plan.weeks}</span><h2>{plan.name}</h2></div></div>
-        <div className="hm-plan-details"><h3>{plan.heading}</h3><dl className="hm-plan-quick-stats"><div><dt><Route size={13} />Plan distance</dt><dd>{plan.total.toFixed(1)} mi</dd></div><div><dt><Flag size={13} />Race length</dt><dd>13.1 mi</dd></div><div><dt><Timer size={13} />{plan.id === "current" ? "Target pace" : "Finish pace"}</dt><dd>{plan.pace}</dd></div><div><dt><Trophy size={13} />Race status</dt><dd>{plan.status}</dd></div></dl>
-          <div className="hm-plan-completion"><div><span>Training completed</span><strong>{plan.id === "current" ? `${plan.percent}%` : "Completed"}</strong></div><progress value={plan.percent} max="100" aria-label={`${plan.name} training completion`} /><small>{plan.completion}</small></div>
-          {plan.id === "santa-cruz" && <a className="hm-plan-map-link" href={assetUrl(coursePdf.url)} target="_blank" rel="noreferrer"><img src={assetUrl(courseMap.url)} alt="Santa Cruz Half Marathon course map" /><span>Race course map <ArrowUpRight size={14} /></span></a>}
-          <Button variant="outline" className="hm-plan-select" aria-expanded={open} aria-controls="hm-expanded-plan" onClick={() => onSelect(plan.id)}>{open ? "Close plan" : plan.action}{open ? <ArrowUp size={16} /> : <ArrowDown size={16} />}</Button>
-        </div>
-      </article>;
-    })}</div>
-    {selected && <div className="hm-selection-jump"><Button variant="ghost" onClick={() => document.getElementById("hm-expanded-plan")?.scrollIntoView({behavior:"smooth", block:"start"})}>View {selected === "current" ? "current PR" : "Santa Cruz"} plan <ArrowDown size={16} /></Button></div>}
+  const santa = selected === "santa-cruz";
+  const stats = santa
+    ? [["Weeks", SANTA_CRUZ_SCHEDULE.length], ["Miles trained", priorMiles.toFixed(1)], ["Race", "13.1 mi"], ["Finish pace", "< 12:00 / mi"], ["Course gain", "~420 ft"]]
+    : [["Weeks", 17], ["Plan miles", `~${Math.round(currentMiles)}`], ["Goal pace", "10:40 / mi"], ["Done", `${currentPercent}%`]];
+  return <section className={`hm-summary${santa ? "" : " is-private"}`} id="hm-plan-cards" aria-label="Training plan summary">
+    {santa && <img className="hm-summary-photo" src={assetUrl(finishPhoto.url)} alt="Smiling runner at the finish of the Santa Cruz race" />}
+    <div className="hm-summary-main">
+      <div className="hm-summary-eyebrow">{santa ? <><Check size={12} /> Completed plan · Oct 25, 2026</> : "Private training plan · in progress"}</div>
+      <h1>{santa ? "Santa Cruz Half Marathon" : "Next PR plan"}</h1>
+      <p>{santa ? "Zero running experience to a finished half marathon under a 12-minute mile. Pick a week to see its runs, stretches and videos." : "The plan I am following now for a faster half marathon, at a 10:40 goal pace."}</p>
+      <dl className="hm-summary-stats">{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+    </div>
+    <div className="hm-summary-side">
+      {santa && <a className="hm-summary-link" href={assetUrl(coursePdf.url)} target="_blank" rel="noreferrer">Course map <ArrowUpRight size={13} /></a>}
+      <button type="button" className="hm-summary-switch" onClick={() => onSelect(santa ? "current" : "santa-cruz")}>
+        {santa ? <>Private plan (in progress) <ArrowRight size={13} /></> : <>Back to Santa Cruz plan <ArrowRight size={13} /></>}
+      </button>
+    </div>
   </section>;
 }

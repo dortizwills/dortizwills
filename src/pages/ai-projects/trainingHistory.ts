@@ -17,8 +17,14 @@ export function suppliedVideo(text: string) {
 }
 
 export type TrainingPlanId = "current" | "santa-cruz";
-export function toggleTrainingPlan(current: TrainingPlanId | null, selected: TrainingPlanId): TrainingPlanId | null {
-  return current === selected ? null : selected;
+
+// The completed Santa Cruz plan is shown as a replay: it reads as week 4 during the
+// week of Dec 7, 2026 and moves forward one week every Monday after that.
+export const REPLAY_ANCHOR = { monday: new Date(2026, 11, 7), week: 4 };
+export function replayWeek(today: Date, totalWeeks: number) {
+  const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const elapsedWeeks = Math.floor((day.getTime() - REPLAY_ANCHOR.monday.getTime()) / (7 * 86400000));
+  return Math.min(totalWeeks, Math.max(1, REPLAY_ANCHOR.week + elapsedWeeks));
 }
 
 export type RaceResult = {

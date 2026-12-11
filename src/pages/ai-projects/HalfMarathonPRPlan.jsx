@@ -5,7 +5,6 @@ import TrainingHistory from "./TrainingHistory";
 import SantaCruzPriorPlan from "./SantaCruzPriorPlan";
 import { Card, getVideo, StridesGuide } from "./TrainingTutorials";
 import TrainingPlanCards from "./TrainingPlanCards";
-import { toggleTrainingPlan } from "./trainingHistory";
 
 const C = { bg:"#0D1117", surface:"#161B22", card:"#1C2330", border:"#2A3441", accent:"#FF5D3B", teal:"#2DD4BF", amber:"#F59E0B", purple:"#A78BFA", green:"#4ADE80", blue:"#60A5FA", muted:"#6E7F96", text:"#E6EDF3", soft:"#9BA8B5" };
 const PH = { Base:C.teal, Build:C.accent, Peak:C.purple, Taper:C.amber };
@@ -257,7 +256,7 @@ function makeCards(workout) {
   return groups;
 }
 
-function CurrentPRPlan({ onProgress, onPlans }) {
+function CurrentPRPlan({ onProgress }) {
   const [view, setView] = useState("training");
   const [schedule, setSchedule] = useState(() => STORE.get("schedule", {}));
   const [completed, setCompleted] = useState(() => STORE.get("completed", {}));
@@ -411,13 +410,7 @@ function CurrentPRPlan({ onProgress, onPlans }) {
 
     <div className="hm-layout" id="hm-current-plan">
       <main className="hm-main">
-        <header className="hm-hero">
-          <div style={{display:"flex",gap:8,flexWrap:"wrap"}}><Button variant="ghost" size="sm" className="hm-history-link" onClick={onPlans}>↑ All training plans</Button><Button variant="ghost" size="sm" className="hm-history-link" onClick={() => setView("history")}><Trophy />Race results</Button></div>
-          <div className="hm-eyebrow">Private training plan · 17 weeks</div>
-          <h1>Beat 2:29:30</h1>
-          <div className="hm-subtitle">{formatDate(planStart, { month:"short", day:"numeric", year:"numeric" })} – <strong style={{color:C.accent}}>{formatDate(raceDate, { month:"short", day:"numeric", year:"numeric" })}</strong></div>
-          <div className="hm-stats">{[["Weeks",SCHEDULE.length],["Run Miles",`~${totalMiles}`],["Strength / wk","2"],["Goal Pace","10:40"]].map(([label,value]) => <div className="hm-stat" key={label}><strong>{value}</strong><span>{label}</span></div>)}</div>
-        </header>
+        <div className="hm-private-toolbar"><span>{formatDate(planStart, { month:"short", day:"numeric" })} – {formatDate(raceDate, { month:"short", day:"numeric", year:"numeric" })}</span><Button variant="ghost" size="sm" className="hm-history-link" onClick={() => setView("history")}><Trophy />Race results</Button></div>
 
         {beforePlan && <div className="hm-start-state"><strong>Training begins in {dayUntilStart} {dayUntilStart === 1 ? "day" : "days"}.</strong><br />Your first workout is Monday, November 16, 2026.</div>}
         {afterRace && <div className="hm-finished"><strong>Plan complete. Race day was {formatDate(raceDate, { month:"long", day:"numeric", year:"numeric" })}.</strong><br />Your check-offs and training history are saved on this device.</div>}
@@ -537,14 +530,11 @@ function ScheduleDialog({ dialog, workouts, raceDate, onCancel, onMove, onShift,
 }
 
 export default function HalfMarathonPRPlan() {
-  const [selected, setSelected] = useState(null);
+  const [selected, setSelected] = useState("santa-cruz");
   const [progress, setProgress] = useState(() => STORE.get("completed", {}));
   const allCards = ORIGINAL_WORKOUTS.flatMap(workout => makeCards(workout).flatMap(group => group.cards.map(card => cardProgressKey(workout.id, card.id))));
   const done = allCards.filter(key => progress[key]).length;
-  const returnToPlans = () => document.getElementById("hm-plan-cards")?.scrollIntoView({ behavior:"smooth", block:"start" });
-  const select = id => {
-    setSelected(current => toggleTrainingPlan(current, id));
-  };
+  const select = id => { setSelected(id); window.scrollTo({ top:0 }); };
   useEffect(() => {
     const previousTitle = document.title;
     const meta = document.querySelector('meta[name="robots"]') || document.createElement("meta");
@@ -555,10 +545,10 @@ export default function HalfMarathonPRPlan() {
     return () => { document.title = previousTitle; if (created) meta.remove(); else meta.content = previous; };
   }, []);
   return <div className="hm-shell"><style>{STYLES}</style>
-    <TrainingPlanCards selected={selected} onSelect={select} currentMiles={SCHEDULE.reduce((sum, week) => sum + week.total, 0)} currentCompletion={`${done} / ${allCards.length} activities`} currentPercent={allCards.length ? Math.round(done / allCards.length * 100) : 0} />
+    <TrainingPlanCards selected={selected} onSelect={select} currentMiles={SCHEDULE.reduce((sum, week) => sum + week.total, 0)} currentPercent={allCards.length ? Math.round(done / allCards.length * 100) : 0} />
     <section id="hm-expanded-plan" aria-label="Expanded training plan" aria-live="polite">
-      {selected === "current" && <CurrentPRPlan onProgress={setProgress} onPlans={returnToPlans} />}
-      {selected === "santa-cruz" && <SantaCruzPriorPlan onPlans={returnToPlans} />}
+      {selected === "current" && <CurrentPRPlan onProgress={setProgress} />}
+      {selected === "santa-cruz" && <SantaCruzPriorPlan />}
     </section>
   </div>;
 }

@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { ChevronDown } from "lucide-react";
-import { Card, getVideo, StridesGuide, TutorialPlayer } from "./TrainingTutorials";
+import { useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Play, ExternalLink } from "lucide-react";
+import { getVideo, StridesGuide, WeekStretchPlayer } from "./TrainingTutorials";
+import { replayWeek } from "./trainingHistory";
 const COLORS = { teal:"var(--journey-teal)", accent:"var(--journey-accent)", purple:"var(--journey-purple)", amber:"var(--journey-amber)", green:"var(--journey-success)" };
 function buildSchedule() {
   const weeks = [];
@@ -200,44 +200,95 @@ const typeConfig = {
 };
 
 
-function activityGroups(day) {
-  const workoutCards = [{ id:"workout", title:typeConfig[day.type].label, subtitle:day.miles ? `${day.miles} miles` : "Cross-training", body:day.workout, video:getVideo(day.workout, "run") }];
-  if (day.workout.toLowerCase().includes("strides")) workoutCards.push({ id:"strides", title:"Strides guide", subtitle:"How-to guide", body:day.workout, guide:true, video:getVideo("running strides", "strides") });
-  return [
-    { title:day.type === "cross" ? "Cross-training" : "Run", cards:workoutCards },
-    { title:"Stretches", cards:day.stretches.map((text, i) => ({ id:`stretch-${i}`, title:text, subtitle:"After your workout", body:text, video:getVideo(text, "stretch") })) },
-    { title:"Recovery", cards:[{ id:"recovery", title:"Recovery", subtitle:"After your workout", body:day.recovery, video:getVideo(day.recovery, "recovery") }] }
-  ];
+const PHASES = ["Base Building", "Building", "Peak", "Taper"];
+const stretchName = text => text.replace(/\s+(\d+(?:×\d+)?\s*(?:s|sec|min)?\b.*|—.*)$/i, "").trim();
+const stretchDose = text => text.slice(stretchName(text).length).replace(/^\s*[—-]?\s*/, "").trim();
+
+/** Unique stretches in a week that have a playable video, in the order they appear. */
+export function weekStretchVideos(week) {
+  const seen = new Set();
+  const list = [];
+  for (const day of week.days) for (const text of day.stretches) {
+    const video = getVideo(text, "stretch");
+    if (!video.videoId || seen.has(video.videoId)) continue;
+    seen.add(video.videoId);
+    list.push({ ...video, exerciseName: stretchName(text), day: day.label });
+  }
+  return list;
 }
-export default function SantaCruzPriorPlan({ onPlans }) {
-  const [weekId, setWeekId] = useState(1);
-  const [dayId, setDayId] = useState(null);
-  const [filter, setFilter] = useState("All");
-  const [video, setVideo] = useState(null);
+
+export default function SantaCruzPriorPlan() {
+  const total = SANTA_CRUZ_SCHEDULE.length;
+  const nowWeek = replayWeek(new Date(), total);
+  const [weekNum, setWeekNum] = useState(nowWeek);
+  const [videoIndex, setVideoIndex] = useState(0);
   const [videoOpen, setVideoOpen] = useState(false);
   const [strides, setStrides] = useState(false);
-  const weeks = SANTA_CRUZ_SCHEDULE.filter(week => filter === "All" || week.phase === filter);
-  const miles = SANTA_CRUZ_SCHEDULE.reduce((sum, week) => sum + week.totalMiles, 0);
+  const week = SANTA_CRUZ_SCHEDULE[weekNum - 1];
+  const videos = useMemo(() => weekStretchVideos(week), [week]);
+  const selectWeek = n => { setWeekNum(Math.min(total, Math.max(1, n))); setVideoIndex(0); };
+  const playStretch = text => {
+    const id = getVideo(text, "stretch").videoId;
+    const index = videos.findIndex(video => video.videoId === id);
+    if (index >= 0) { setVideoIndex(index); setVideoOpen(true); }
+  };
+
   return <div className="hm-santa-plan">
     {strides && <StridesGuide onClose={() => setStrides(false)} />}
-    <div className="hm-top"><div className="hm-toprow"><div className="hm-progress-label">Santa Cruz · Completed plan</div><div className="hm-phase-filters">{["All", "Base Building", "Building", "Peak", "Taper"].map(phase => <Button variant="ghost" key={phase} aria-pressed={filter === phase} onClick={() => setFilter(phase)}>{phase}</Button>)}</div></div></div>
-    <div className="hm-layout"><main className="hm-main">
-      <header className="hm-hero"><Button variant="ghost" size="sm" className="hm-history-link" onClick={onPlans}>↑ All training plans</Button><div className="hm-eyebrow">Completed training plan</div><h1>Santa Cruz Half Marathon</h1><div className="hm-subtitle">June 29 – October 25, 2026</div><div className="hm-stats">{[["Scheduled weeks", SANTA_CRUZ_SCHEDULE.length], ["Plan miles", miles.toFixed(1)], ["Race length", "13.1 mi"], ["Finish pace", "Under 12:00/mi"]].map(([label, value]) => <div className="hm-stat" key={label}><strong>{value}</strong><span>{label}</span></div>)}</div></header>
-      <div className="hm-info goals"><strong>From zero running experience to the finish line</strong><br />Completed a half marathon at under a 12-minute mile, following this training plan.</div>
-      <div className="hm-info"><strong>Course Elevation Guide</strong><br />Lighthouse Field → East Cliff Drive → Pleasure Point → Capitola & back. Rolling coastal bluffs, ~420 ft total gain. Training builds from flat easy runs (30–65 ft) to race-elevation long runs (330–360 ft) in Weeks 13–15, then tapers.</div>
-      <div className="hm-weeks">{weeks.map(week => {
-        const open = weekId === week.week;
-        return <section className="hm-week" key={week.week}>
-          <Button variant="ghost" className="hm-week-heading hm-santa-heading" aria-expanded={open} aria-label={`${open ? "Collapse" : "Expand"} Santa Cruz week ${week.week}`} onClick={() => setWeekId(open ? null : week.week)}><div className="hm-week-num">{week.week}</div><div className="hm-week-meta"><div className="hm-week-title">Week {week.week} · {week.phase}</div><div className="hm-week-range">{week.dateRange}</div></div><div className="hm-week-total">{week.totalMiles.toFixed(1)} mi</div><ChevronDown className={open ? "hm-rotate" : ""} size={16} /></Button>
-          {open && <div className="hm-week-body">{week.days.map((day, i) => {
-            const id = `${week.week}-${i}`; const expanded = dayId === id;
-            return <article className="hm-day" key={id}><Button variant="ghost" className="hm-day-summary hm-santa-heading" aria-expanded={expanded} aria-label={`${expanded ? "Collapse" : "Expand"} Santa Cruz ${day.label} week ${week.week}`} onClick={() => setDayId(expanded ? null : id)}><div className="hm-day-date"><b>{day.label}</b><span>{day.miles ? `${day.miles} mi` : "Cross"}</span></div><div className="hm-day-main"><div className="hm-day-title">{typeConfig[day.type].label}</div><div className="hm-day-summary-text">{day.workout}</div></div><ChevronDown className={expanded ? "hm-rotate" : ""} size={16} /></Button>
-              {expanded && <div className="hm-day-content">{day.elev.ft > 0 && <div className="hm-note">↑ {day.elev.ft} ft · {day.elev.note}</div>}{activityGroups(day).map(group => <section className="hm-activity" key={group.title}><div className="hm-activity-head"><div className="hm-activity-title">{group.title}</div><div className="hm-activity-count">Archived plan</div></div><div className="hm-carousel" aria-label={`${group.title} cards`}>{group.cards.map((card, index) => <Card key={card.id} workout={{id}} card={card} index={index} count={group.cards.length} checked={false} readOnly onCheck={() => {}} onVideo={next => { setVideo(next); setVideoOpen(true); }} onStrides={() => setStrides(true)} />)}</div></section>)}</div>}
+    <nav className="hm-weekstrip" aria-label="Training weeks"><div className="hm-weekstrip-inner">
+      <div className="hm-weekstrip-legend">{PHASES.map(phase => <span key={phase}><i style={{ background: phaseColors(phase) }} />{phase}</span>)}</div>
+      <div className="hm-weekstrip-grid" style={{ "--weeks": total }}>
+        {SANTA_CRUZ_SCHEDULE.map(w => {
+          const selected = w.week === weekNum;
+          return <button key={w.week} type="button" className={`hm-weektile${selected ? " is-selected" : ""}${w.week < nowWeek ? " is-done" : ""}`} aria-pressed={selected} aria-label={`Week ${w.week}, ${w.phase}, ${w.totalMiles} miles${w.week === nowWeek ? ", this week" : ""}`} onClick={() => selectWeek(w.week)} style={{ "--phase": w.phaseColor }}>
+            <span className="hm-weektile-num">{w.week}</span>
+            <span className="hm-weektile-mi">{w.totalMiles} mi</span>
+            {w.week === nowWeek && <span className="hm-weektile-now">This week</span>}
+          </button>;
+        })}
+      </div>
+    </div></nav>
+
+    <div className="hm-layout">
+      <main className="hm-main">
+        <header className="hm-weekhead" style={{ "--phase": week.phaseColor }}>
+          <button type="button" className="hm-weeknav" aria-label="Previous week" disabled={weekNum === 1} onClick={() => selectWeek(weekNum - 1)}><ChevronLeft size={18} /></button>
+          <div className="hm-weekhead-main">
+            <div className="hm-weekhead-eyebrow">{week.phase}{weekNum === nowWeek ? " · This week" : ""}</div>
+            <h2>Week {week.week} <span>of {total}</span></h2>
+            <div className="hm-weekhead-meta">{week.dateRange} · {week.totalMiles} mi · ↑ {week.totalElev} ft · {week.days.length} workouts</div>
+          </div>
+          <button type="button" className="hm-weeknav" aria-label="Next week" disabled={weekNum === total} onClick={() => selectWeek(weekNum + 1)}><ChevronRight size={18} /></button>
+        </header>
+
+        <div className="hm-daygrid">
+          {week.days.map((day, i) => {
+            const type = typeConfig[day.type];
+            return <article className="hm-daycard" key={`${week.week}-${i}`} style={{ "--type": type.color }}>
+              <div className="hm-daycard-top"><span className="hm-daycard-day">{day.label}</span><span className="hm-daycard-type">{type.label}</span><span className="hm-daycard-mi">{day.miles ? `${day.miles} mi` : "Cross"}</span></div>
+              <p className="hm-daycard-workout">{day.workout}</p>
+              {day.workout.toLowerCase().includes("strides") && <button type="button" className="hm-chip hm-chip-guide" onClick={() => setStrides(true)}>How to run strides</button>}
+              {day.elev.ft > 0 && <p className="hm-daycard-elev">↑ {day.elev.ft} ft · {day.elev.note}</p>}
+              <div className="hm-daycard-label">Stretches</div>
+              <ul className="hm-chiplist">{day.stretches.map(text => {
+                const video = getVideo(text, "stretch");
+                const dose = stretchDose(text);
+                return <li key={text}>{video.videoId
+                  ? <button type="button" className="hm-chip" onClick={() => playStretch(text)}><Play size={11} />{stretchName(text)}{dose && <small>{dose}</small>}</button>
+                  : <a className="hm-chip is-search" href={video.url} target="_blank" rel="noreferrer">{stretchName(text)}{dose && <small>{dose}</small>}<ExternalLink size={11} /></a>}</li>;
+              })}</ul>
+              <p className="hm-daycard-rec"><b>Recovery</b> {day.recovery}</p>
             </article>;
-          })}</div>}
-        </section>;
-      })}</div>
-      <div className="hm-info hm-santa-care"><strong>Knee & Shin Care — Daily Habits</strong><div className="hm-knee-grid">{[["Before every run", "5 min dynamic warm-up: leg swings, hip circles, high knees"], ["After every run", "Ice shins/knees 10–15 min if any tenderness"], ["Daily", "Calf raises 3×15 to build shin & knee resilience"], ["Red Flags", "Sharp pain = stop immediately. Dull ache OK, sharp never."]].map(([title, text]) => <div className="hm-knee-card" key={title}><strong>{title}</strong>{text}</div>)}</div></div>
-    </main><TutorialPlayer video={video} open={videoOpen} onToggle={() => setVideoOpen(current => !current)} /></div>
+          })}
+        </div>
+
+        <div className="hm-info hm-santa-care"><strong>Knee & Shin Care — Daily Habits</strong><div className="hm-knee-grid">{[["Before every run", "5 min dynamic warm-up: leg swings, hip circles, high knees"], ["After every run", "Ice shins/knees 10–15 min if any tenderness"], ["Daily", "Calf raises 3×15 to build shin & knee resilience"], ["Red Flags", "Sharp pain = stop immediately. Dull ache OK, sharp never."]].map(([title, text]) => <div className="hm-knee-card" key={title}><strong>{title}</strong>{text}</div>)}</div></div>
+      </main>
+      <WeekStretchPlayer week={week.week} videos={videos} index={videoIndex} onIndex={setVideoIndex} open={videoOpen} onToggle={() => setVideoOpen(current => !current)} />
+    </div>
   </div>;
+}
+
+function phaseColors(phase) {
+  return SANTA_CRUZ_SCHEDULE.find(week => week.phase === phase)?.phaseColor;
 }
