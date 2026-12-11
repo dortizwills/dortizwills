@@ -323,16 +323,23 @@ function CurrentPRPlan({ onProgress }) {
     });
   }, [workouts, completed, planStart]);
 
+  function dayKeys(day) { return day.items.flatMap(item => makeCards(item).flatMap(group => group.cards.map(card => cardProgressKey(item.id, card.id)))); }
+  function isSkipped(day) { const keys = dayKeys(day); return Boolean(missed[day.date]) && !(keys.length && keys.every(key => completed[key])); }
   const currentWeekGroup = groupedWeeks.find(week => week.weekStart === todayWeek) || groupedWeeks.find(week => week.weekStart >= todayWeek) || groupedWeeks[groupedWeeks.length - 1];
   const weekIndex = Math.max(0, groupedWeeks.findIndex(week => week.id === (weekId || currentWeekGroup?.id)));
   const week = groupedWeeks[weekIndex];
   const isThisWeek = week?.id === currentWeekGroup?.id && today >= planStart && today <= raceDate;
   const videos = useMemo(() => week ? weekVideos(week) : [], [week]);
-  const focus = isThisWeek ? closestActivity(week.days.map(day => formatDate(day.date, { weekday:"short" })), now) : null;
+  const activeDays = week ? week.days.filter(day => !isSkipped(day)) : [];
+  const skippedDays = week ? week.days.filter(isSkipped) : [];
+  const focus = isThisWeek && activeDays.length ? closestActivity(activeDays.map(day => formatDate(day.date, { weekday:"short" })), now) : null;
   const focusLabel = { today:"Today", next:"Next activity", last:"Latest activity" };
   const beforePlan = today < planStart;
   const afterRace = today > raceDate;
   const dayUntilStart = Math.max(0, daysBetween(planStart, today));
+  const activeKeys = activeDays.flatMap(dayKeys);
+  const activeDone = activeKeys.filter(key => completed[key]).length;
+  const daysThroughToday = activeDays.filter(day => day.date <= today);
   const planDayCount = workouts.reduce((sum, workout) => sum + makeCards(workout).flatMap(group => group.cards).length, 0);
 
   useEffect(() => {
@@ -355,6 +362,11 @@ function CurrentPRPlan({ onProgress }) {
     setCompleted(current => ({ ...current, [key]:value }));
   }
   function setMissedForDay(date, value) { setMissed(current => ({ ...current, [date]:value })); }
+  function markDays(days, value) {
+    const keys = days.flatMap(dayKeys);
+    setCompleted(current => { const next = { ...current }; keys.forEach(key => { next[key] = value; }); return next; });
+    if (value) setMissed(current => { const next = { ...current }; days.forEach(day => { next[day.date] = false; }); return next; });
+  }
   function saveMove(workout, targetDate) {
     const originalDate = dateFor(workout);
     setSchedule(current => ({ ...current, [workout.id]:targetDate }));
@@ -421,14 +433,19 @@ function CurrentPRPlan({ onProgress }) {
           <div className="hm-weekhead-main">
             <div className="hm-weekhead-eyebrow">{week.phase}{isThisWeek ? " · This week" : ""}</div>
             <h2>Week {week.planWeek} <span>of {SCHEDULE.length}</span></h2>
-            <div className="hm-weekhead-meta"><span>{formatDate(week.weekStart,{month:"short",day:"numeric"})} – {formatDate(weekEnd,{month:"short",day:"numeric"})}</span><span>{Number(week.miles.toFixed(1))} mi</span><span>{week.done}/{week.total} done</span></div>
+            <div className="hm-weekhead-meta"><span>{formatDate(week.weekStart,{month:"short",day:"numeric"})} – {formatDate(weekEnd,{month:"short",day:"numeric"})}</span><span>{Number(week.miles.toFixed(1))} mi</span><span>{activeDone}/{activeKeys.length} done</span>{skippedDays.length > 0 && <span className="hm-weekhead-skipped">{skippedDays.length} skipped</span>}</div>
           </div>
           <button type="button" className="hm-weeknav hm-weeknav-next" aria-label="Next week" disabled={weekIndex === groupedWeeks.length - 1} onClick={() => selectWeek(weekIndex + 1)}><ChevronRight size={18} /></button>
+          <div className="hm-weekhead-menu"><OptionsMenu label="Week options" items={[
+            isThisWeek && daysThroughToday.length > 0 && daysThroughToday.length < activeDays.length && { label:"Mark all done through today", onClick:() => markDays(daysThroughToday, true) },
+            { label:"Mark whole week done", onClick:() => markDays(activeDays, true), disabled:!activeKeys.length || activeDone === activeKeys.length },
+            { label:"Clear this week's check-offs", onClick:() => markDays(week.days, false), disabled:week.done === 0 },
+          ]} /></div>
         </header>
         {week.notes.map(note => <div className="hm-note hm-week-note" key={note}>{note}</div>)}
 
         <div className="hm-daygrid">
-          {week.days.map((day, i) => {
+          {activeDays.map((day, i) => {
             const groups = day.items.flatMap(workout => makeCards(workout).map(group => ({ ...group, workout })));
             const keys = groups.flatMap(group => group.cards.map(card => cardProgressKey(group.workout.id, card.id)));
             const done = keys.filter(key => completed[key]).length;
@@ -445,7 +462,7 @@ function CurrentPRPlan({ onProgress }) {
                 <span className="hm-daycard-day">{formatDate(day.date, { weekday:"short" })} <small>{formatDate(day.date, { month:"short", day:"numeric" })}</small></span>
                 <span className="hm-daycard-type">{day.items.map(item => item.t === "strength" ? "Strength" : TYPES[item.t].label).join(" + ")}</span>
                 <span className="hm-daycard-mi">{miles ? `${miles} mi` : ""}</span>
-                <span className="hm-menu-wrap"><DayMenu workouts={day.items} missed={missed[day.date]} onMiss={() => setMissedForDay(day.date,true)} onUnmiss={() => setMissedForDay(day.date,false)} onMove={workout => setDialog({type:"move",workout,date:dateFor(workout)})} onShift={workout => setDialog({type:"shift",workout,days:7})} onReset={resetWorkout} /></span>
+                <span className="hm-menu-wrap"><DayMenu workouts={day.items} allDone={dayComplete} onAllDone={value => markDays([day], value)} missed={missed[day.date]} onMiss={() => setMissedForDay(day.date,true)} onUnmiss={() => setMissedForDay(day.date,false)} onMove={workout => setDialog({type:"move",workout,date:dateFor(workout)})} onShift={workout => setDialog({type:"shift",workout,days:7})} onReset={resetWorkout} /></span>
               </div>
               {day.items.filter(item => item.t !== "strength").map(item => <p className="hm-daycard-workout" key={item.id}>{item.text}</p>)}
               {groups.map(group => <section className="hm-daycard-group" key={`${group.workout.id}-${group.title}`}>
@@ -464,7 +481,21 @@ function CurrentPRPlan({ onProgress }) {
               <div className={`hm-daycard-status${dayComplete ? " is-done" : missed[day.date] ? " is-missed" : ""}`}>{status}</div>
             </article>;
           })}
+          {activeDays.length === 0 && <div className="hm-daygrid-empty">Every day this week is in Skipped. Move a day back to the to-do list below.</div>}
         </div>
+
+        {skippedDays.length > 0 && <section className="hm-skipped" aria-label="Skipped days">
+          <h3>Skipped <span>{skippedDays.length}</span></h3>
+          <ul>{skippedDays.map(day => {
+            const keys = dayKeys(day);
+            const done = keys.filter(key => completed[key]).length;
+            return <li key={day.date}>
+              <span className="hm-skipped-day">{formatDate(day.date, { weekday:"short" })} <small>{formatDate(day.date, { month:"short", day:"numeric" })}</small></span>
+              <span className="hm-skipped-what">{day.items.map(item => item.t === "strength" ? item.text : TYPES[item.t].label + (item.mi ? ` · ${item.mi} mi` : "")).join(" + ")}{done > 0 ? ` · ${done}/${keys.length} checked` : ""}</span>
+              <span className="hm-skipped-actions"><button type="button" onClick={() => setMissedForDay(day.date, false)}>Move back to to-do</button><button type="button" onClick={() => markDays([day], true)}>Mark done</button></span>
+            </li>;
+          })}</ul>
+        </section>}
 
         <details className="hm-settings hm-spring-details">
           <summary>Goals, paces & weekly rhythm</summary>
@@ -486,10 +517,27 @@ function CurrentPRPlan({ onProgress }) {
   </div>;
 }
 
-function DayMenu({ workouts, missed, onMiss, onUnmiss, onMove, onShift, onReset }) {
+function OptionsMenu({ label, items }) {
   const [open,setOpen] = useState(false);
-  return <div className="hm-menu-wrap"><button className="hm-menu-button" aria-label="Schedule options" aria-expanded={open} onClick={() => setOpen(value => !value)}>⋯</button>{open && <div className="hm-menu" role="menu">
-    <button role="menuitem" onClick={() => { missed ? onUnmiss() : onMiss(); setOpen(false); }}>{missed ? "Clear missed status" : "Mark as missed"}</button>
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = event => { if (!ref.current?.contains(event.target)) setOpen(false); };
+    const esc = event => { if (event.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return <div className="hm-menu-wrap" ref={ref}><button type="button" className="hm-menu-button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)}>⋯</button>{open && <div className="hm-menu" role="menu">
+    {items.filter(Boolean).map(item => <button key={item.label} type="button" role="menuitem" disabled={item.disabled} onClick={() => { item.onClick(); setOpen(false); }}>{item.label}</button>)}
+  </div>}</div>;
+}
+
+function DayMenu({ workouts, allDone, onAllDone, missed, onMiss, onUnmiss, onMove, onShift, onReset }) {
+  const [open,setOpen] = useState(false);
+  return <div className="hm-menu-wrap"><button className="hm-menu-button" aria-label="Day options" aria-expanded={open} onClick={() => setOpen(value => !value)}>⋯</button>{open && <div className="hm-menu" role="menu">
+    {onAllDone && <button role="menuitem" onClick={() => { onAllDone(!allDone); setOpen(false); }}>{allDone ? "Clear all check-offs" : "Mark all activities done"}</button>}
+    <button role="menuitem" onClick={() => { missed ? onUnmiss() : onMiss(); setOpen(false); }}>{missed ? "Move back to to-do" : "Mark as missed"}</button>
     {workouts.map(workout => <Fragment key={workout.id}><button role="menuitem" onClick={() => {onMove(workout);setOpen(false);}}>Move {workout.t === "strength" ? "strength" : "workout"} to another day</button><button role="menuitem" onClick={() => {onShift(workout);setOpen(false);}}>Shift this and remaining workouts</button><button role="menuitem" onClick={() => {onReset(workout);setOpen(false);}}>Reset this workout to original date</button></Fragment>)}
   </div>}</div>;
 }
