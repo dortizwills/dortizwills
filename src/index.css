@@ -151,6 +151,31 @@
 .hm-daycard-rec { margin:auto 0 0; padding-top:8px; border-top:1px solid var(--journey-border); font-size:11px; line-height:1.5; color:var(--journey-muted); }
 .hm-daycard-rec b { color:var(--journey-text); margin-right:4px; }
 
+/* Spring Training day cards: check-off lists */
+.hm-spring-plan .hm-daygrid { grid-template-columns:repeat(auto-fit, minmax(250px,1fr)); }
+.hm-daycard-day small { font:600 11px 'Figtree',sans-serif; color:var(--journey-muted); margin-left:3px; }
+.hm-daycard.is-past { opacity:.78; }
+.hm-daycard .hm-menu-wrap { margin-left:2px; }
+.hm-daycard .hm-menu-button { width:26px; height:26px; font-size:15px; line-height:1; }
+.hm-daycard-group { display:flex; flex-direction:column; gap:4px; }
+.hm-checklist { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; }
+.hm-checklist li { display:flex; align-items:center; gap:6px; padding:4px 6px; border-radius:8px; }
+.hm-checklist li:hover { background:var(--journey-card); }
+.hm-checklist label { flex:1; min-width:0; display:flex; align-items:center; gap:8px; cursor:pointer; font-size:12px; line-height:1.35; }
+.hm-checklist label span { min-width:0; }
+.hm-checklist small { color:var(--journey-muted); font-size:10px; margin-left:5px; }
+.hm-checklist .hm-check { width:16px; height:16px; margin:0; }
+.hm-checklist li.is-checked label span { color:var(--journey-muted); text-decoration:line-through; text-decoration-color:#4ADE8099; }
+.hm-row-video { flex:none; display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:24px; height:24px; padding:0 6px; border-radius:999px; border:1px solid #ff5d3b45; background:#ff5d3b12; color:#ff8066; font-size:10px; font-weight:700; cursor:pointer; text-decoration:none; }
+.hm-row-video:hover { background:#ff5d3b26; }
+.hm-row-video.is-search { border-color:var(--journey-border); background:var(--journey-card); color:var(--journey-muted); }
+.hm-daycard-status { margin-top:auto; padding-top:8px; border-top:1px solid var(--journey-border); font-size:11px; font-weight:700; color:var(--journey-muted); }
+.hm-daycard-status.is-done { color:var(--journey-success); }
+.hm-daycard-status.is-missed { color:var(--journey-amber); }
+.hm-weektile-bar { position:absolute; left:6px; right:6px; bottom:3px; height:2px; border-radius:2px; background:linear-gradient(90deg, var(--journey-success) var(--done), transparent var(--done)); }
+.hm-week-note { margin:-4px 0 12px; }
+.hm-spring-details .hm-info { margin:12px 0 0; }
+
 /* Week stretch player */
 .hm-shell .hm-week-player { top:132px; }
 .hm-player-eyebrow { font-size:13px; font-weight:800; }
@@ -235,6 +260,9 @@
   .hm-chiplist { gap:5px; }
   .hm-chip { padding:4px 8px; font-size:10.5px; }
   .hm-daycard-rec { font-size:10.5px; padding-top:6px; }
+  .hm-spring-plan .hm-daygrid { grid-template-columns:minmax(0,1fr); }
+  .hm-checklist label { font-size:11.5px; }
+  .hm-checklist li { padding:5px 4px; }
 }
 .hm-history { max-width:1100px; margin:auto; padding:24px; }
 .hm-history-toolbar, .hm-history-section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
