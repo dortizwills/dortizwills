@@ -8,10 +8,15 @@ export interface DeckProject extends WorkProject { category: DeckCategory }
 export type DeckView = 'deck' | 'project' | 'about' | 'contact';
 export type DeckPage = 'about' | 'contact';
 
+/** Product concepts that the deck groups with personal projects, in this order, after the AI projects. */
+const personalConcepts = ['/product-designs/camping-app', '/product-designs/gourmet-recipes'];
+
+/** Deck order: product design, then personal/AI (AI projects first, then the concepts above), then visual design. */
 export const deckProjects: DeckProject[] = [
-  ...productProjects.map(project => ({ ...project, category: 'product' as const })),
-  ...visualProjects.map(project => ({ ...project, category: 'visual' as const })),
+  ...productProjects.filter(project => !personalConcepts.includes(project.path)).map(project => ({ ...project, category: 'product' as const })),
   ...aiProjects.map(project => ({ ...project, category: 'personal' as const })),
+  ...personalConcepts.flatMap(path => productProjects.filter(project => project.path === path)).map(project => ({ ...project, category: 'personal' as const })),
+  ...visualProjects.map(project => ({ ...project, category: 'visual' as const })),
 ];
 
 export function filterDeck(projects: DeckProject[], filter: DeckFilter): DeckProject[] {

@@ -13,7 +13,7 @@ import './deck.css';
 
 const filters: { id: DeckFilter; label: string }[] = [
   { id: 'all', label: 'All' }, { id: 'product', label: 'Product Design' },
-  { id: 'visual', label: 'Visual / Graphic' }, { id: 'personal', label: 'Personal / AI' },
+  { id: 'personal', label: 'Personal / AI' }, { id: 'visual', label: 'Visual / Graphic' },
 ];
 const projectPaths = deckProjects.map(project => project.path);
 
@@ -29,6 +29,10 @@ const WHEEL_MORE_PX = 260;
 const WHEEL_GAP_MS = 220;
 /** Moving from the nav toward the cards: items crossed on the way wait this long before they take over the deck. */
 const AIM_MS = 260;
+/** Scrolling down this far over the front card opens it. */
+const OPEN_SCROLL_PX = 40;
+/** Scrolling up this far past the top of an open case study (in a gesture that began at the top) returns to the deck. */
+const CLOSE_OVERSCROLL_PX = 160;
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
@@ -69,7 +73,7 @@ export default function DeckHome() {
   const hintChangedAt = useRef(0);
   const listBaseHeight = useRef(0);
   const stageRef = useRef<HTMLElement>(null);
-  const wheelGesture = useRef({ travel: 0, steps: 0, last: 0 });
+  const wheelGesture = useRef({ travel: 0, steps: 0, last: 0, atTop: false });
   const wheelPath = useRef('');
   const pointerTrail = useRef<{ x: number; y: number; t: number }[]>([]);
   const aimTimer = useRef(0);
@@ -266,12 +270,34 @@ export default function DeckHome() {
   // ---- Sideways scroll over the cards steps through the deck: one card for a soft scroll, more as it keeps going.
   useEffect(() => {
     const stage = stageRef.current;
-    if (!stage || expanded) return;
+    if (!stage) return;
     const onWheel = (event: WheelEvent) => {
-      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-      event.preventDefault();
       const gesture = wheelGesture.current;
       const now = performance.now();
+      const vertical = Math.abs(event.deltaY) > Math.abs(event.deltaX);
+      if (expanded) {
+        // Past the top of a case study: keep scrolling up and the window returns to the deck.
+        const sheet = sheetRef.current;
+        if (!vertical || !sheet || closing) return;
+        if (now - gesture.last > WHEEL_GAP_MS) { gesture.travel = 0; gesture.atTop = sheet.scrollTop <= 0; }
+        gesture.last = now;
+        if (event.deltaY > 0 || !gesture.atTop || sheet.scrollTop > 0) { gesture.travel = 0; gesture.atTop = gesture.atTop && sheet.scrollTop <= 0 && event.deltaY <= 0; return; }
+        gesture.travel -= event.deltaY;
+        if (gesture.travel >= CLOSE_OVERSCROLL_PX) { gesture.travel = 0; gesture.atTop = false; close(); }
+        return;
+      }
+      if (vertical) {
+        // Scrolling down over the front card opens it.
+        const card = event.target instanceof Element ? event.target.closest('.deck-card.is-front') : null;
+        if (!card || event.deltaY <= 0 || !front) return;
+        event.preventDefault();
+        if (now - gesture.last > WHEEL_GAP_MS) gesture.travel = 0;
+        gesture.last = now;
+        gesture.travel += event.deltaY;
+        if (gesture.travel >= OPEN_SCROLL_PX) { gesture.travel = 0; openCard(front); }
+        return;
+      }
+      event.preventDefault();
       // A pause, or a change of direction, starts a new gesture.
       if (now - gesture.last > WHEEL_GAP_MS || Math.sign(event.deltaX) !== Math.sign(gesture.travel || event.deltaX)) { gesture.travel = 0; gesture.steps = 0; }
       gesture.last = now;
@@ -289,7 +315,9 @@ export default function DeckHome() {
     };
     stage.addEventListener('wheel', onWheel, { passive: false });
     return () => stage.removeEventListener('wheel', onWheel);
-  }, [expanded, visibleProjects]);
+  // openCard and close read current state; the listener is rebuilt whenever that state changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [expanded, closing, visibleProjects, front]);
 
   // ---- Pointer aim: crossing other projects on the way from the nav to the cards does not change the deck.
   const onNavPointerMove = (event: ReactPointerEvent) => {

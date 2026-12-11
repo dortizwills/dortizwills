@@ -23,6 +23,11 @@
   --deck-hint-ms: 900ms;
   --deck-hint-extra: 104px;
   /* Background lighting (DeckBackdrop.tsx): a warm glow from the bottom left, cooler tones that follow the cursor. */
+  /* Glass surfaces (the nav): translucent fill over the lighting, a light edge and a top highlight. */
+  --deck-glass: color-mix(in srgb, var(--deck-surface) 48%, transparent);
+  --deck-glass-edge: color-mix(in srgb, var(--deck-text) 16%, transparent);
+  --deck-glass-shine: color-mix(in srgb, var(--deck-text) 12%, transparent);
+  --deck-glass-hover: color-mix(in srgb, var(--deck-text) 11%, transparent);
   --deck-light-warm: #e0864f;
   --deck-light-rose: #b8505e;
   --deck-light-cool: #3aa39b;
@@ -39,11 +44,11 @@
 .deck-backdrop { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
 .deck-light { position:absolute; inset:0; pointer-events:none; }
 .deck-light-base { background:
-  radial-gradient(120% 95% at 0% 100%, color-mix(in srgb, var(--deck-light-warm) 42%, transparent) 0%, color-mix(in srgb, var(--deck-light-rose) 22%, transparent) 38%, transparent 72%); }
-.deck-light-cool { opacity:.35; background:radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--deck-light-cool) 26%, transparent) 0%, transparent 70%); }
-.deck-light-violet { opacity:.3; background:radial-gradient(80% 70% at 30% 0%, color-mix(in srgb, var(--deck-light-violet) 20%, transparent) 0%, transparent 70%); }
+  radial-gradient(120% 95% at 0% 100%, color-mix(in srgb, var(--deck-light-warm) 72%, transparent) 0%, color-mix(in srgb, var(--deck-light-rose) 40%, transparent) 36%, transparent 74%); }
+.deck-light-cool { opacity:.45; background:radial-gradient(75% 65% at 100% 100%, color-mix(in srgb, var(--deck-light-cool) 50%, transparent) 0%, transparent 70%); }
+.deck-light-violet { opacity:.4; background:radial-gradient(85% 75% at 30% 0%, color-mix(in srgb, var(--deck-light-violet) 42%, transparent) 0%, transparent 70%); }
 .deck-light-cursor { opacity:0; transform:translate3d(-35%, 35%, 0);
-  background:radial-gradient(28vmax 28vmax at 50% 50%, color-mix(in srgb, var(--deck-light-warm) 22%, transparent) 0%, color-mix(in srgb, var(--deck-light-violet) 10%, transparent) 45%, transparent 75%);
+  background:radial-gradient(28vmax 28vmax at 50% 50%, color-mix(in srgb, var(--deck-light-warm) 34%, transparent) 0%, color-mix(in srgb, var(--deck-light-violet) 18%, transparent) 45%, transparent 75%);
   transition:opacity 1200ms var(--deck-ease); }
 .deck-backdrop[data-live=true] .deck-light-cool,.deck-backdrop[data-live=true] .deck-light-violet,.deck-backdrop[data-live=true] .deck-light-cursor { will-change:transform,opacity; }
 .deck-backdrop[data-live=true] .deck-light-cursor { opacity:1; }
@@ -71,20 +76,25 @@
 .portfolio-deck button:not(.deck-embedded *):hover { background:var(--deck-hover); color:var(--deck-text); }
 .portfolio-deck button:not(.deck-embedded *):focus-visible { outline:2px solid var(--deck-text); outline-offset:3px; }
 .deck-filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
-.portfolio-deck .deck-filter { border:1px solid var(--deck-border); background:var(--deck-surface); border-radius:6px; height:30px; padding:0 9px; font-size:11px; }
+.portfolio-deck .deck-filter { border:1px solid var(--deck-glass-edge); background:var(--deck-glass); -webkit-backdrop-filter:blur(14px) saturate(160%); backdrop-filter:blur(14px) saturate(160%); border-radius:6px; height:30px; padding:0 9px; font-size:11px; }
 .portfolio-deck .deck-filter[aria-pressed=true] { background:var(--deck-text); color:var(--deck-bg); }
-.deck-nav { background:var(--deck-surface); border:1px solid var(--deck-border); border-radius:8px; padding:8px; box-shadow:var(--deck-shadow); }
+.deck-nav { background:var(--deck-glass); border:1px solid var(--deck-glass-edge); border-radius:12px; padding:8px; box-shadow:var(--deck-shadow),inset 0 1px 0 var(--deck-glass-shine);
+  -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%); }
 .portfolio-deck .deck-collapse { width:100%; justify-content:flex-start; font-size:12px; height:40px; padding:0 10px; }
 .deck-project-list { --list-max:min(520px, var(--nav-avail) - 2 * var(--hint-room)); max-height:max(120px, var(--list-max) + var(--hint)); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--deck-border) transparent; transition:max-height var(--deck-hint-ms) var(--deck-ease); }
-/* "See more": shown on arrival while the project list has more below; it fades the list's last row behind it. */
+/* "See more": shown on arrival while the project list has more below. It sits under the list (never over an item);
+   the nav reserves room for it while it shows, and the list's last row fades into it. */
 .deck-list-wrap { position:relative; }
-.portfolio-deck .deck-see-more { position:absolute; left:50%; bottom:6px; transform:translateX(-50%); z-index:2; height:32px; padding:0 14px; gap:6px; border-radius:999px; border:1px solid var(--deck-border); background:var(--deck-surface); box-shadow:0 8px 24px #00000055; font-size:12px; animation:deck-see-more-in 600ms var(--deck-ease) 400ms both; }
+.deck-sidebar:has(.deck-see-more) { --nav-chrome:244px; }
+.portfolio-deck .deck-see-more { display:flex; margin:6px auto 2px; height:32px; padding:0 14px; gap:6px; border-radius:999px; border:1px solid var(--deck-glass-edge); background:var(--deck-glass-hover); font-size:12px; animation:deck-see-more-in 600ms var(--deck-ease) 400ms both; }
 .portfolio-deck .deck-see-more svg { width:14px; height:14px; animation:deck-see-more-nudge 1600ms var(--deck-ease) 1000ms infinite; }
-.deck-list-wrap:has(.deck-see-more)::after { content:""; position:absolute; left:0; right:0; bottom:0; height:56px; pointer-events:none; background:linear-gradient(transparent, var(--deck-surface)); }
-@keyframes deck-see-more-in { from { opacity:0; transform:translate(-50%, 8px); } to { opacity:1; transform:translate(-50%, 0); } }
+.deck-list-wrap:has(.deck-see-more)::after { content:""; position:absolute; left:0; right:0; bottom:44px; height:40px; pointer-events:none; background:linear-gradient(transparent, color-mix(in srgb, var(--deck-surface) 60%, transparent)); }
+/* Too short to spare the room: the list keeps its height and See more stays hidden. */
+@media(max-height:460px) { .deck-sidebar:has(.deck-see-more) { --nav-chrome:200px; } .portfolio-deck .deck-see-more,.deck-list-wrap::after { display:none; } }
+@keyframes deck-see-more-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 @keyframes deck-see-more-nudge { 0%, 60%, 100% { transform:none; } 30% { transform:translateY(3px); } }
 .portfolio-deck .deck-nav-item { display:flex; width:100%; text-align:left; justify-content:flex-start; gap:12px; height:auto; min-height:62px; white-space:normal; padding:10px; border-radius:6px; }
-.portfolio-deck .deck-nav-item[aria-current=true] { background:var(--deck-hover); }
+.portfolio-deck .deck-nav-item[aria-current=true] { background:var(--deck-glass-hover); }
 .deck-badge { background:var(--project-color); width:30px; height:30px; flex:0 0 30px; border-radius:50%; display:grid; place-items:center; color:var(--deck-text); font-size:10px; font-weight:700; }
 .deck-product { --project-color:var(--deck-product); }
 .deck-visual { --project-color:var(--deck-visual); }
@@ -111,12 +121,17 @@
 .deck-card { position:absolute; top:var(--card-top); left:0; width:var(--card-w); height:var(--card-h); overflow:hidden; border:1px solid var(--deck-border); border-radius:8px; background:var(--deck-paper); box-shadow:var(--deck-shadow);
   --deck-shift:0px;
   transform:translateY(var(--deck-shift)) translateX(calc(var(--deck-index) * var(--card-dx))) translateY(calc(var(--deck-index) * var(--card-dy))) rotateY(var(--card-ry)) rotateX(var(--card-rx));
-  transform-origin:center; transition:transform var(--deck-duration, var(--deck-card-ms)) var(--deck-card-ease) var(--deck-delay, 0ms),opacity var(--deck-duration, var(--deck-card-ms)) var(--deck-card-ease) var(--deck-delay, 0ms); z-index:calc(30 - var(--deck-index)); }
+  /* Hover uses the separate translate/rotate properties, so it never disturbs a card's move (transform). */
+  translate:0 0; rotate:y 0deg;
+  transform-origin:center; transition:transform var(--deck-duration, var(--deck-card-ms)) var(--deck-card-ease) var(--deck-delay, 0ms),opacity var(--deck-duration, var(--deck-card-ms)) var(--deck-card-ease) var(--deck-delay, 0ms),translate 320ms var(--deck-ease),rotate 520ms var(--deck-ease); z-index:calc(30 - var(--deck-index)); }
+/* Hover: a card behind the front lifts a little to say it can be picked; the front card turns flatter, toward the viewer. */
+.deck-card:not(.is-front):not(.is-hidden):not(.is-shift-bottom):not(.is-shift-top):hover { translate:0 -14px; }
+.deck-card.is-front:not(.is-shift-bottom):hover { rotate:y calc(var(--card-ry) * -.65); translate:0 -4px; }
+.deck-card.is-instant { transition:translate 320ms var(--deck-ease),rotate 520ms var(--deck-ease); }
 /* Bundles leave off the bottom of the screen (down the list) or arrive from the top (up the list). */
 .deck-card.is-shift-bottom { --deck-shift:calc(110dvh / var(--site-scale, .8)); }
 .deck-card.is-shift-top { --deck-shift:calc(-110dvh / var(--site-scale, .8)); }
 .deck-card.is-hidden { opacity:0; pointer-events:none; }
-.deck-card.is-instant { transition:none; }
 /* Clicking the visible edge of a card behind the front one brings it to the front; only the front card opens. */
 .deck-card:not(.is-front) { cursor:pointer; }
 .deck-card.is-shift-bottom,.deck-card.is-shift-top { pointer-events:none; }
@@ -136,7 +151,7 @@
 .deck-card-caption { padding:18px 22px; background:var(--deck-paper); }
 .deck-card-caption h1,.deck-card-caption h2 { font-size:22px; line-height:1.2; font-weight:600; margin:0; letter-spacing:0; }
 .portfolio-deck .deck-open-preview { position:absolute; inset:40px 0 0; width:100%; height:calc(100% - 40px); padding:0; border-radius:0; background:transparent; }
-.portfolio-deck .deck-open-preview:hover { background:transparent; }
+.portfolio-deck button.deck-open-preview:not(.deck-embedded *):hover,.portfolio-deck button.deck-open-preview:not(.deck-embedded *):focus-visible { background:transparent; }
 
 /* Description under the front card while the navigation is collapsed: 700ms after the card settles, 800ms to appear. */
 .deck-description { position:absolute; left:0; top:calc(var(--card-top) + var(--card-h) + 28px); width:var(--card-w); margin:0; font-size:15px; line-height:1.6; color:var(--deck-muted); animation:deck-description-in 800ms var(--deck-ease) both; animation-delay:calc(var(--deck-card-ms) + 700ms); }
