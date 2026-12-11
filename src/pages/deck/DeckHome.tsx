@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { DeckBackdrop } from './DeckBackdrop';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -20,9 +21,10 @@ const projectPaths = deckProjects.map(project => project.path);
 const ZOOM_MS = 1100;
 const SLIDE_MS = 750;
 const HINT_MS = 900;
-/** Sideways scroll over the cards: this much travel moves one card, at most WHEEL_MAX_STEPS per gesture. */
+/** Sideways scroll over the cards: a soft scroll (this much travel) moves one card... */
 const WHEEL_STEP_PX = 60;
-const WHEEL_MAX_STEPS = 2;
+/** ...and a large one (this much travel in one gesture, same direction) moves a second card. Never more than two. */
+const WHEEL_LARGE_PX = 320;
 /** A pause this long between wheel events starts a new gesture (trackpad momentum keeps one gesture going). */
 const WHEEL_GAP_MS = 220;
 
@@ -237,13 +239,14 @@ export default function DeckHome() {
       event.preventDefault();
       const gesture = wheelGesture.current;
       const now = performance.now();
-      if (now - gesture.last > WHEEL_GAP_MS) { gesture.travel = 0; gesture.steps = 0; }
+      // A pause, or a change of direction, starts a new gesture.
+      if (now - gesture.last > WHEEL_GAP_MS || Math.sign(event.deltaX) !== Math.sign(gesture.travel || event.deltaX)) { gesture.travel = 0; gesture.steps = 0; }
       gesture.last = now;
-      if (gesture.steps >= WHEEL_MAX_STEPS) return;
       gesture.travel += event.deltaX;
-      if (Math.abs(gesture.travel) < WHEEL_STEP_PX) return;
+      const distance = Math.abs(gesture.travel);
+      const due = distance >= WHEEL_LARGE_PX ? 2 : distance >= WHEEL_STEP_PX ? 1 : 0;
+      if (due <= gesture.steps) return;
       const delta = gesture.travel > 0 ? 1 : -1;
-      gesture.travel = 0;
       gesture.steps += 1;
       const path = stepDeck(visibleProjects, wheelPath.current, delta);
       if (!path) return;
@@ -291,6 +294,7 @@ export default function DeckHome() {
 
   return (
     <main className="portfolio-deck" onMouseDown={onRootPointerDown} onClick={onRootClick}>
+      <DeckBackdrop />
       <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Design</span></header>
       <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''}`}>
         <aside className={`deck-sidebar hint-${hint}`}>

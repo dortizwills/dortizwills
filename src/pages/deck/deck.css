@@ -22,6 +22,11 @@
   --deck-slide-ms: 750ms;
   --deck-hint-ms: 900ms;
   --deck-hint-extra: 104px;
+  /* Background lighting (DeckBackdrop.tsx): a warm glow from the bottom left, cooler tones that follow the cursor. */
+  --deck-light-warm: #e0864f;
+  --deck-light-rose: #b8505e;
+  --deck-light-cool: #3aa39b;
+  --deck-light-violet: #7d62d8;
   background: var(--deck-bg);
   color: var(--deck-text);
   min-height: calc(100dvh / var(--site-scale, .8));
@@ -29,6 +34,19 @@
   overflow: hidden;
   overflow: clip; /* hidden still allows focus/scrollIntoView to shift the deck sideways */
 }
+.portfolio-deck > :not(.deck-backdrop) { position:relative; z-index:1; }
+/* Lighting layers sit behind everything, never take clicks, and only ever change transform or opacity. */
+.deck-backdrop { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.deck-light { position:absolute; inset:0; pointer-events:none; }
+.deck-light-base { background:
+  radial-gradient(120% 95% at 0% 100%, color-mix(in srgb, var(--deck-light-warm) 42%, transparent) 0%, color-mix(in srgb, var(--deck-light-rose) 22%, transparent) 38%, transparent 72%); }
+.deck-light-cool { opacity:.35; background:radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--deck-light-cool) 26%, transparent) 0%, transparent 70%); }
+.deck-light-violet { opacity:.3; background:radial-gradient(80% 70% at 30% 0%, color-mix(in srgb, var(--deck-light-violet) 20%, transparent) 0%, transparent 70%); }
+.deck-light-cursor { opacity:0; transform:translate3d(-35%, 35%, 0);
+  background:radial-gradient(28vmax 28vmax at 50% 50%, color-mix(in srgb, var(--deck-light-warm) 22%, transparent) 0%, color-mix(in srgb, var(--deck-light-violet) 10%, transparent) 45%, transparent 75%);
+  transition:opacity 1200ms var(--deck-ease); }
+.deck-backdrop[data-live=true] .deck-light-cool,.deck-backdrop[data-live=true] .deck-light-violet,.deck-backdrop[data-live=true] .deck-light-cursor { will-change:transform,opacity; }
+.deck-backdrop[data-live=true] .deck-light-cursor { opacity:1; }
 .deck-brand { max-width:1600px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:20px; color:var(--deck-muted); font-size:13px; }
 .deck-brand a { color:var(--deck-text); font-weight:600; }
 .deck-layout { max-width:1600px; margin:36px auto 0; display:grid; grid-template-columns:370px minmax(0,1fr); gap:44px; align-items:center; min-height:calc(100dvh / var(--site-scale, .8) - 140px); transition:grid-template-columns var(--deck-zoom-ms) var(--deck-ease),gap var(--deck-zoom-ms) var(--deck-ease); }
