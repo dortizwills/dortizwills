@@ -4,7 +4,8 @@ import { Trophy } from "lucide-react";
 import TrainingHistory from "./TrainingHistory";
 import SantaCruzPriorPlan from "./SantaCruzPriorPlan";
 import { Card, getVideo, StridesGuide } from "./TrainingTutorials";
-import TrainingPlanCards from "./TrainingPlanCards";
+import TrainingPlanCards, { PLAN_PATHS, TrainingPlanList } from "./TrainingPlanCards";
+import { useNavigate } from "react-router-dom";
 
 const C = { bg:"#0D1117", surface:"#161B22", card:"#1C2330", border:"#2A3441", accent:"#FF5D3B", teal:"#2DD4BF", amber:"#F59E0B", purple:"#A78BFA", green:"#4ADE80", blue:"#60A5FA", muted:"#6E7F96", text:"#E6EDF3", soft:"#9BA8B5" };
 const PH = { Base:C.teal, Build:C.accent, Peak:C.purple, Taper:C.amber };
@@ -290,7 +291,7 @@ function CurrentPRPlan({ onProgress }) {
     const previousRobots = meta.content;
     meta.name = "robots"; meta.content = "noindex, nofollow";
     if (created) document.head.appendChild(meta);
-    document.title = "Half Marathon PR Plan | Private Training Page";
+    document.title = "Spring Training Plan";
     return () => { document.title = previousTitle; if (created) meta.remove(); else meta.content = previousRobots; };
   }, []);
 
@@ -529,23 +530,27 @@ function ScheduleDialog({ dialog, workouts, raceDate, onCancel, onMove, onShift,
   </section></div>;
 }
 
-export default function HalfMarathonPRPlan() {
-  const [selected, setSelected] = useState("santa-cruz");
+export default function HalfMarathonPRPlan({ plan = "santa-cruz" }) {
+  const navigate = useNavigate();
+  const selected = plan;
   const [progress, setProgress] = useState(() => STORE.get("completed", {}));
   const allCards = ORIGINAL_WORKOUTS.flatMap(workout => makeCards(workout).flatMap(group => group.cards.map(card => cardProgressKey(workout.id, card.id))));
   const done = allCards.filter(key => progress[key]).length;
-  const select = id => { setSelected(id); window.scrollTo({ top:0 }); };
+  const select = id => navigate(PLAN_PATHS[id]);
   useEffect(() => {
     const previousTitle = document.title;
     const meta = document.querySelector('meta[name="robots"]') || document.createElement("meta");
     const created = !meta.parentNode; const previous = meta.content;
     meta.name = "robots"; meta.content = "noindex, nofollow";
     if (created) document.head.appendChild(meta);
-    document.title = "Half Marathon Training Journey";
+    document.title = selected === "list" ? "All Training Plans" : selected === "current" ? "Spring Training Plan" : "Santa Cruz Half Marathon Plan";
     return () => { document.title = previousTitle; if (created) meta.remove(); else meta.content = previous; };
-  }, []);
+  }, [selected]);
+  const currentMiles = SCHEDULE.reduce((sum, week) => sum + week.total, 0);
+  const currentPercent = allCards.length ? Math.round(done / allCards.length * 100) : 0;
+  if (selected === "list") return <div className="hm-shell"><style>{STYLES}</style><TrainingPlanList currentMiles={currentMiles} currentPercent={currentPercent} /></div>;
   return <div className="hm-shell"><style>{STYLES}</style>
-    <TrainingPlanCards selected={selected} onSelect={select} currentMiles={SCHEDULE.reduce((sum, week) => sum + week.total, 0)} currentPercent={allCards.length ? Math.round(done / allCards.length * 100) : 0} />
+    <TrainingPlanCards selected={selected} onSelect={select} currentMiles={currentMiles} currentPercent={currentPercent} />
     <section id="hm-expanded-plan" aria-label="Expanded training plan" aria-live="polite">
       {selected === "current" && <CurrentPRPlan onProgress={setProgress} />}
       {selected === "santa-cruz" && <SantaCruzPriorPlan />}

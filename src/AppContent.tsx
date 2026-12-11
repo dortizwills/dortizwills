@@ -42,12 +42,18 @@ const AppContent: FC = () => {
     window.scrollTo(0, 0);
   }, [location]);
 
-  const privateTrainingPaths = ['/ai-projects/half-marathon-pr', '/ai-projects/half-marathon'];
+  const trainingPlanPages: Record<string, 'santa-cruz' | 'current' | 'list'> = {
+    '/ai-projects/half-marathon-pr': 'santa-cruz',
+    '/ai-projects/half-marathon': 'santa-cruz',
+    '/ai-projects/spring-training': 'current',
+    '/ai-projects/training-plans': 'list',
+  };
+  const trainingPlan = trainingPlanPages[location.pathname.replace(/\/$/, '')];
   if (location.pathname.replace(/\/$/, '') === '/deck') {
     return <DeckHome />;
   }
-  if (privateTrainingPaths.includes(location.pathname.replace(/\/$/, ''))) {
-    return <HalfMarathonPRPlan />;
+  if (trainingPlan) {
+    return <HalfMarathonPRPlan plan={trainingPlan} />;
   }
 
   return (
