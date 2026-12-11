@@ -20,6 +20,11 @@ const projectPaths = deckProjects.map(project => project.path);
 const ZOOM_MS = 1100;
 const SLIDE_MS = 750;
 const HINT_MS = 900;
+/** Sideways scroll over the cards: this much travel moves one card, at most WHEEL_MAX_STEPS per gesture. */
+const WHEEL_STEP_PX = 60;
+const WHEEL_MAX_STEPS = 2;
+/** A pause this long between wheel events starts a new gesture (trackpad momentum keeps one gesture going). */
+const WHEEL_GAP_MS = 220;
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
@@ -50,6 +55,9 @@ export default function DeckHome() {
   const hintArmed = useRef({ down: true, up: false });
   const hintChangedAt = useRef(0);
   const listBaseHeight = useRef(0);
+  const stageRef = useRef<HTMLElement>(null);
+  const wheelGesture = useRef({ travel: 0, steps: 0, last: 0 });
+  const wheelPath = useRef('');
   const expanded = view !== 'deck';
 
   const visibleProjects = useMemo(() => filterDeck(deckProjects, filter), [filter]);
@@ -219,6 +227,34 @@ export default function DeckHome() {
     sheetRef.current?.focus({ preventScroll: true });
   }, [finalSheet?.id]);
 
+  useEffect(() => { wheelPath.current = selected?.path ?? ''; }, [selected]);
+  // ---- Sideways scroll over the cards steps through the deck, up to two cards per gesture.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || expanded) return;
+    const onWheel = (event: WheelEvent) => {
+      if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      const gesture = wheelGesture.current;
+      const now = performance.now();
+      if (now - gesture.last > WHEEL_GAP_MS) { gesture.travel = 0; gesture.steps = 0; }
+      gesture.last = now;
+      if (gesture.steps >= WHEEL_MAX_STEPS) return;
+      gesture.travel += event.deltaX;
+      if (Math.abs(gesture.travel) < WHEEL_STEP_PX) return;
+      const delta = gesture.travel > 0 ? 1 : -1;
+      gesture.travel = 0;
+      gesture.steps += 1;
+      const path = stepDeck(visibleProjects, wheelPath.current, delta);
+      if (!path) return;
+      wheelPath.current = path;
+      setSelectedPath(path);
+      listRef.current?.querySelector<HTMLElement>(`[data-nav-path="${path}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    stage.addEventListener('wheel', onWheel, { passive: false });
+    return () => stage.removeEventListener('wheel', onWheel);
+  }, [expanded, visibleProjects]);
+
   // ---- Navigation scroll hint: grow the list to reveal more projects below (or above, once at the bottom).
   const setHintState = (next: 'none' | 'down' | 'up') => {
     setHint(current => { if (current !== next) hintChangedAt.current = Date.now(); return next; });
@@ -255,7 +291,7 @@ export default function DeckHome() {
 
   return (
     <main className="portfolio-deck" onMouseDown={onRootPointerDown} onClick={onRootClick}>
-      <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Design · Strategy · Experiments</span></header>
+      <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Design</span></header>
       <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''}`}>
         <aside className={`deck-sidebar hint-${hint}`}>
           <div className="deck-filters" role="group" aria-label="Filter projects">
@@ -280,7 +316,7 @@ export default function DeckHome() {
             </div>
           </nav>
         </aside>
-        <section className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
+        <section ref={stageRef} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
           data-active-path={front?.path} data-selected-path={selectedPath} data-expanded={expanded} data-view={view}>
           {/* Rendered in canonical order: reordering DOM nodes would cancel their CSS transitions. */}
           {visibleProjects.map(project => {
@@ -289,7 +325,8 @@ export default function DeckHome() {
             const isFront = order === 0;
             return <article key={project.path}
               className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''} ${position.index > 4 ? 'is-hidden' : ''} ${position.shift !== 'none' ? `is-shift-${position.shift}` : ''} ${position.duration === 0 ? 'is-instant' : ''}`}
-              style={{ '--deck-index': position.index, '--deck-delay': `${position.delay}ms`, '--deck-duration': `${position.duration}ms` } as CSSProperties} aria-hidden={!isFront || expanded} data-project-path={project.path}>
+              style={{ '--deck-index': position.index, '--deck-delay': `${position.delay}ms`, '--deck-duration': `${position.duration}ms` } as CSSProperties} aria-hidden={!isFront || expanded} data-project-path={project.path}
+              onClick={!isFront && !expanded ? () => open(project.path) : undefined}>
               <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{project.meta}</span></div>
               <div className="deck-card-body">
                 <div className="deck-art"><img src={project.image} alt={project.title} loading={order < 5 ? 'eager' : 'lazy'} decoding="async" /></div>
