@@ -79,19 +79,19 @@ describe('bundled card moves', () => {
       { index: 1, shift: 'bottom', delay: 0, duration: 300 },
       { index: 2, shift: 'bottom', delay: 0, duration: 300 },
     ]);
-    expect(plan.start.fourth).toEqual({ index: 0, shift: 'none', delay: 100, duration: 600 });
-    expect(plan.start.fifth).toEqual({ index: 1, shift: 'none', delay: 150, duration: 600 });
+    expect(plan.start.fourth).toEqual({ index: 0, shift: 'none', delay: 0, duration: 600 });
+    expect(plan.start.fifth).toEqual({ index: 1, shift: 'none', delay: 50, duration: 600 });
     expect(plan.settle).toEqual({
       first: { index: 2, shift: 'none', delay: 0, duration: 0 },
       second: { index: 3, shift: 'none', delay: 0, duration: 0 },
       third: { index: 4, shift: 'none', delay: 0, duration: 0 },
     });
   });
-  it('animates the new front in, then the rest behind it one after another', () => {
+  it('moves the new front in at once, then the rest behind it one after another', () => {
     const plan = planDeckMove(order('first'), order('second'), 1, timing);
     expect(plan.start.first.shift).toBe('bottom');
-    expect(['second', 'third', 'fourth', 'fifth'].map(path => plan.start[path].delay)).toEqual([100, 150, 160, 170]);
-    expect(plan.duration).toBe(100 + 50 + 2 * 10 + 600);
+    expect(['second', 'third', 'fourth', 'fifth'].map(path => plan.start[path].delay)).toEqual([0, 50, 60, 70]);
+    expect(plan.duration).toBe(50 + 2 * 10 + 600);
   });
   it('quickly recedes the current cards and drops earlier cards in from the top as one bundle', () => {
     const plan = planDeckMove(order('fourth'), order('second'), -1, timing);

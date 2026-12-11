@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { DeckBackdrop } from './DeckBackdrop';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, User } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmbeddedContext } from '@/components/case-study/EmbeddedContext';
 import {
@@ -23,10 +23,12 @@ const SLIDE_MS = 750;
 const HINT_MS = 900;
 /** Sideways scroll over the cards: a soft scroll (this much travel) moves one card... */
 const WHEEL_STEP_PX = 60;
-/** ...and a large one (this much travel in one gesture, same direction) moves a second card. Never more than two. */
-const WHEEL_LARGE_PX = 320;
+/** ...and each further stretch of this much travel in the same gesture moves one more, so a strong scroll keeps going. */
+const WHEEL_MORE_PX = 260;
 /** A pause this long between wheel events starts a new gesture (trackpad momentum keeps one gesture going). */
 const WHEEL_GAP_MS = 220;
+/** Moving from the nav toward the cards: items crossed on the way wait this long before they take over the deck. */
+const AIM_MS = 260;
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches;
@@ -69,6 +71,10 @@ export default function DeckHome() {
   const stageRef = useRef<HTMLElement>(null);
   const wheelGesture = useRef({ travel: 0, steps: 0, last: 0 });
   const wheelPath = useRef('');
+  const pointerTrail = useRef<{ x: number; y: number; t: number }[]>([]);
+  const aimTimer = useRef(0);
+  const [seeMore, setSeeMore] = useState(false);
+  const seeMoreDismissed = useRef(false);
   const expanded = view !== 'deck';
 
   const visibleProjects = useMemo(() => filterDeck(deckProjects, filter), [filter]);
@@ -117,8 +123,20 @@ export default function DeckHome() {
     const plan = planDeckMove(before, after, moveDirection.current, DECK_TIMING);
     busyUntil.current = Date.now() + plan.duration;
     setDescriptionDelay(plan.duration + 700);
-    setPositions(plan.start);
-    const { next, settle } = plan;
+    // A card already sliding off the bottom keeps going and is parked out of sight later, rather than drifting
+    // back up behind the stack when a new hover interrupts its move.
+    const start = { ...plan.start };
+    const parked: CardPositions = {};
+    Object.entries(plan.start).forEach(([path, target]) => {
+      const now = positions[path];
+      if (now?.shift === 'bottom' && target.shift === 'none' && target.index > 4) {
+        start[path] = now;
+        parked[path] = { ...target, delay: 0, duration: 0 };
+      }
+    });
+    setPositions(start);
+    const { next } = plan;
+    const settle = plan.settle || Object.keys(parked).length ? { ...plan.settle, ...parked } : undefined;
     // A newer move cancels this one's follow-up steps.
     if (next) requestAnimationFrame(() => requestAnimationFrame(() => { if (planId.current === id) setPositions(current => ({ ...current, ...next })); }));
     if (settle) motionTimers.current.push(window.setTimeout(() => setPositions(current => ({ ...current, ...settle })), plan.duration));
@@ -245,7 +263,7 @@ export default function DeckHome() {
   }, [finalSheet?.id]);
 
   useEffect(() => { wheelPath.current = selected?.path ?? ''; }, [selected]);
-  // ---- Sideways scroll over the cards steps through the deck, up to two cards per gesture.
+  // ---- Sideways scroll over the cards steps through the deck: one card for a soft scroll, more as it keeps going.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage || expanded) return;
@@ -259,7 +277,7 @@ export default function DeckHome() {
       gesture.last = now;
       gesture.travel += event.deltaX;
       const distance = Math.abs(gesture.travel);
-      const due = distance >= WHEEL_LARGE_PX ? 2 : distance >= WHEEL_STEP_PX ? 1 : 0;
+      const due = distance < WHEEL_STEP_PX ? 0 : 1 + Math.floor((distance - WHEEL_STEP_PX) / WHEEL_MORE_PX);
       if (due <= gesture.steps) return;
       const delta = gesture.travel > 0 ? 1 : -1;
       gesture.steps += 1;
@@ -272,6 +290,56 @@ export default function DeckHome() {
     stage.addEventListener('wheel', onWheel, { passive: false });
     return () => stage.removeEventListener('wheel', onWheel);
   }, [expanded, visibleProjects]);
+
+  // ---- Pointer aim: crossing other projects on the way from the nav to the cards does not change the deck.
+  const onNavPointerMove = (event: ReactPointerEvent) => {
+    const trail = pointerTrail.current;
+    trail.push({ x: event.clientX, y: event.clientY, t: event.timeStamp });
+    while (trail.length > 1 && event.timeStamp - trail[0].t > 100) trail.shift();
+  };
+  /** True while the pointer is heading right, into the cone from where it was toward the left edge of the cards. */
+  const headingToCards = () => {
+    const stage = stageRef.current?.getBoundingClientRect();
+    const trail = pointerTrail.current;
+    if (!stage || trail.length < 2) return false;
+    const from = trail[0];
+    const to = trail[trail.length - 1];
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    if (dx < 3 || stage.left <= from.x) return false;
+    const slope = dy / dx;
+    return slope >= (stage.top - from.y) / (stage.left - from.x) && slope <= (stage.bottom - from.y) / (stage.left - from.x);
+  };
+  const selectFromNav = (item: HTMLElement, path: string) => {
+    window.clearTimeout(aimTimer.current);
+    onItemHover(item);
+    if (!expanded) setSelectedPath(path);
+  };
+  /** Run a hover action now, or, while the pointer is on its way to the cards, only if it rests here a moment. */
+  const whenAimed = (action: () => void) => {
+    window.clearTimeout(aimTimer.current);
+    if (!expanded && headingToCards()) aimTimer.current = window.setTimeout(action, AIM_MS);
+    else action();
+  };
+  const cancelAim = () => window.clearTimeout(aimTimer.current);
+  useEffect(() => () => window.clearTimeout(aimTimer.current), []);
+
+  // ---- "See more": on arrival, a button at the bottom of the nav invites scrolling the project list.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list || typeof ResizeObserver === 'undefined') return;
+    const update = () => setSeeMore(!seeMoreDismissed.current && !collapsed && list.scrollTop < 1 && list.scrollHeight > list.clientHeight + 1);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [collapsed, visibleProjects]);
+  const dismissSeeMore = () => { seeMoreDismissed.current = true; setSeeMore(false); };
+  const onSeeMore = () => {
+    const list = listRef.current;
+    dismissSeeMore();
+    list?.scrollBy({ top: list.clientHeight * 0.8, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  };
 
   // ---- Navigation scroll hint: grow the list to reveal more projects below (or above, once at the bottom).
   const setHintState = (next: 'none' | 'down' | 'up') => {
@@ -294,6 +362,7 @@ export default function DeckHome() {
   };
   const onListScroll = () => {
     const list = listRef.current;
+    if (list && list.scrollTop > 4 && !seeMoreDismissed.current) dismissSeeMore();
     if (!list || Date.now() - hintChangedAt.current < HINT_MS + 100) return;
     setHintState('none');
     hintArmed.current = { down: list.scrollTop <= 1, up: list.scrollTop + list.clientHeight >= list.scrollHeight - 1 };
@@ -310,28 +379,32 @@ export default function DeckHome() {
   return (
     <main className="portfolio-deck" onMouseDown={onRootPointerDown} onClick={onRootClick}>
       <DeckBackdrop />
-      <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Design</span></header>
+      <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span></header>
       <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''}`}>
         <aside className={`deck-sidebar hint-${hint}`}>
           <div className="deck-filters" role="group" aria-label="Filter projects">
             {filters.map(item => <Button key={item.id} variant="ghost" className="deck-filter" aria-pressed={filter === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</Button>)}
           </div>
-          <nav className="deck-nav" aria-label="Portfolio projects" ref={navRef}>
+          <nav className="deck-nav" aria-label="Portfolio projects" ref={navRef} onPointerMove={onNavPointerMove}>
             <Button variant="ghost" className="deck-collapse" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} title={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={() => { setDescriptionDelay(Math.max(0, busyUntil.current - Date.now()) + 700); setCollapsed(value => !value); }}>
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}<span className="deck-collapse-label">Collapse navigation</span>
             </Button>
+            <div className="deck-list-wrap">
             <div className="deck-project-list" ref={listRef} onScroll={onListScroll} onMouseLeave={() => setHintState('none')}>
               {visibleProjects.map((project, index) => <Button key={project.path} variant="ghost" className={`deck-nav-item deck-${project.category}`} data-nav-path={project.path} aria-label={project.title} aria-current={selectedPath === project.path ? 'true' : undefined} title={collapsed ? `${project.title} — ${project.meta}` : undefined}
-                onMouseEnter={event => { onItemHover(event.currentTarget); if (!expanded) setSelectedPath(project.path); }}
+                onMouseEnter={event => { const item = event.currentTarget; whenAimed(() => selectFromNav(item, project.path)); }}
+                onMouseLeave={cancelAim}
                 onFocus={() => { if (!expanded) setSelectedPath(project.path); }}
                 onClick={() => { if (expanded) slideDirection.current = null; open(project.path); }}>
                 <span className="deck-badge" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <span className="deck-nav-label"><strong>{project.title}</strong><small>{project.meta}</small></span>
               </Button>)}
             </div>
+            {seeMore && <Button variant="ghost" className="deck-see-more" onClick={onSeeMore}>See more<ArrowDown aria-hidden="true" /></Button>}
+            </div>
             <div className="deck-nav-footer">
-              <Button asChild variant="ghost"><Link to="/about" title="About me" data-nav-view="about" aria-current={view === 'about' ? 'page' : undefined} onMouseEnter={() => previewPage('about')} onFocus={() => previewPage('about')} onClick={event => onPageLink(event, 'about')}><User /><span className="deck-link-label">About me</span></Link></Button>
-              <Button asChild variant="ghost"><Link to="/contact" title="Contact me" data-nav-view="contact" aria-current={view === 'contact' ? 'page' : undefined} onMouseEnter={() => previewPage('contact')} onFocus={() => previewPage('contact')} onClick={event => onPageLink(event, 'contact')}><Mail /><span className="deck-link-label">Contact me</span></Link></Button>
+              <Button asChild variant="ghost"><Link to="/about" title="About me" data-nav-view="about" aria-current={view === 'about' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('about'))} onMouseLeave={cancelAim} onFocus={() => previewPage('about')} onClick={event => onPageLink(event, 'about')}><User /><span className="deck-link-label">About me</span></Link></Button>
+              <Button asChild variant="ghost"><Link to="/contact" title="Contact me" data-nav-view="contact" aria-current={view === 'contact' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('contact'))} onMouseLeave={cancelAim} onFocus={() => previewPage('contact')} onClick={event => onPageLink(event, 'contact')}><Mail /><span className="deck-link-label">Contact me</span></Link></Button>
             </div>
           </nav>
         </aside>
@@ -345,7 +418,7 @@ export default function DeckHome() {
             return <article key={project.path}
               className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''} ${position.index > 4 ? 'is-hidden' : ''} ${position.shift !== 'none' ? `is-shift-${position.shift}` : ''} ${position.duration === 0 ? 'is-instant' : ''}`}
               style={{ '--deck-index': position.index, '--deck-delay': `${position.delay}ms`, '--deck-duration': `${position.duration}ms` } as CSSProperties} aria-hidden={!isFront || expanded} data-project-path={project.path}
-              onClick={!isFront && !expanded ? () => openCard(project) : undefined}>
+              onClick={!isFront && !expanded ? () => setSelectedPath(project.path) : undefined}>
               <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{project.meta}</span></div>
               <div className="deck-card-body">
                 <div className={`deck-art ${project.page ? `deck-art-${project.page}` : ''}`}>

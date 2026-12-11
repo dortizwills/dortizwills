@@ -78,17 +78,17 @@ export type CardPositions = Record<string, CardPosition>;
 export interface DeckTiming {
   /** Quick first phase: the cards that make way drop off the bottom or recede. */
   out: number;
-  /** When the cards animating in start, after the first phase begins. */
+  /** Up the list: when the bundle dropping in from the top starts, after the current cards begin to recede. */
   lead: number;
   /** Duration of each card animating in. */
   move: number;
-  /** Extra pause before the remaining cards follow the new front card (down the list). */
+  /** Down the list: delay before the remaining cards follow the new front card. */
   gap: number;
   /** Delay between each remaining card as it settles in behind. */
   stagger: number;
 }
 /** Highlight (instant), quickly move the cards out of the way, then animate the new cards in. */
-export const DECK_TIMING: DeckTiming = { out: 420, lead: 160, move: 650, gap: 80, stagger: 55 };
+export const DECK_TIMING: DeckTiming = { out: 420, lead: 160, move: 650, gap: 60, stagger: 45 };
 
 export interface DeckMovePlan {
   /** Positions to render now. */
@@ -108,9 +108,9 @@ export const restingPositions = (order: string[]): CardPositions => Object.fromE
  * Plan the move between two cyclic orders of the same projects. Each move is planned from wherever the cards are,
  * so a new hover can start a new move at once, even before the last one has finished.
  *
- * Down the list (direction 1): the old front card and any skipped cards quickly drop off the bottom together, the
- * chosen card animates to the front, then the rest settle in behind it one after another. The dropped cards are
- * parked at the back of the stack afterwards.
+ * Down the list (direction 1): the old front card and any skipped cards slide straight down off the screen while,
+ * with no pause, the chosen card moves to the front and the rest follow behind it. The dropped cards are parked,
+ * out of sight, at the back of the stack afterwards.
  *
  * Up the list (direction -1): the current cards quickly recede, then the earlier cards drop in from the top as one
  * bundle.
@@ -133,9 +133,9 @@ export function planDeckMove(previous: string[], next: string[], direction: 1 | 
     });
     const followers = Math.min(n - shiftBy - 1, 5);
     next.slice(0, n - shiftBy).forEach((path, index) => {
-      start[path] = at(index, timing.move, index === 0 ? timing.lead : timing.lead + timing.gap + (Math.min(index, 6) - 1) * timing.stagger);
+      start[path] = at(index, timing.move, index === 0 ? 0 : timing.gap + (Math.min(index, 6) - 1) * timing.stagger);
     });
-    const duration = Math.max(timing.out, timing.lead + (followers ? timing.gap + (followers - 1) * timing.stagger : 0) + timing.move);
+    const duration = Math.max(timing.out, (followers ? timing.gap + (followers - 1) * timing.stagger : 0) + timing.move);
     return { start, settle, duration };
   }
 
