@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useEmbedded } from './case-study/EmbeddedContext';
 
 interface ProjectDetailLayoutProps {
   title: string;
@@ -35,6 +36,7 @@ const ProjectDetailLayout: React.FC<ProjectDetailLayoutProps> = ({
   showWipTag = false,
   tagType = 'WIP'
 }) => {
+  const embedded = useEmbedded();
   // Ensure the page scrolls to top when mounted
   React.useEffect(() => {
     window.scrollTo(0, 0);
@@ -43,10 +45,10 @@ const ProjectDetailLayout: React.FC<ProjectDetailLayoutProps> = ({
   return (
     <div className="group" data-sidebar-collapsed="false">
       <main className="max-w-content mx-auto px-4 md:px-8 py-12 max-sm:px-4 max-sm:max-w-full transition-all duration-300 group-[data-sidebar-collapsed=true]:sm:pl-[70px]">
-        <Link to={backTo} className="flex items-center text-designer-red mb-8 hover:underline">
+        {!embedded && <Link to={backTo} className="flex items-center text-designer-red mb-8 hover:underline">
           <ArrowLeft size={20} className="mr-2" />
           <span>{backLabel}</span>
-        </Link>
+        </Link>}
         
         <h1 className="font-unbounded text-4xl md:text-5xl font-bold mb-8">{title}</h1>
         
@@ -123,7 +125,7 @@ const ProjectDetailLayout: React.FC<ProjectDetailLayoutProps> = ({
         
         {children}
         
-        {relatedProjects && relatedProjects.length > 0 && (
+        {!embedded && relatedProjects && relatedProjects.length > 0 && (
           <div className="mt-16">
             {/* Layout for 820px and above - box format */}
             <div className="hidden min-[820px]:block bg-white border border-black rounded-lg">

@@ -12,63 +12,244 @@
   --deck-ink: #17211b;
   --deck-shadow: 0 28px 65px #00000055;
   --deck-close: #ed6863;
+  --deck-page: #3d4242;
+  /* Motion: slow, eased in and out. DeckHome.tsx mirrors these durations. */
+  --deck-ease: cubic-bezier(.45,0,.25,1);
+  /* Cards: each move sets its own duration (DECK_TIMING in deckModel.ts); this is the fallback. */
+  --deck-card-ease: cubic-bezier(.4,0,.2,1);
+  --deck-card-ms: 650ms;
+  --deck-zoom-ms: 1100ms;
+  --deck-slide-ms: 750ms;
+  --deck-hint-ms: 900ms;
+  --deck-hint-extra: 104px;
+  /* Background lighting (DeckBackdrop.tsx): a warm glow from the bottom left, cooler tones that follow the cursor. */
+  /* Glass surfaces (the nav): translucent fill over the lighting, a light edge and a top highlight. */
+  --deck-glass: color-mix(in srgb, var(--deck-surface) 26%, transparent);
+  --deck-glass-edge: color-mix(in srgb, var(--deck-text) 24%, transparent);
+  --deck-glass-shine: color-mix(in srgb, var(--deck-text) 28%, transparent);
+  --deck-glass-hover: color-mix(in srgb, var(--deck-text) 11%, transparent);
+  --deck-light-warm: #ff7a2e;
+  --deck-light-rose: #ff3d7f;
+  --deck-light-cool: #00d1bd;
+  --deck-light-violet: #8a4dff;
   background: var(--deck-bg);
   color: var(--deck-text);
   min-height: calc(100dvh / var(--site-scale, .8));
   padding: 30px 40px;
   overflow: hidden;
+  overflow: clip; /* hidden still allows focus/scrollIntoView to shift the deck sideways */
 }
+.portfolio-deck > :not(.deck-backdrop) { position:relative; z-index:1; }
+/* Lighting layers sit behind everything, never take clicks, and only ever change transform or opacity. */
+.deck-backdrop { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
+.deck-light { position:absolute; inset:0; pointer-events:none; }
+.deck-light-base { background:
+  radial-gradient(120% 95% at 0% 100%, color-mix(in srgb, var(--deck-light-warm) 92%, transparent) 0%, color-mix(in srgb, var(--deck-light-rose) 62%, transparent) 38%, transparent 80%); }
+.deck-light-cool { opacity:.7; background:radial-gradient(80% 70% at 100% 100%, color-mix(in srgb, var(--deck-light-cool) 78%, transparent) 0%, transparent 72%); }
+.deck-light-violet { opacity:.65; background:radial-gradient(90% 80% at 30% 0%, color-mix(in srgb, var(--deck-light-violet) 72%, transparent) 0%, transparent 72%); }
+.deck-light-cursor { opacity:0; transform:translate3d(-35%, 35%, 0);
+  background:radial-gradient(28vmax 28vmax at 50% 50%, color-mix(in srgb, var(--deck-light-rose) 48%, transparent) 0%, color-mix(in srgb, var(--deck-light-violet) 30%, transparent) 45%, transparent 75%);
+  transition:opacity 1200ms var(--deck-ease); }
+.deck-backdrop[data-live=true] .deck-light-cool,.deck-backdrop[data-live=true] .deck-light-violet,.deck-backdrop[data-live=true] .deck-light-cursor { will-change:transform,opacity; }
+.deck-backdrop[data-live=true] .deck-light-cursor { opacity:1; }
 .deck-brand { max-width:1600px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:20px; color:var(--deck-muted); font-size:13px; }
 .deck-brand a { color:var(--deck-text); font-weight:600; }
-.deck-layout { max-width:1600px; margin:36px auto 0; display:grid; grid-template-columns:370px minmax(0,1fr); gap:44px; align-items:center; min-height:calc(100dvh / var(--site-scale, .8) - 140px); transition:grid-template-columns .7s cubic-bezier(.22,1,.36,1),gap .7s; }
+.deck-layout { max-width:1600px; margin:20px auto 0; display:grid; grid-template-columns:370px minmax(0,1fr); gap:44px; align-items:center; min-height:calc(100dvh / var(--site-scale, .8) - 140px); transition:grid-template-columns var(--deck-zoom-ms) var(--deck-ease),gap var(--deck-zoom-ms) var(--deck-ease); }
 .deck-layout.is-collapsed { grid-template-columns:64px minmax(0,1fr); gap:30px; }
-.deck-sidebar { min-width:0; align-self:center; }
-.portfolio-deck button { color:var(--deck-text); }
-.portfolio-deck button:hover { background:var(--deck-hover); color:var(--deck-text); }
-.portfolio-deck button:focus-visible { outline:2px solid var(--deck-text); outline-offset:3px; }
+/* The navigation always stays reachable: a viewport-tall sticky box keeps it at least 60px (on screen) from the top and
+   bottom, set high on the page, and the project list shrinks to fit. The hint grows the nav toward the projects it reveals: downward from
+   the top of the list, upward once scrolled to the bottom. A negative margin on the far side keeps the other edge still.
+   --hint-room is the space kept free for that growth; on short screens it shrinks so the list keeps a usable height. */
+.deck-sidebar { --nav-gap:calc(60px / var(--site-scale, .8)); --nav-chrome:200px; --hint:0px;
+  --nav-avail:calc(100dvh / var(--site-scale, .8) - 2 * var(--nav-gap) - 10px - var(--nav-chrome));
+  --hint-room:clamp(0px, (var(--nav-avail) - 160px) / 2, var(--deck-hint-extra));
+  position:sticky; top:var(--nav-gap); align-self:start; height:calc(100dvh / var(--site-scale, .8) - 2 * var(--nav-gap) - 10px);
+  min-width:0; display:flex; flex-direction:column; justify-content:flex-start; }
+.deck-sidebar.hint-down { --hint:var(--hint-room); }
+/* Upward, the nav grows over the filter row (which fades out meanwhile), so it needs no empty space above it. */
+.deck-sidebar.hint-up { --hint:min(var(--hint-room), 44px); }
+.is-collapsed .deck-sidebar.hint-up { --hint:0px; }
+.deck-sidebar .deck-nav { position:relative; z-index:1; }
+.deck-sidebar.hint-up .deck-filters { opacity:0; pointer-events:none; }
+.deck-sidebar .deck-filters { transition:opacity calc(var(--deck-hint-ms) * .6) var(--deck-ease); }
+.deck-sidebar .deck-nav { margin-bottom:calc(-1 * var(--hint)); transition:margin var(--deck-hint-ms) var(--deck-ease); }
+.deck-sidebar.hint-up .deck-nav { margin-bottom:0; margin-top:calc(-1 * var(--hint)); }
+/* Deck chrome only: embedded case-study content keeps its own button styles. */
+.portfolio-deck button:not(.deck-embedded *) { color:var(--deck-text); }
+.portfolio-deck button:not(.deck-embedded *):hover { background:var(--deck-hover); color:var(--deck-text); }
+.portfolio-deck button:not(.deck-embedded *):focus-visible { outline:2px solid var(--deck-text); outline-offset:3px; }
 .deck-filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
-.portfolio-deck .deck-filter { border:1px solid var(--deck-border); background:var(--deck-surface); border-radius:6px; height:30px; padding:0 9px; font-size:11px; }
+.portfolio-deck .deck-filter { border:1px solid var(--deck-glass-edge); background:var(--deck-glass); -webkit-backdrop-filter:blur(20px) saturate(190%); backdrop-filter:blur(20px) saturate(190%); border-radius:6px; height:30px; padding:0 9px; font-size:11px; }
 .portfolio-deck .deck-filter[aria-pressed=true] { background:var(--deck-text); color:var(--deck-bg); }
-.deck-nav { background:var(--deck-surface); border:1px solid var(--deck-border); border-radius:8px; padding:8px; box-shadow:var(--deck-shadow); }
+.deck-nav { background:var(--deck-glass); border:1px solid var(--deck-glass-edge); border-radius:12px; padding:8px; box-shadow:var(--deck-shadow),inset 0 1px 0 var(--deck-glass-shine);
+  -webkit-backdrop-filter:blur(34px) saturate(190%) brightness(1.08); backdrop-filter:blur(34px) saturate(190%) brightness(1.08);
+  background-image:linear-gradient(160deg, var(--deck-glass-shine), transparent 45%); }
 .portfolio-deck .deck-collapse { width:100%; justify-content:flex-start; font-size:12px; height:40px; padding:0 10px; }
-.deck-project-list { max-height:520px; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--deck-border) transparent; }
+.deck-project-list { --list-max:min(520px, var(--nav-avail) - 2 * var(--hint-room)); max-height:max(120px, var(--list-max) + var(--hint)); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--deck-border) transparent; transition:max-height var(--deck-hint-ms) var(--deck-ease); }
+/* "See more": shown on arrival while the project list has more below. It sits under the list (never over an item);
+   the nav reserves room for it while it shows, and the list's last row fades into it. */
+.deck-list-wrap { position:relative; }
+.deck-sidebar:has(.deck-see-more) { --nav-chrome:244px; }
+.portfolio-deck .deck-see-more { display:flex; margin:6px auto 2px; height:32px; padding:0 14px; gap:6px; border-radius:999px; border:1px solid var(--deck-glass-edge); background:var(--deck-glass-hover); font-size:12px; animation:deck-see-more-in 600ms var(--deck-ease) 400ms both; }
+.portfolio-deck .deck-see-more svg { width:14px; height:14px; animation:deck-see-more-nudge 1600ms var(--deck-ease) 1000ms infinite; }
+.deck-list-wrap:has(.deck-see-more)::after { content:""; position:absolute; left:0; right:0; bottom:44px; height:40px; pointer-events:none; background:linear-gradient(transparent, color-mix(in srgb, var(--deck-surface) 60%, transparent)); }
+/* Too short to spare the room: the list keeps its height and See more stays hidden. */
+@media(max-height:460px) { .deck-sidebar:has(.deck-see-more) { --nav-chrome:200px; } .portfolio-deck .deck-see-more,.deck-list-wrap::after { display:none; } }
+@keyframes deck-see-more-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+@keyframes deck-see-more-nudge { 0%, 60%, 100% { transform:none; } 30% { transform:translateY(3px); } }
 .portfolio-deck .deck-nav-item { display:flex; width:100%; text-align:left; justify-content:flex-start; gap:12px; height:auto; min-height:62px; white-space:normal; padding:10px; border-radius:6px; }
-.portfolio-deck .deck-nav-item[aria-current=true] { background:var(--deck-hover); }
+.portfolio-deck .deck-nav-item[aria-current=true] { background:var(--deck-glass-hover); }
 .deck-badge { background:var(--project-color); width:30px; height:30px; flex:0 0 30px; border-radius:50%; display:grid; place-items:center; color:var(--deck-text); font-size:10px; font-weight:700; }
 .deck-product { --project-color:var(--deck-product); }
 .deck-visual { --project-color:var(--deck-visual); }
 .deck-personal { --project-color:var(--deck-personal); }
+.deck-card.deck-page { --project-color:var(--deck-page); }
 .deck-nav-label { display:grid; gap:4px; min-width:0; overflow:hidden; }
 .deck-nav-label strong { font-size:13px; font-weight:600; line-height:1.35; }
 .deck-nav-label small { font-size:10px; line-height:1.4; color:var(--deck-muted); }
 .deck-nav-footer { border-top:1px solid var(--deck-border); margin-top:8px; padding-top:8px; }
 .portfolio-deck .deck-nav-footer a { display:flex; justify-content:flex-start; width:100%; font-size:12px; height:38px; padding:0 10px; color:var(--deck-text); }
-.portfolio-deck .deck-nav-footer a:hover { background:var(--deck-hover); }
+.portfolio-deck .deck-nav-footer a:hover,.portfolio-deck .deck-nav-footer a[aria-current=page] { background:var(--deck-hover); }
 .is-collapsed .deck-filters { display:none; }
+.is-collapsed .deck-sidebar { --nav-chrome:154px; }
 .is-collapsed .deck-nav-label,.is-collapsed .deck-collapse-label,.is-collapsed .deck-link-label { display:none; }
 .is-collapsed .deck-nav-item { padding:7px 0; justify-content:center; min-height:44px; }
 .is-collapsed .deck-collapse,.is-collapsed .deck-nav-footer a { justify-content:center; padding:0; }
-.deck-stage { position:relative; min-width:0; height:680px; perspective:1800px; }
-.deck-card { position:absolute; top:70px; left:0; width:79%; height:520px; overflow:hidden; border:1px solid var(--deck-border); border-radius:8px; background:var(--deck-paper); box-shadow:var(--deck-shadow); transform:translateX(calc(var(--deck-index) * 33px)) translateY(calc(var(--deck-index) * -18px)) rotateY(-24deg) rotateX(5deg); transform-origin:center; transition:transform .75s cubic-bezier(.22,1,.36,1),width .75s,height .75s,top .75s,opacity .5s; z-index:calc(30 - var(--deck-index)); }
+
+/* Stage geometry: cards and the window's zoom share these values. */
+.deck-stage {
+  --window-h:calc(100% - 78px);
+  --card-top:70px; --card-w:79%; --card-h:calc(100% - 160px); --card-dx:33px; --card-dy:-18px; --card-ry:-24deg; --card-rx:5deg;
+  position:relative; min-width:0; height:min(680px, max(360px, calc(100dvh / var(--site-scale, .8) - 150px))); perspective:1800px;
+}
+.deck-card { position:absolute; top:var(--card-top); left:0; width:var(--card-w); height:var(--card-h); overflow:hidden; border:1px solid var(--deck-border); border-radius:8px; background:var(--deck-paper); box-shadow:var(--deck-shadow);
+  --deck-shift:0px;
+  transform:translateY(var(--deck-shift)) translateX(calc(var(--deck-index) * var(--card-dx))) translateY(calc(var(--deck-index) * var(--card-dy))) rotateY(var(--card-ry)) rotateX(var(--card-rx));
+  /* Hover uses the separate translate/rotate properties, so it never disturbs a card's move (transform). */
+  translate:0 0; rotate:y 0deg;
+  transform-origin:center; transition:transform var(--deck-duration, var(--deck-card-ms)) var(--deck-card-ease) var(--deck-delay, 0ms),opacity var(--deck-duration, var(--deck-card-ms)) var(--deck-card-ease) var(--deck-delay, 0ms),translate 320ms var(--deck-ease),rotate 520ms var(--deck-ease); z-index:calc(30 - var(--deck-index)); }
+/* Hover: a card behind the front lifts a little to say it can be picked; the front card turns flatter, toward the viewer. */
+.deck-card:not(.is-front):not(.is-hidden):not(.is-shift-bottom):not(.is-shift-top):hover { translate:0 -14px; }
+.deck-card.is-front:not(.is-shift-bottom):hover { rotate:y calc(var(--card-ry) * -.65); translate:0 -4px; }
+.deck-card.is-instant { transition:translate 320ms var(--deck-ease),rotate 520ms var(--deck-ease); }
+/* Touch: the deck takes sideways swipes (DeckHome steps the cards); vertical swipes still scroll the page. */
+.deck-stage:not(.is-expanded) { touch-action:pan-y; }
+/* Bundles leave off the bottom of the screen (down the list) or arrive from the top (up the list). */
+.deck-card.is-shift-bottom { --deck-shift:calc(110dvh / var(--site-scale, .8)); }
+.deck-card.is-shift-top { --deck-shift:calc(-110dvh / var(--site-scale, .8)); }
 .deck-card.is-hidden { opacity:0; pointer-events:none; }
-.deck-card:not(.is-front) { pointer-events:none; }
-.deck-card-header { height:40px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 16px; background:var(--project-color); color:var(--deck-text); font-size:11px; }
+/* Clicking the visible edge of a card behind the front one brings it to the front; only the front card opens. */
+.deck-card:not(.is-front) { cursor:pointer; }
+.deck-card.is-shift-bottom,.deck-card.is-shift-top { pointer-events:none; }
+.deck-stage.is-expanded .deck-card { opacity:0; pointer-events:none; transition-duration:calc(var(--deck-zoom-ms) * .6); }
+.deck-card-header { height:40px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 16px; background:var(--project-color); color:var(--deck-text); font-size:11px; transition:background-color var(--deck-slide-ms) var(--deck-ease); }
 .deck-window-dots { display:flex; align-items:center; gap:7px; }
 .deck-window-dots i { width:9px; height:9px; background:var(--deck-text); opacity:.4; border-radius:50%; }
+.deck-window-title { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .deck-card-body { display:flex; flex-direction:column; height:calc(100% - 40px); color:var(--deck-ink); }
 .deck-art { flex:1; min-height:0; display:grid; place-items:center; overflow:hidden; background:var(--deck-paper); }
 .deck-art img { width:100%; height:100%; object-fit:contain; }
+/* Page cards: About pairs the About page's portrait with a line of text; Contact uses an icon. */
+.deck-page-face { display:flex; align-items:center; justify-content:center; gap:28px; padding:24px 32px; max-width:640px; }
+.deck-art .deck-page-face img { width:clamp(96px, 30%, 200px); height:auto; aspect-ratio:1; flex:0 0 auto; border-radius:50%; object-fit:cover; object-position:center 25%; }
+.deck-page-face svg { width:44px; height:44px; flex:0 0 auto; color:var(--deck-ink); }
+.deck-page-face p { margin:0; max-width:320px; font-size:17px; line-height:1.5; color:var(--deck-ink); }
 .deck-card-caption { padding:18px 22px; background:var(--deck-paper); }
 .deck-card-caption h1,.deck-card-caption h2 { font-size:22px; line-height:1.2; font-weight:600; margin:0; letter-spacing:0; }
-.deck-card-caption p { margin:9px 0 0; font-size:12px; line-height:1.6; }
 .portfolio-deck .deck-open-preview { position:absolute; inset:40px 0 0; width:100%; height:calc(100% - 40px); padding:0; border-radius:0; background:transparent; }
-.portfolio-deck .deck-open-preview:hover { background:transparent; }
-.deck-stage.is-expanded .deck-card.is-front { top:0; width:100%; height:100%; transform:translateX(0) rotateY(0) rotateX(0); }
-.deck-stage.is-expanded .deck-card:not(.is-front) { transform:translateX(calc(var(--deck-index) * 12px)) translateY(calc(var(--deck-index) * 12px)); width:96%; height:94%; top:0; }
+.portfolio-deck button.deck-open-preview:not(.deck-embedded *):hover,.portfolio-deck button.deck-open-preview:not(.deck-embedded *):focus-visible { background:transparent; }
+
+/* Description under the front card while the navigation is collapsed: 700ms after the card settles, 800ms to appear. */
+.deck-description { position:absolute; left:0; top:calc(var(--card-top) + var(--card-h) + 28px); width:var(--card-w); margin:0; font-size:15px; line-height:1.6; color:var(--deck-muted); animation:deck-description-in 800ms var(--deck-ease) both; animation-delay:calc(var(--deck-card-ms) + 700ms); }
+@keyframes deck-description-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+/* Expanded window: zooms from the front card's angled position to a flat window. */
+.deck-window { position:absolute; left:0; top:0; width:100%; height:var(--window-h); z-index:50; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--deck-border); border-radius:8px; background:var(--deck-paper); box-shadow:var(--deck-shadow); transform-origin:center; animation:deck-zoom var(--deck-zoom-ms) var(--deck-ease) both; }
+.deck-window.is-closing { animation:deck-zoom-out var(--deck-zoom-ms) var(--deck-ease) both; pointer-events:none; }
+.deck-window.is-page { --project-color:var(--deck-page); }
+@keyframes deck-zoom { from { top:var(--card-top); width:var(--card-w); height:var(--card-h); transform:rotateY(var(--card-ry)) rotateX(var(--card-rx)); } to { top:0; width:100%; height:var(--window-h); transform:none; } }
+@keyframes deck-zoom-out { from { top:0; width:100%; height:var(--window-h); transform:none; } to { top:var(--card-top); width:var(--card-w); height:var(--card-h); transform:rotateY(var(--card-ry)) rotateX(var(--card-rx)); } }
+.deck-window-actions { display:flex; align-items:center; gap:4px; margin-right:-8px; }
+.portfolio-deck .deck-window-action { height:28px; padding:0 10px; gap:6px; font-size:12px; font-weight:600; border-radius:6px; color:var(--deck-text); }
+.portfolio-deck .deck-window-action svg { width:15px; height:15px; }
+.portfolio-deck .deck-window-action:hover,.portfolio-deck .deck-window-action[aria-pressed=true] { background:#ffffff26; color:var(--deck-text); }
 .portfolio-deck .deck-exit { width:14px; height:14px; min-width:14px; padding:0; background:var(--deck-close); border-radius:50%; }
 .portfolio-deck .deck-exit:hover { background:var(--deck-text); }
-.deck-case-link { display:flex; align-items:center; gap:8px; margin-top:14px; font-size:12px; font-weight:600; text-decoration:underline; text-underline-offset:4px; }
-@media(min-width:1600px) { .deck-stage { height:780px; } .deck-card { height:610px; top:80px; } }
-@media(max-width:1000px) { .portfolio-deck { padding:24px 20px; } .deck-layout { grid-template-columns:300px minmax(0,1fr); gap:20px; } .deck-stage { height:570px; } .deck-card { width:82%; height:420px; transform:translateX(calc(var(--deck-index) * 20px)) translateY(calc(var(--deck-index) * -12px)) rotateY(-18deg); } }
-@media(max-width:760px) { .portfolio-deck { padding:20px; } .deck-brand { font-size:11px; } .deck-layout { display:flex; flex-direction:column-reverse; align-items:stretch; margin-top:24px; gap:24px; min-height:0; } .deck-stage { height:440px; } .deck-card { height:340px; top:48px; width:80%; transform:translateX(calc(var(--deck-index) * 20px)) translateY(calc(var(--deck-index) * -9px)) rotateY(-15deg); } .deck-card-caption { padding:14px; } .deck-card-caption h1,.deck-card-caption h2 { font-size:20px; } .deck-project-list { max-height:320px; } .deck-layout.is-collapsed { gap:20px; } .is-collapsed .deck-sidebar { align-self:stretch; } .is-collapsed .deck-nav { display:flex; align-items:center; } .is-collapsed .deck-project-list { display:flex; flex:1; overflow-x:auto; } .is-collapsed .deck-nav-item { width:44px; flex:0 0 44px; } .is-collapsed .deck-collapse { width:36px; flex:0 0 36px; } .is-collapsed .deck-nav-footer { display:flex; margin:0; padding:0; border-top:0; border-left:1px solid var(--deck-border); } .is-collapsed .deck-nav-footer a { width:32px; } .deck-stage.is-expanded { height:580px; } }
-@media(prefers-reduced-motion:reduce) { .deck-layout,.deck-card { transition:none; } }
+
+/* Pages inside the window: next slides the current page off to the left, previous slides the earlier page back on top. */
+.deck-sheets { position:relative; flex:1; min-height:0; overflow:hidden; background:var(--deck-paper); }
+.deck-sheet { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:var(--deck-paper); color:var(--deck-ink); scrollbar-width:thin; }
+.deck-sheet:focus { outline:none; }
+.deck-sheet:focus-visible { box-shadow:inset 0 0 0 2px var(--project-color); }
+.deck-sheet.is-leave,.deck-sheet.is-enter { z-index:2; box-shadow:12px 0 40px #00000040; pointer-events:none; }
+.deck-sheet.is-leave { animation:deck-sheet-leave var(--deck-slide-ms) var(--deck-ease) both; }
+.deck-sheet.is-enter { animation:deck-sheet-enter var(--deck-slide-ms) var(--deck-ease) both; }
+@keyframes deck-sheet-leave { from { transform:none; } to { transform:translateX(-106%); } }
+@keyframes deck-sheet-enter { from { transform:translateX(-106%); } to { transform:none; } }
+.deck-window-fallback { padding:40px 28px; font-size:22px; }
+
+/* Previous / Home / Next under the window. Home sits in the centre column, so it never moves. */
+.deck-pager { position:absolute; left:0; right:0; bottom:8px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; z-index:60; pointer-events:none; animation:deck-fade-in 600ms var(--deck-ease) both; animation-delay:calc(var(--deck-zoom-ms) * .5); }
+.deck-pager.is-closing { opacity:0; transition:opacity 400ms var(--deck-ease); }
+.deck-pager button { pointer-events:auto; }
+@keyframes deck-fade-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.deck-pager-side { display:flex; }
+.deck-pager-side.is-prev { justify-content:flex-end; }
+.deck-pager-side.is-next { justify-content:flex-start; }
+.portfolio-deck .deck-pager-step,.portfolio-deck .deck-pager-home { height:48px; min-width:48px; border:1px solid var(--deck-border); background:var(--deck-surface); border-radius:999px; box-shadow:var(--deck-shadow); padding:0 15px; gap:0; }
+.portfolio-deck .deck-pager-home { width:56px; height:56px; padding:0; }
+.portfolio-deck .deck-pager-home svg { width:20px; height:20px; }
+.deck-pager-label { max-width:0; opacity:0; overflow:hidden; white-space:nowrap; font-size:13px; font-weight:600; transition:max-width 600ms var(--deck-ease),opacity 500ms var(--deck-ease),margin 600ms var(--deck-ease); }
+.deck-pager-arrow { transition:transform 600ms var(--deck-ease); }
+.deck-pager-step:hover .deck-pager-label,.deck-pager-step:focus-visible .deck-pager-label { max-width:90px; opacity:1; }
+.is-prev .deck-pager-step:hover .deck-pager-label,.is-prev .deck-pager-step:focus-visible .deck-pager-label { margin-left:8px; }
+.is-next .deck-pager-step:hover .deck-pager-label,.is-next .deck-pager-step:focus-visible .deck-pager-label { margin-right:8px; }
+.is-prev .deck-pager-step:hover .deck-pager-arrow,.is-prev .deck-pager-step:focus-visible .deck-pager-arrow { transform:translateX(-4px); }
+.is-next .deck-pager-step:hover .deck-pager-arrow,.is-next .deck-pager-step:focus-visible .deck-pager-arrow { transform:translateX(4px); }
+@media(hover:none) { .deck-pager-label { max-width:90px; opacity:1; } .is-prev .deck-pager-label { margin-left:8px; } .is-next .deck-pager-label { margin-right:8px; } }
+
+.deck-stage.is-expanded,.deck-stage[data-expanded=true] { height:max(320px, calc(100dvh / var(--site-scale, .8) - 150px)); }
+@media(min-width:1600px) { .deck-stage { height:min(780px, max(360px, calc(100dvh / var(--site-scale, .8) - 150px))); --card-h:calc(100% - 170px); --card-top:80px; } }
+@media(max-width:1000px) { .portfolio-deck { padding:24px 20px; } .deck-layout { grid-template-columns:300px minmax(0,1fr); gap:20px; } .deck-stage { height:min(570px, max(360px, calc(100dvh / var(--site-scale, .8) - 150px))); --card-w:82%; --card-h:calc(100% - 150px); --card-dx:20px; --card-dy:-12px; --card-ry:-18deg; --card-rx:0deg; } }
+@media(max-width:760px) {
+  .portfolio-deck { padding:20px; } .deck-brand { font-size:11px; }
+  .deck-layout { display:flex; flex-direction:column-reverse; align-items:stretch; margin-top:24px; gap:24px; min-height:0; }
+  .deck-stage { height:440px; --card-h:340px; --card-top:48px; --card-w:80%; --card-dx:20px; --card-dy:-9px; --card-ry:-15deg; }
+  .deck-stage:has(.deck-description) { height:540px; }
+  .deck-card-caption { padding:14px; } .deck-card-caption h1,.deck-card-caption h2 { font-size:20px; }
+  .deck-sidebar { position:static; height:auto; display:block; } .deck-project-list { --list-max:320px; max-height:calc(var(--list-max) + var(--hint)); } .deck-layout.is-collapsed { gap:20px; }
+  .is-collapsed .deck-sidebar { align-self:stretch; } .is-collapsed .deck-nav { display:flex; align-items:center; } .is-collapsed .deck-list-wrap { flex:1; min-width:0; display:flex; } .is-collapsed .deck-project-list { display:flex; flex:1; overflow-x:auto; } .is-collapsed .deck-nav-item { width:44px; flex:0 0 44px; } .is-collapsed .deck-collapse { width:36px; flex:0 0 36px; } .is-collapsed .deck-nav-footer { display:flex; margin:0; padding:0; border-top:0; border-left:1px solid var(--deck-border); } .is-collapsed .deck-nav-footer a { width:32px; }
+  .deck-stage.is-expanded,.deck-stage[data-expanded=true] { height:max(520px, calc(100dvh / var(--site-scale, .8) - 200px)); }
+  .deck-window-actions .deck-window-action span { display:none; } .portfolio-deck .deck-window-action { width:28px; padding:0; }
+  .portfolio-deck .deck-pager-step { height:44px; } .portfolio-deck .deck-pager-home { width:50px; height:50px; }
+}
+/* Screens too short for a usable side list: the navigation becomes a top bar and the stage fills the rest of the screen.
+   The stack fans out flat to the right, so the cards sit below the bar and span the stage from left to right. */
+@media(min-width:761px) and (max-height:400px) {
+  .portfolio-deck { padding:16px 24px; height:calc(100dvh / var(--site-scale, .8)); min-height:0; display:flex; flex-direction:column; }
+  .deck-layout,.deck-layout.is-collapsed { display:flex; flex-direction:column; align-items:stretch; gap:12px; margin:12px 0 0; width:100%; max-width:none; flex:1; min-height:0; }
+  .deck-sidebar { position:static; align-self:stretch; height:auto; flex-direction:row; align-items:center; gap:10px; }
+  .deck-sidebar .deck-nav,.deck-sidebar.hint-up .deck-nav,.is-collapsed .deck-sidebar.hint-up .deck-nav,.deck-sidebar.hint-up .deck-filters { margin:0; }
+  .deck-filters { margin:0; flex-wrap:nowrap; flex:0 0 auto; }
+  .is-collapsed .deck-filters { display:none; }
+  .deck-nav { flex:1; min-width:0; display:flex; align-items:center; padding:4px; }
+  .portfolio-deck .deck-collapse,.portfolio-deck .deck-see-more { display:none; }
+  .deck-list-wrap { flex:1; min-width:0; display:flex; } .deck-list-wrap::after { display:none; }
+  .deck-project-list { display:flex; flex:1; max-height:none; overflow-x:auto; overflow-y:hidden; }
+  .portfolio-deck .deck-nav-item { flex:0 0 auto; width:auto; min-height:40px; padding:4px 10px 4px 4px; gap:8px; }
+  .deck-nav-label { max-width:180px; } .deck-nav-label strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .deck-nav-label small { display:none; }
+  .is-collapsed .deck-nav-label { display:none; } .is-collapsed .deck-nav-item { width:40px; flex:0 0 40px; padding:4px; justify-content:center; }
+  .deck-nav-footer { display:flex; margin:0 0 0 4px; padding:0 0 0 4px; border-top:0; border-left:1px solid var(--deck-border); }
+  .portfolio-deck .deck-nav-footer a { width:auto; height:36px; } .deck-link-label { display:none; }
+  .deck-stage,.deck-stage.is-expanded,.deck-stage[data-expanded=true] { flex:1; height:auto; min-height:0; perspective:2400px;
+    --card-dx:56px; --card-dy:-10px; --card-ry:-6deg; --card-rx:0deg;
+    --card-top:calc(4 * 10px + 4px); --card-h:calc(100% - 4 * 10px - 12px); --card-w:calc(100% - 4 * 56px - 4px); --window-h:calc(100% - 64px); }
+  .deck-card { left:-1.2%; }
+  .deck-description { display:none; }
+  .portfolio-deck .deck-pager-step { height:40px; } .portfolio-deck .deck-pager-home { width:46px; height:46px; }
+  .deck-window,.deck-stage.is-expanded .deck-window { height:calc(100% - 64px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  .deck-layout,.deck-card,.deck-sidebar,.deck-project-list,.deck-card-header,.deck-pager-label,.deck-pager-arrow { transition:none; }
+  .deck-window,.deck-window.is-closing,.deck-sheet.is-leave,.deck-sheet.is-enter,.deck-pager,.deck-description,.portfolio-deck .deck-see-more,.portfolio-deck .deck-see-more svg { animation:none; }
+}
