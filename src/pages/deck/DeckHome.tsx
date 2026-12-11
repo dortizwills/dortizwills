@@ -77,6 +77,7 @@ export default function DeckHome() {
   const wheelPath = useRef('');
   const pointerTrail = useRef<{ x: number; y: number; t: number }[]>([]);
   const aimTimer = useRef(0);
+  const aimAction = useRef<(() => void) | null>(null);
   const [seeMore, setSeeMore] = useState(false);
   const seeMoreDismissed = useRef(false);
   const expanded = view !== 'deck';
@@ -98,12 +99,15 @@ export default function DeckHome() {
   /** The collapsed-nav description waits for the current card move to finish, then 700ms more. */
   const [descriptionDelay, setDescriptionDelay] = useState(700);
   const moveDirection = useRef<1 | -1>(1);
+  /** Set by sideways scroll, which wraps around the deck: past the last card it keeps moving forward, never restacks. */
+  const forcedDirection = useRef<1 | -1 | null>(null);
   useEffect(() => {
     if (displayedPath === selectedPath) return;
     const advance = () => {
       const from = deckCards.findIndex(card => card.path === displayedPath);
       const to = deckCards.findIndex(card => card.path === selectedPath);
-      moveDirection.current = to < from ? -1 : 1;
+      moveDirection.current = forcedDirection.current ?? (to < from ? -1 : 1);
+      forcedDirection.current = null;
       setDisplayedPath(selectedPath);
     };
     advance();
@@ -266,7 +270,7 @@ export default function DeckHome() {
     sheetRef.current?.focus({ preventScroll: true });
   }, [finalSheet?.id]);
 
-  useEffect(() => { wheelPath.current = selected?.path ?? ''; }, [selected]);
+  useEffect(() => { wheelPath.current = selectedPath; }, [selectedPath]);
   // ---- Sideways scroll over the cards steps through the deck: one card for a soft scroll, more as it keeps going.
   useEffect(() => {
     const stage = stageRef.current;
@@ -307,9 +311,10 @@ export default function DeckHome() {
       if (due <= gesture.steps) return;
       const delta = gesture.travel > 0 ? 1 : -1;
       gesture.steps += 1;
-      const path = stepDeck(visibleProjects, wheelPath.current, delta);
+      const path = stepDeck(deckCards, wheelPath.current, delta);
       if (!path) return;
       wheelPath.current = path;
+      forcedDirection.current = delta;
       setSelectedPath(path);
       listRef.current?.querySelector<HTMLElement>(`[data-nav-path="${path}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     };
@@ -317,13 +322,24 @@ export default function DeckHome() {
     return () => stage.removeEventListener('wheel', onWheel);
   // openCard and close read current state; the listener is rebuilt whenever that state changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expanded, closing, visibleProjects, front]);
+  }, [expanded, closing, deckCards, front]);
 
   // ---- Pointer aim: crossing other projects on the way from the nav to the cards does not change the deck.
   const onNavPointerMove = (event: ReactPointerEvent) => {
     const trail = pointerTrail.current;
     trail.push({ x: event.clientX, y: event.clientY, t: event.timeStamp });
     while (trail.length > 1 && event.timeStamp - trail[0].t > 100) trail.shift();
+    // A pending hover waits while the pointer keeps heading for the cards, and applies as soon as it stops or turns.
+    const action = aimAction.current;
+    if (!action) return;
+    window.clearTimeout(aimTimer.current);
+    if (headingToCards()) aimTimer.current = window.setTimeout(runAim, AIM_MS);
+    else runAim();
+  };
+  const runAim = () => {
+    const action = aimAction.current;
+    aimAction.current = null;
+    action?.();
   };
   /** True while the pointer is heading right, into the cone from where it was toward the left edge of the cards. */
   const headingToCards = () => {
@@ -340,16 +356,18 @@ export default function DeckHome() {
   };
   const selectFromNav = (item: HTMLElement, path: string) => {
     window.clearTimeout(aimTimer.current);
+    forcedDirection.current = null;
     onItemHover(item);
     if (!expanded) setSelectedPath(path);
   };
   /** Run a hover action now, or, while the pointer is on its way to the cards, only if it rests here a moment. */
   const whenAimed = (action: () => void) => {
     window.clearTimeout(aimTimer.current);
-    if (!expanded && headingToCards()) aimTimer.current = window.setTimeout(action, AIM_MS);
+    aimAction.current = null;
+    if (!expanded && headingToCards()) { aimAction.current = action; aimTimer.current = window.setTimeout(runAim, AIM_MS); }
     else action();
   };
-  const cancelAim = () => window.clearTimeout(aimTimer.current);
+  const cancelAim = () => { window.clearTimeout(aimTimer.current); aimAction.current = null; };
   useEffect(() => () => window.clearTimeout(aimTimer.current), []);
 
   // ---- "See more": on arrival, a button at the bottom of the nav invites scrolling the project list.

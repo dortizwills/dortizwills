@@ -24,14 +24,14 @@
   --deck-hint-extra: 104px;
   /* Background lighting (DeckBackdrop.tsx): a warm glow from the bottom left, cooler tones that follow the cursor. */
   /* Glass surfaces (the nav): translucent fill over the lighting, a light edge and a top highlight. */
-  --deck-glass: color-mix(in srgb, var(--deck-surface) 48%, transparent);
-  --deck-glass-edge: color-mix(in srgb, var(--deck-text) 16%, transparent);
-  --deck-glass-shine: color-mix(in srgb, var(--deck-text) 12%, transparent);
+  --deck-glass: color-mix(in srgb, var(--deck-surface) 26%, transparent);
+  --deck-glass-edge: color-mix(in srgb, var(--deck-text) 24%, transparent);
+  --deck-glass-shine: color-mix(in srgb, var(--deck-text) 28%, transparent);
   --deck-glass-hover: color-mix(in srgb, var(--deck-text) 11%, transparent);
-  --deck-light-warm: #e0864f;
-  --deck-light-rose: #b8505e;
-  --deck-light-cool: #3aa39b;
-  --deck-light-violet: #7d62d8;
+  --deck-light-warm: #ff7a2e;
+  --deck-light-rose: #ff3d7f;
+  --deck-light-cool: #00d1bd;
+  --deck-light-violet: #8a4dff;
   background: var(--deck-bg);
   color: var(--deck-text);
   min-height: calc(100dvh / var(--site-scale, .8));
@@ -44,42 +44,46 @@
 .deck-backdrop { position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden; }
 .deck-light { position:absolute; inset:0; pointer-events:none; }
 .deck-light-base { background:
-  radial-gradient(120% 95% at 0% 100%, color-mix(in srgb, var(--deck-light-warm) 72%, transparent) 0%, color-mix(in srgb, var(--deck-light-rose) 40%, transparent) 36%, transparent 74%); }
-.deck-light-cool { opacity:.45; background:radial-gradient(75% 65% at 100% 100%, color-mix(in srgb, var(--deck-light-cool) 50%, transparent) 0%, transparent 70%); }
-.deck-light-violet { opacity:.4; background:radial-gradient(85% 75% at 30% 0%, color-mix(in srgb, var(--deck-light-violet) 42%, transparent) 0%, transparent 70%); }
+  radial-gradient(120% 95% at 0% 100%, color-mix(in srgb, var(--deck-light-warm) 92%, transparent) 0%, color-mix(in srgb, var(--deck-light-rose) 62%, transparent) 38%, transparent 80%); }
+.deck-light-cool { opacity:.7; background:radial-gradient(80% 70% at 100% 100%, color-mix(in srgb, var(--deck-light-cool) 78%, transparent) 0%, transparent 72%); }
+.deck-light-violet { opacity:.65; background:radial-gradient(90% 80% at 30% 0%, color-mix(in srgb, var(--deck-light-violet) 72%, transparent) 0%, transparent 72%); }
 .deck-light-cursor { opacity:0; transform:translate3d(-35%, 35%, 0);
-  background:radial-gradient(28vmax 28vmax at 50% 50%, color-mix(in srgb, var(--deck-light-warm) 34%, transparent) 0%, color-mix(in srgb, var(--deck-light-violet) 18%, transparent) 45%, transparent 75%);
+  background:radial-gradient(28vmax 28vmax at 50% 50%, color-mix(in srgb, var(--deck-light-rose) 48%, transparent) 0%, color-mix(in srgb, var(--deck-light-violet) 30%, transparent) 45%, transparent 75%);
   transition:opacity 1200ms var(--deck-ease); }
 .deck-backdrop[data-live=true] .deck-light-cool,.deck-backdrop[data-live=true] .deck-light-violet,.deck-backdrop[data-live=true] .deck-light-cursor { will-change:transform,opacity; }
 .deck-backdrop[data-live=true] .deck-light-cursor { opacity:1; }
 .deck-brand { max-width:1600px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:20px; color:var(--deck-muted); font-size:13px; }
 .deck-brand a { color:var(--deck-text); font-weight:600; }
-.deck-layout { max-width:1600px; margin:36px auto 0; display:grid; grid-template-columns:370px minmax(0,1fr); gap:44px; align-items:center; min-height:calc(100dvh / var(--site-scale, .8) - 140px); transition:grid-template-columns var(--deck-zoom-ms) var(--deck-ease),gap var(--deck-zoom-ms) var(--deck-ease); }
+.deck-layout { max-width:1600px; margin:20px auto 0; display:grid; grid-template-columns:370px minmax(0,1fr); gap:44px; align-items:center; min-height:calc(100dvh / var(--site-scale, .8) - 140px); transition:grid-template-columns var(--deck-zoom-ms) var(--deck-ease),gap var(--deck-zoom-ms) var(--deck-ease); }
 .deck-layout.is-collapsed { grid-template-columns:64px minmax(0,1fr); gap:30px; }
 /* The navigation always stays reachable: a viewport-tall sticky box keeps it at least 60px (on screen) from the top and
-   bottom, centred, and the project list shrinks to fit. The hint grows the nav toward the projects it reveals: downward from
+   bottom, set high on the page, and the project list shrinks to fit. The hint grows the nav toward the projects it reveals: downward from
    the top of the list, upward once scrolled to the bottom. A negative margin on the far side keeps the other edge still.
    --hint-room is the space kept free for that growth; on short screens it shrinks so the list keeps a usable height. */
 .deck-sidebar { --nav-gap:calc(60px / var(--site-scale, .8)); --nav-chrome:200px; --hint:0px;
   --nav-avail:calc(100dvh / var(--site-scale, .8) - 2 * var(--nav-gap) - 10px - var(--nav-chrome));
   --hint-room:clamp(0px, (var(--nav-avail) - 160px) / 2, var(--deck-hint-extra));
   position:sticky; top:var(--nav-gap); align-self:start; height:calc(100dvh / var(--site-scale, .8) - 2 * var(--nav-gap) - 10px);
-  min-width:0; display:flex; flex-direction:column; justify-content:center; }
-.deck-sidebar.hint-down,.deck-sidebar.hint-up { --hint:var(--hint-room); }
-.deck-sidebar .deck-filters { transition:margin-top var(--deck-hint-ms) var(--deck-ease); }
+  min-width:0; display:flex; flex-direction:column; justify-content:flex-start; }
+.deck-sidebar.hint-down { --hint:var(--hint-room); }
+/* Upward, the nav grows over the filter row (which fades out meanwhile), so it needs no empty space above it. */
+.deck-sidebar.hint-up { --hint:min(var(--hint-room), 44px); }
+.is-collapsed .deck-sidebar.hint-up { --hint:0px; }
+.deck-sidebar .deck-nav { position:relative; z-index:1; }
+.deck-sidebar.hint-up .deck-filters { opacity:0; pointer-events:none; }
+.deck-sidebar .deck-filters { transition:opacity calc(var(--deck-hint-ms) * .6) var(--deck-ease); }
 .deck-sidebar .deck-nav { margin-bottom:calc(-1 * var(--hint)); transition:margin var(--deck-hint-ms) var(--deck-ease); }
-.deck-sidebar.hint-up .deck-filters { margin-top:calc(-1 * var(--hint)); }
-.deck-sidebar.hint-up .deck-nav { margin-bottom:0; }
-.is-collapsed .deck-sidebar.hint-up .deck-nav { margin-top:calc(-1 * var(--hint)); }
+.deck-sidebar.hint-up .deck-nav { margin-bottom:0; margin-top:calc(-1 * var(--hint)); }
 /* Deck chrome only: embedded case-study content keeps its own button styles. */
 .portfolio-deck button:not(.deck-embedded *) { color:var(--deck-text); }
 .portfolio-deck button:not(.deck-embedded *):hover { background:var(--deck-hover); color:var(--deck-text); }
 .portfolio-deck button:not(.deck-embedded *):focus-visible { outline:2px solid var(--deck-text); outline-offset:3px; }
 .deck-filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
-.portfolio-deck .deck-filter { border:1px solid var(--deck-glass-edge); background:var(--deck-glass); -webkit-backdrop-filter:blur(14px) saturate(160%); backdrop-filter:blur(14px) saturate(160%); border-radius:6px; height:30px; padding:0 9px; font-size:11px; }
+.portfolio-deck .deck-filter { border:1px solid var(--deck-glass-edge); background:var(--deck-glass); -webkit-backdrop-filter:blur(20px) saturate(190%); backdrop-filter:blur(20px) saturate(190%); border-radius:6px; height:30px; padding:0 9px; font-size:11px; }
 .portfolio-deck .deck-filter[aria-pressed=true] { background:var(--deck-text); color:var(--deck-bg); }
 .deck-nav { background:var(--deck-glass); border:1px solid var(--deck-glass-edge); border-radius:12px; padding:8px; box-shadow:var(--deck-shadow),inset 0 1px 0 var(--deck-glass-shine);
-  -webkit-backdrop-filter:blur(22px) saturate(160%); backdrop-filter:blur(22px) saturate(160%); }
+  -webkit-backdrop-filter:blur(34px) saturate(190%) brightness(1.08); backdrop-filter:blur(34px) saturate(190%) brightness(1.08);
+  background-image:linear-gradient(160deg, var(--deck-glass-shine), transparent 45%); }
 .portfolio-deck .deck-collapse { width:100%; justify-content:flex-start; font-size:12px; height:40px; padding:0 10px; }
 .deck-project-list { --list-max:min(520px, var(--nav-avail) - 2 * var(--hint-room)); max-height:max(120px, var(--list-max) + var(--hint)); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--deck-border) transparent; transition:max-height var(--deck-hint-ms) var(--deck-ease); }
 /* "See more": shown on arrival while the project list has more below. It sits under the list (never over an item);

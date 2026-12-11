@@ -40,8 +40,8 @@ export function DeckBackdrop() {
       current.y += (target.y - current.y) * FOLLOW;
       cursor.style.transform = `translate3d(${((current.x - 0.5) * 100).toFixed(2)}%, ${((current.y - 0.5) * 100).toFixed(2)}%, 0)`;
       // Toward the right the light cools to teal; toward the top it turns violet. The warm base glow always stays.
-      cool.style.opacity = (0.2 + current.x * 0.8).toFixed(3);
-      violet.style.opacity = (0.15 + (1 - current.y) * 0.75).toFixed(3);
+      cool.style.opacity = (0.45 + current.x * 0.55).toFixed(3);
+      violet.style.opacity = (0.4 + (1 - current.y) * 0.6).toFixed(3);
       const settled = Math.abs(target.x - current.x) < 0.001 && Math.abs(target.y - current.y) < 0.001;
       frame = settled ? 0 : requestAnimationFrame(tick);
     };
