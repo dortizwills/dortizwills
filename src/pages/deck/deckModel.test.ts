@@ -71,33 +71,38 @@ describe('links clicked inside the expanded window', () => {
 
 describe('bundled card moves', () => {
   const order = (selected: string) => rotateDeck(projects, selected).map(p => p.path);
-  const timing = { move: 1000, lead: 100, gap: 50, stagger: 10 };
-  it('drops the front and skipped cards off the bottom when jumping down the list', () => {
+  const timing = { out: 300, lead: 100, move: 600, gap: 50, stagger: 10 };
+  it('quickly drops the front and skipped cards off the bottom when jumping down the list', () => {
     const plan = planDeckMove(order('first'), order('fourth'), 1, timing);
-    expect(['first', 'second', 'third'].map(path => plan.start[path].shift)).toEqual(['bottom', 'bottom', 'bottom']);
-    expect(plan.start.fourth).toEqual({ index: 0, shift: 'none', delay: 100, instant: false });
-    expect(plan.start.fifth).toEqual({ index: 1, shift: 'none', delay: 150, instant: false });
+    expect(['first', 'second', 'third'].map(path => plan.start[path])).toEqual([
+      { index: 0, shift: 'bottom', delay: 0, duration: 300 },
+      { index: 1, shift: 'bottom', delay: 0, duration: 300 },
+      { index: 2, shift: 'bottom', delay: 0, duration: 300 },
+    ]);
+    expect(plan.start.fourth).toEqual({ index: 0, shift: 'none', delay: 100, duration: 600 });
+    expect(plan.start.fifth).toEqual({ index: 1, shift: 'none', delay: 150, duration: 600 });
     expect(plan.settle).toEqual({
-      first: { index: 2, shift: 'none', delay: 0, instant: true },
-      second: { index: 3, shift: 'none', delay: 0, instant: true },
-      third: { index: 4, shift: 'none', delay: 0, instant: true },
+      first: { index: 2, shift: 'none', delay: 0, duration: 0 },
+      second: { index: 3, shift: 'none', delay: 0, duration: 0 },
+      third: { index: 4, shift: 'none', delay: 0, duration: 0 },
     });
   });
-  it('settles the rest in behind the new front one after another', () => {
+  it('animates the new front in, then the rest behind it one after another', () => {
     const plan = planDeckMove(order('first'), order('second'), 1, timing);
     expect(plan.start.first.shift).toBe('bottom');
     expect(['second', 'third', 'fourth', 'fifth'].map(path => plan.start[path].delay)).toEqual([100, 150, 160, 170]);
-    expect(plan.duration).toBe(100 + 50 + 2 * 10 + 1000);
+    expect(plan.duration).toBe(100 + 50 + 2 * 10 + 600);
   });
-  it('recedes the current cards and drops earlier cards in from the top as one bundle', () => {
+  it('quickly recedes the current cards and drops earlier cards in from the top as one bundle', () => {
     const plan = planDeckMove(order('fourth'), order('second'), -1, timing);
-    expect(plan.start.second).toEqual({ index: 0, shift: 'top', delay: 0, instant: true });
-    expect(plan.start.third).toEqual({ index: 1, shift: 'top', delay: 0, instant: true });
-    expect(plan.start.fourth).toEqual({ index: 2, shift: 'none', delay: 0, instant: false });
+    expect(plan.start.second).toEqual({ index: 0, shift: 'top', delay: 0, duration: 0 });
+    expect(plan.start.third).toEqual({ index: 1, shift: 'top', delay: 0, duration: 0 });
+    expect(plan.start.fourth).toEqual({ index: 2, shift: 'none', delay: 0, duration: 300 });
     expect(plan.next).toEqual({
-      second: { index: 0, shift: 'none', delay: 100, instant: false },
-      third: { index: 1, shift: 'none', delay: 100, instant: false },
+      second: { index: 0, shift: 'none', delay: 100, duration: 600 },
+      third: { index: 1, shift: 'none', delay: 100, duration: 600 },
     });
+    expect(plan.duration).toBe(700);
   });
   it('wraps the same way from the last project to the first', () => {
     const plan = planDeckMove(order('fifth'), order('first'), 1, timing);
@@ -106,7 +111,7 @@ describe('bundled card moves', () => {
   });
   it('snaps when the filtered set changes', () => {
     const plan = planDeckMove(['a', 'b', 'c'], ['b', 'c'], 1, timing);
-    expect(plan.start).toEqual({ b: { index: 0, shift: 'none', delay: 0, instant: true }, c: { index: 1, shift: 'none', delay: 0, instant: true } });
+    expect(plan.start).toEqual({ b: { index: 0, shift: 'none', delay: 0, duration: 0 }, c: { index: 1, shift: 'none', delay: 0, duration: 0 } });
     expect(plan.duration).toBe(0);
   });
 });

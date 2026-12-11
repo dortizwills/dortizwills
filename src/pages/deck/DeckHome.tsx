@@ -61,8 +61,9 @@ export default function DeckHome() {
   const prevPath = selected ? stepDeck(visibleProjects, selected.path, -1) : undefined;
   const nextPath = selected ? stepDeck(visibleProjects, selected.path, 1) : undefined;
 
-  // ---- Card moves: the deck catches up with the selection one bundled move at a time.
+  // ---- Card moves: every new selection starts its move at once, from wherever the cards are.
   const busyUntil = useRef(0);
+  const planId = useRef(0);
   /** The collapsed-nav description waits for the current card move to finish, then 700ms more. */
   const [descriptionDelay, setDescriptionDelay] = useState(700);
   const moveDirection = useRef<1 | -1>(1);
@@ -74,11 +75,8 @@ export default function DeckHome() {
       moveDirection.current = to < from ? -1 : 1;
       setDisplayedPath(selectedPath);
     };
-    const wait = busyUntil.current - Date.now();
-    if (wait <= 0 || expanded || !visibleProjects.some(project => project.path === displayedPath)) { advance(); return; }
-    const timer = window.setTimeout(advance, wait);
-    return () => window.clearTimeout(timer);
-  }, [displayedPath, selectedPath, visibleProjects, expanded]);
+    advance();
+  }, [displayedPath, selectedPath, visibleProjects]);
 
   const orderKey = orderedProjects.map(project => project.path).join('|');
   const [positions, setPositions] = useState<CardPositions>(() => restingPositions(orderedProjects.map(project => project.path)));
@@ -90,6 +88,7 @@ export default function DeckHome() {
     previousOrder.current = orderKey;
     motionTimers.current.forEach(timer => window.clearTimeout(timer));
     motionTimers.current = [];
+    const id = ++planId.current;
     if (reducedMotion() || expanded) {
       setPositions(restingPositions(after)); busyUntil.current = 0; setDescriptionDelay(700);
       return;
@@ -99,7 +98,8 @@ export default function DeckHome() {
     setDescriptionDelay(plan.duration + 700);
     setPositions(plan.start);
     const { next, settle } = plan;
-    if (next) requestAnimationFrame(() => requestAnimationFrame(() => setPositions(current => ({ ...current, ...next }))));
+    // A newer move cancels this one's follow-up steps.
+    if (next) requestAnimationFrame(() => requestAnimationFrame(() => { if (planId.current === id) setPositions(current => ({ ...current, ...next })); }));
     if (settle) motionTimers.current.push(window.setTimeout(() => setPositions(current => ({ ...current, ...settle })), plan.duration));
     // expanded is read for the current move only
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -285,11 +285,11 @@ export default function DeckHome() {
           {/* Rendered in canonical order: reordering DOM nodes would cancel their CSS transitions. */}
           {visibleProjects.map(project => {
             const order = orderedProjects.indexOf(project);
-            const position = positions[project.path] ?? { index: order, shift: 'none', delay: 0, instant: true };
+            const position = positions[project.path] ?? { index: order, shift: 'none', delay: 0, duration: 0 };
             const isFront = order === 0;
             return <article key={project.path}
-              className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''} ${position.index > 4 ? 'is-hidden' : ''} ${position.shift !== 'none' ? `is-shift-${position.shift}` : ''} ${position.instant ? 'is-instant' : ''}`}
-              style={{ '--deck-index': position.index, '--deck-delay': `${position.delay}ms` } as CSSProperties} aria-hidden={!isFront || expanded} data-project-path={project.path}>
+              className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''} ${position.index > 4 ? 'is-hidden' : ''} ${position.shift !== 'none' ? `is-shift-${position.shift}` : ''} ${position.duration === 0 ? 'is-instant' : ''}`}
+              style={{ '--deck-index': position.index, '--deck-delay': `${position.delay}ms`, '--deck-duration': `${position.duration}ms` } as CSSProperties} aria-hidden={!isFront || expanded} data-project-path={project.path}>
               <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{project.meta}</span></div>
               <div className="deck-card-body">
                 <div className="deck-art"><img src={project.image} alt={project.title} loading={order < 5 ? 'eager' : 'lazy'} decoding="async" /></div>

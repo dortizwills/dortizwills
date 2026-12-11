@@ -15,9 +15,9 @@
   --deck-page: #3d4242;
   /* Motion: slow, eased in and out. DeckHome.tsx mirrors these durations. */
   --deck-ease: cubic-bezier(.45,0,.25,1);
-  /* Cards: a long, soft start and a gentle landing. Matches DECK_TIMING.move in deckModel.ts. */
-  --deck-card-ease: cubic-bezier(.6,0,.15,1);
-  --deck-card-ms: 1800ms;
+  /* Cards: each move sets its own duration (DECK_TIMING in deckModel.ts); this is the fallback. */
+  --deck-card-ease: cubic-bezier(.4,0,.2,1);
+  --deck-card-ms: 650ms;
   --deck-zoom-ms: 1100ms;
   --deck-slide-ms: 750ms;
   --deck-hint-ms: 900ms;
@@ -70,7 +70,7 @@
 .deck-card { position:absolute; top:var(--card-top); left:0; width:var(--card-w); height:var(--card-h); overflow:hidden; border:1px solid var(--deck-border); border-radius:8px; background:var(--deck-paper); box-shadow:var(--deck-shadow);
   --deck-shift:0px;
   transform:translateY(var(--deck-shift)) translateX(calc(var(--deck-index) * var(--card-dx))) translateY(calc(var(--deck-index) * var(--card-dy))) rotateY(var(--card-ry)) rotateX(var(--card-rx));
-  transform-origin:center; transition:transform var(--deck-card-ms) var(--deck-card-ease) var(--deck-delay, 0ms),opacity calc(var(--deck-card-ms) * .8) var(--deck-card-ease) var(--deck-delay, 0ms); z-index:calc(30 - var(--deck-index)); }
+  transform-origin:center; transition:transform var(--deck-duration, var(--deck-card-ms)) var(--deck-card-ease) var(--deck-delay, 0ms),opacity var(--deck-duration, var(--deck-card-ms)) var(--deck-card-ease) var(--deck-delay, 0ms); z-index:calc(30 - var(--deck-index)); }
 /* Bundles leave off the bottom of the screen (down the list) or arrive from the top (up the list). */
 .deck-card.is-shift-bottom { --deck-shift:calc(110dvh / var(--site-scale, .8)); }
 .deck-card.is-shift-top { --deck-shift:calc(-110dvh / var(--site-scale, .8)); }

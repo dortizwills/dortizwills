@@ -70,22 +70,25 @@ export interface CardPosition {
   shift: 'none' | 'top' | 'bottom';
   /** Transition delay in ms. */
   delay: number;
-  /** Skip the transition (used to place cards before they animate, or to park cards unseen). */
-  instant: boolean;
+  /** Transition duration in ms (0 skips the transition: used to place cards before they animate, or to park them unseen). */
+  duration: number;
 }
 export type CardPositions = Record<string, CardPosition>;
 
 export interface DeckTiming {
-  /** Duration of one card move. */
-  move: number;
-  /** Pause before the new front card (down the list) or the dropping bundle (up the list) starts. */
+  /** Quick first phase: the cards that make way drop off the bottom or recede. */
+  out: number;
+  /** When the cards animating in start, after the first phase begins. */
   lead: number;
-  /** Extra pause before the remaining cards follow the new front card. */
+  /** Duration of each card animating in. */
+  move: number;
+  /** Extra pause before the remaining cards follow the new front card (down the list). */
   gap: number;
   /** Delay between each remaining card as it settles in behind. */
   stagger: number;
 }
-export const DECK_TIMING: DeckTiming = { move: 1800, lead: 450, gap: 350, stagger: 140 };
+/** Highlight (instant), quickly move the cards out of the way, then animate the new cards in. */
+export const DECK_TIMING: DeckTiming = { out: 420, lead: 160, move: 650, gap: 80, stagger: 55 };
 
 export interface DeckMovePlan {
   /** Positions to render now. */
@@ -98,17 +101,19 @@ export interface DeckMovePlan {
   duration: number;
 }
 
-const at = (index: number, delay = 0, instant = false, shift: CardPosition['shift'] = 'none'): CardPosition => ({ index, shift, delay, instant });
-export const restingPositions = (order: string[]): CardPositions => Object.fromEntries(order.map((path, index) => [path, at(index, 0, true)]));
+const at = (index: number, duration: number, delay = 0, shift: CardPosition['shift'] = 'none'): CardPosition => ({ index, shift, delay, duration });
+export const restingPositions = (order: string[]): CardPositions => Object.fromEntries(order.map((path, index) => [path, at(index, 0)]));
 
 /**
- * Plan the move between two cyclic orders of the same projects.
+ * Plan the move between two cyclic orders of the same projects. Each move is planned from wherever the cards are,
+ * so a new hover can start a new move at once, even before the last one has finished.
  *
- * Down the list (direction 1): the old front card and any skipped cards drop off the bottom together, the chosen
- * card slides to the front, then the rest settle in behind it one after another. The dropped cards are parked at the
- * back of the stack afterwards.
+ * Down the list (direction 1): the old front card and any skipped cards quickly drop off the bottom together, the
+ * chosen card animates to the front, then the rest settle in behind it one after another. The dropped cards are
+ * parked at the back of the stack afterwards.
  *
- * Up the list (direction -1): the current cards recede, then the earlier cards drop in from the top as one bundle.
+ * Up the list (direction -1): the current cards quickly recede, then the earlier cards drop in from the top as one
+ * bundle.
  *
  * A changed project set (a filter change) snaps into place.
  */
@@ -117,20 +122,21 @@ export function planDeckMove(previous: string[], next: string[], direction: 1 | 
   if (!sameSet || next.length === 0) return { start: restingPositions(next), duration: 0 };
   const n = next.length;
   const shiftBy = (previous.indexOf(next[0]) + n) % n;
-  if (shiftBy === 0) return { start: Object.fromEntries(next.map((path, index) => [path, at(index)])), duration: 0 };
+  if (shiftBy === 0) return { start: Object.fromEntries(next.map((path, index) => [path, at(index, timing.move)])), duration: timing.move };
 
   if (direction === 1) {
     const start: CardPositions = {};
     const settle: CardPositions = {};
     previous.slice(0, shiftBy).forEach((path, index) => {
-      start[path] = at(index, 0, false, 'bottom');
-      settle[path] = at(next.indexOf(path), 0, true);
+      start[path] = at(index, timing.out, 0, 'bottom');
+      settle[path] = at(next.indexOf(path), 0);
     });
     const followers = Math.min(n - shiftBy - 1, 5);
     next.slice(0, n - shiftBy).forEach((path, index) => {
-      start[path] = at(index, index === 0 ? timing.lead : timing.lead + timing.gap + (Math.min(index, 6) - 1) * timing.stagger);
+      start[path] = at(index, timing.move, index === 0 ? timing.lead : timing.lead + timing.gap + (Math.min(index, 6) - 1) * timing.stagger);
     });
-    return { start, settle, duration: timing.lead + timing.gap + Math.max(followers - 1, 0) * timing.stagger + timing.move };
+    const duration = Math.max(timing.out, timing.lead + (followers ? timing.gap + (followers - 1) * timing.stagger : 0) + timing.move);
+    return { start, settle, duration };
   }
 
   const entering = n - shiftBy;
@@ -138,11 +144,11 @@ export function planDeckMove(previous: string[], next: string[], direction: 1 | 
   const nextFrame: CardPositions = {};
   next.forEach((path, index) => {
     if (index < entering) {
-      start[path] = at(index, 0, true, 'top');
-      nextFrame[path] = at(index, timing.lead);
+      start[path] = at(index, 0, 0, 'top');
+      nextFrame[path] = at(index, timing.move, timing.lead);
     } else {
-      start[path] = at(index);
+      start[path] = at(index, timing.out);
     }
   });
-  return { start, next: nextFrame, duration: timing.lead + timing.move };
+  return { start, next: nextFrame, duration: Math.max(timing.out, timing.lead + timing.move) };
 }
