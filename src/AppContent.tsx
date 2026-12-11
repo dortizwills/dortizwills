@@ -42,13 +42,19 @@ const AppContent: FC = () => {
     window.scrollTo(0, 0);
   }, [location]);
 
-  const privateTrainingPaths = ['/ai-projects/half-marathon-pr', '/ai-projects/half-marathon'];
+  const trainingPlanPages: Record<string, 'santa-cruz' | 'current' | 'list'> = {
+    '/ai-projects/half-marathon-pr': 'santa-cruz',
+    '/ai-projects/half-marathon': 'santa-cruz',
+    '/ai-projects/spring-training': 'current',
+    '/ai-projects/training-plans': 'list',
+  };
   // The deck is the homepage. It renders outside the standard site shell; /deck is kept as an alias.
   const path = location.pathname.replace(/\/$/, '');
   if (path === '') return <DeckHome />;
   if (path === '/deck') return <Navigate to="/" replace />;
-  if (privateTrainingPaths.includes(location.pathname.replace(/\/$/, ''))) {
-    return <HalfMarathonPRPlan />;
+  const trainingPlan = trainingPlanPages[path];
+  if (trainingPlan) {
+    return <HalfMarathonPRPlan plan={trainingPlan} />;
   }
 
   return (
