@@ -1,4 +1,3 @@
-
 {
   "redirects": [
     {
@@ -37,6 +36,24 @@
     },
     {
       "source": "/ai-projects/half-marathon",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/ai-projects/training-plans",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/ai-projects/spring-training",
       "headers": [
         {
           "key": "X-Robots-Tag",
