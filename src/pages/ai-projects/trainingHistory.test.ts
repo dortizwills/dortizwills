@@ -1,15 +1,36 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_RACE, resultPace, suppliedVideo, toggleTrainingPlan } from './trainingHistory';
+import { FIRST_RACE, resultPace, suppliedVideo, replayWeek, closestActivity } from './trainingHistory';
 
-describe('training plan selection', () => {
-  it('keeps only one training plan selected at a time', () => {
-    const current = toggleTrainingPlan(null, 'current');
-    expect(current).toBe('current');
-    expect(toggleTrainingPlan(current, 'santa-cruz')).toBe('santa-cruz');
+describe('completed plan replay week', () => {
+  it('shows week 4 during the week of Dec 7, 2026', () => {
+    expect(replayWeek(new Date(2026, 11, 7), 17)).toBe(4);
+    expect(replayWeek(new Date(2026, 11, 11, 15), 17)).toBe(4);
+    expect(replayWeek(new Date(2026, 11, 13, 23), 17)).toBe(4);
   });
-  it('closes a plan when its selected card is selected again', () => {
-    expect(toggleTrainingPlan('current', 'current')).toBeNull();
-    expect(toggleTrainingPlan('santa-cruz', 'santa-cruz')).toBeNull();
+  it('moves to the next week each Monday', () => {
+    expect(replayWeek(new Date(2026, 11, 14), 17)).toBe(5);
+    expect(replayWeek(new Date(2027, 0, 4), 17)).toBe(8);
+  });
+  it('stays within the plan', () => {
+    expect(replayWeek(new Date(2026, 10, 1), 17)).toBe(1);
+    expect(replayWeek(new Date(2028, 0, 1), 17)).toBe(17);
+  });
+});
+
+describe('closest activity in the week', () => {
+  const days = ['Mon', 'Wed', 'Sat'];
+  it('highlights today when there is a workout today', () => {
+    expect(closestActivity(days, new Date(2026, 11, 9))).toEqual({ index: 1, kind: 'today' });
+  });
+  it('points to the closer upcoming day', () => {
+    expect(closestActivity(days, new Date(2026, 11, 11))).toEqual({ index: 2, kind: 'next' });
+  });
+  it('prefers the upcoming day on a tie', () => {
+    expect(closestActivity(days, new Date(2026, 11, 8))).toEqual({ index: 1, kind: 'next' });
+  });
+  it('falls back to the most recent day when it is closer', () => {
+    expect(closestActivity(days, new Date(2026, 11, 10))).toEqual({ index: 1, kind: 'last' });
+    expect(closestActivity(days, new Date(2026, 11, 13))).toEqual({ index: 2, kind: 'last' });
   });
 });
 
