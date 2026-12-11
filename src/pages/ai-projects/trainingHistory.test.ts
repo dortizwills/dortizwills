@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRST_RACE, resultPace, suppliedVideo, replayWeek } from './trainingHistory';
+import { FIRST_RACE, resultPace, suppliedVideo, replayWeek, closestActivity } from './trainingHistory';
 
 describe('completed plan replay week', () => {
   it('shows week 4 during the week of Dec 7, 2026', () => {
@@ -14,6 +14,23 @@ describe('completed plan replay week', () => {
   it('stays within the plan', () => {
     expect(replayWeek(new Date(2026, 10, 1), 17)).toBe(1);
     expect(replayWeek(new Date(2028, 0, 1), 17)).toBe(17);
+  });
+});
+
+describe('closest activity in the week', () => {
+  const days = ['Mon', 'Wed', 'Sat'];
+  it('highlights today when there is a workout today', () => {
+    expect(closestActivity(days, new Date(2026, 11, 9))).toEqual({ index: 1, kind: 'today' });
+  });
+  it('points to the closer upcoming day', () => {
+    expect(closestActivity(days, new Date(2026, 11, 11))).toEqual({ index: 2, kind: 'next' });
+  });
+  it('prefers the upcoming day on a tie', () => {
+    expect(closestActivity(days, new Date(2026, 11, 8))).toEqual({ index: 1, kind: 'next' });
+  });
+  it('falls back to the most recent day when it is closer', () => {
+    expect(closestActivity(days, new Date(2026, 11, 10))).toEqual({ index: 1, kind: 'last' });
+    expect(closestActivity(days, new Date(2026, 11, 13))).toEqual({ index: 2, kind: 'last' });
   });
 });
 

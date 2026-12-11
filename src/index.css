@@ -50,7 +50,7 @@
 .hm-weekstrip-legend { display:flex; flex-wrap:wrap; gap:14px; font-size:10px; color:var(--journey-muted); margin-bottom:8px; }
 .hm-weekstrip-legend span { display:inline-flex; align-items:center; gap:5px; }
 .hm-weekstrip-legend i { width:8px; height:8px; border-radius:2px; display:inline-block; }
-.hm-weekstrip-grid { display:grid; grid-template-columns:repeat(var(--weeks), minmax(44px,1fr)); gap:5px; overflow-x:auto; scrollbar-width:none; padding-top:12px; }
+.hm-weekstrip-grid { position:relative; display:grid; grid-template-columns:repeat(var(--weeks), minmax(44px,1fr)); gap:5px; overflow-x:auto; scrollbar-width:none; padding-top:12px; }
 .hm-weektile { position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:7px 2px 6px; border-radius:9px; border:1px solid var(--journey-border); border-top:3px solid var(--phase); background:var(--journey-surface); color:var(--journey-text); cursor:pointer; font:inherit; }
 .hm-weektile:hover { background:var(--journey-card); }
 .hm-weektile.is-done { opacity:.65; }
@@ -66,11 +66,16 @@
 .hm-weekhead-eyebrow { color:var(--phase); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.12em; }
 .hm-weekhead h2 { font:800 26px/1.1 'Outfit',sans-serif; margin:4px 0; }
 .hm-weekhead h2 span { font-size:15px; color:var(--journey-muted); font-weight:600; }
-.hm-weekhead-meta { font-size:12px; color:var(--journey-muted); }
+.hm-weekhead-meta { display:flex; flex-wrap:wrap; gap:2px 0; font-size:12px; color:var(--journey-muted); }
+.hm-weekhead-meta span { white-space:nowrap; }
+.hm-weekhead-meta span + span::before { content:"·"; margin:0 6px; }
 .hm-weeknav { width:36px; height:36px; flex:none; display:grid; place-items:center; border-radius:10px; border:1px solid var(--journey-border); background:var(--journey-card); color:var(--journey-text); cursor:pointer; }
 .hm-weeknav:disabled { opacity:.3; cursor:default; }
 .hm-daygrid { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:10px; }
 .hm-daycard { display:flex; flex-direction:column; gap:8px; padding:14px; border:1px solid var(--journey-border); border-top:3px solid var(--type); border-radius:13px; background:var(--journey-surface); min-width:0; }
+.hm-daycard { position:relative; }
+.hm-daycard.is-focus { border-color:var(--type); box-shadow:0 0 0 1px var(--type), 0 10px 30px #0006; background:linear-gradient(160deg, color-mix(in srgb, var(--type) 14%, var(--journey-surface)), var(--journey-surface) 60%); }
+.hm-daycard-flag { align-self:flex-start; margin:-2px 0 2px; font-size:10px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:var(--journey-bg); background:var(--type); padding:3px 8px; border-radius:999px; }
 .hm-daycard-top { display:flex; align-items:baseline; gap:8px; }
 .hm-daycard-day { font:800 15px 'Outfit',sans-serif; }
 .hm-daycard-type { color:var(--type); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.08em; flex:1; }
@@ -101,6 +106,8 @@
 .hm-player-btn.is-next { background:var(--journey-accent); border-color:var(--journey-accent); color:#fff; }
 .hm-player-btn:disabled { opacity:.35; cursor:default; }
 .hm-player-dots { display:flex; gap:4px; }
+.hm-player-mini-title, .hm-player-btn-short { display:none; }
+.hm-shell .hm-tutorial-toggle:hover { background:transparent; color:var(--journey-text); }
 .hm-player-dots span { width:6px; height:6px; border-radius:50%; background:var(--journey-border); }
 .hm-player-dots span.is-active { background:var(--journey-teal); }
 .hm-private-toolbar { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:12px; color:var(--journey-muted); margin-bottom:6px; }
@@ -117,7 +124,36 @@
   .hm-weekstrip-grid { grid-template-columns:repeat(var(--weeks), 44px); }
   .hm-weekhead { padding:12px; gap:10px; }
   .hm-weekhead h2 { font-size:22px; }
-  .hm-shell .hm-week-player { top:auto; }
+  .hm-shell .hm-week-player { top:auto; transform:none; max-height:none; }
+  .hm-santa-plan .hm-main { padding-bottom:230px; }
+  .hm-week-player .hm-video-head { min-height:42px; padding:8px 14px; }
+  .hm-week-player .hm-player-chevron { transform:rotate(180deg); transition:transform .2s ease; }
+  .hm-week-player.is-open .hm-player-chevron { transform:none; }
+  .hm-week-player:not(.is-open) .hm-video-frame { width:min(58%, 240px); margin:10px auto 0; border-radius:10px; overflow:hidden; }
+  .hm-week-player:not(.is-open) .hm-player-info { display:none; }
+  .hm-week-player:not(.is-open) .hm-player-mini-title { display:block; flex:1; min-width:0; text-align:center; font-size:12px; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hm-week-player:not(.is-open) .hm-player-dots { display:none; }
+  .hm-week-player:not(.is-open) .hm-player-controls { padding:8px 12px 10px; }
+  .hm-week-player .hm-player-btn-long { display:none; }
+  .hm-week-player .hm-player-btn-short { display:inline; }
+  .hm-week-player .hm-player-btn { padding:6px 10px; }
+  .hm-weekhead { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:6px; align-items:start; }
+  .hm-weekhead-main { grid-column:1; grid-row:1; }
+  .hm-weeknav-prev { grid-column:2; grid-row:1; }
+  .hm-weeknav-next { grid-column:3; grid-row:1; }
+  .hm-weeknav { width:32px; height:32px; }
+  .hm-weekhead h2 { font-size:21px; }
+  .hm-weekhead-meta { font-size:11px; }
+  .hm-daygrid { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .hm-daycard { padding:11px 12px; gap:6px; border-radius:11px; }
+  .hm-daycard-day { font-size:14px; }
+  .hm-daycard-type { font-size:10px; }
+  .hm-daycard-mi { font-size:12px; }
+  .hm-daycard-workout { font-size:12px; }
+  .hm-daycard-elev { font-size:10.5px; padding:6px 8px; }
+  .hm-chiplist { gap:5px; }
+  .hm-chip { padding:4px 8px; font-size:10.5px; }
+  .hm-daycard-rec { font-size:10.5px; padding-top:6px; }
 }
 .hm-history { max-width:1100px; margin:auto; padding:24px; }
 .hm-history-toolbar, .hm-history-section-head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }

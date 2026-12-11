@@ -223,8 +223,8 @@ export function WeekStretchPlayer({ week, videos, index, onIndex, open, onToggle
   const count = videos.length;
   return <aside className={`hm-video-panel hm-week-player${open ? " is-open" : ""}`} aria-label={`Week ${week} stretch videos`}>
     <div className="hm-video-head">
-      <Button variant="ghost" className="hm-tutorial-toggle" onClick={onToggle} aria-expanded={open}>
-        <span><span className="hm-player-eyebrow">Week {week} stretches</span>{count > 0 && <span className="hm-player-count">{index + 1}/{count}</span>}</span><ChevronDown size={16} />
+      <Button variant="ghost" className="hm-tutorial-toggle" onClick={onToggle} aria-expanded={open} aria-label={open ? "Shrink video" : "Enlarge video"}>
+        <span><span className="hm-player-eyebrow">Week {week} stretches</span>{count > 0 && <span className="hm-player-count">{index + 1}/{count}</span>}</span><ChevronDown size={16} className="hm-player-chevron" />
       </Button>
     </div>
     {video ? <>
@@ -234,9 +234,10 @@ export function WeekStretchPlayer({ week, videos, index, onIndex, open, onToggle
         <a className="hm-video-open" href={video.url} target="_blank" rel="noreferrer">YouTube ↗</a>
       </div>
       <div className="hm-player-controls">
-        <button type="button" className="hm-player-btn" disabled={index === 0} onClick={() => onIndex(index - 1)}>‹ Previous</button>
+        <button type="button" className="hm-player-btn" disabled={index === 0} onClick={() => onIndex(index - 1)} aria-label="Previous stretch"><span className="hm-player-btn-long">‹ Previous</span><span className="hm-player-btn-short">‹</span></button>
+        <div className="hm-player-mini-title">{video.exerciseName}</div>
         <div className="hm-player-dots" aria-hidden="true">{videos.map((v, i) => <span key={v.videoId} className={i === index ? "is-active" : ""} />)}</div>
-        <button type="button" className="hm-player-btn is-next" disabled={index >= count - 1} onClick={() => onIndex(index + 1)}>Skip to next ›</button>
+        <button type="button" className="hm-player-btn is-next" disabled={index >= count - 1} onClick={() => onIndex(index + 1)} aria-label="Skip to next stretch"><span className="hm-player-btn-long">Skip to next ›</span><span className="hm-player-btn-short">Next ›</span></button>
       </div>
     </> : <div className="hm-video-empty"><Play size={28} /><span>No stretch videos for this week yet</span></div>}
   </aside>;

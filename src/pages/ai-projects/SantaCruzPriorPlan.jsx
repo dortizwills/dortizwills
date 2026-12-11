@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Play, ExternalLink } from "lucide-react";
 import { getVideo, StridesGuide, WeekStretchPlayer } from "./TrainingTutorials";
-import { replayWeek } from "./trainingHistory";
+import { closestActivity, replayWeek } from "./trainingHistory";
 const COLORS = { teal:"var(--journey-teal)", accent:"var(--journey-accent)", purple:"var(--journey-purple)", amber:"var(--journey-amber)", green:"var(--journey-success)" };
 function buildSchedule() {
   const weeks = [];
@@ -225,7 +225,15 @@ export default function SantaCruzPriorPlan() {
   const [videoOpen, setVideoOpen] = useState(false);
   const [strides, setStrides] = useState(false);
   const week = SANTA_CRUZ_SCHEDULE[weekNum - 1];
+  const stripRef = useRef(null);
+  useEffect(() => {
+    const strip = stripRef.current;
+    const tile = strip?.querySelector(".is-selected");
+    if (strip && tile) strip.scrollTo({ left: tile.offsetLeft - strip.clientWidth / 2 + tile.clientWidth / 2, behavior: "smooth" });
+  }, [weekNum]);
   const videos = useMemo(() => weekStretchVideos(week), [week]);
+  const focus = weekNum === nowWeek ? closestActivity(week.days.map(day => day.label), new Date()) : null;
+  const focusLabel = { today: "Today", next: "Next activity", last: "Latest activity" };
   const selectWeek = n => { setWeekNum(Math.min(total, Math.max(1, n))); setVideoIndex(0); };
   const playStretch = text => {
     const id = getVideo(text, "stretch").videoId;
@@ -237,7 +245,7 @@ export default function SantaCruzPriorPlan() {
     {strides && <StridesGuide onClose={() => setStrides(false)} />}
     <nav className="hm-weekstrip" aria-label="Training weeks"><div className="hm-weekstrip-inner">
       <div className="hm-weekstrip-legend">{PHASES.map(phase => <span key={phase}><i style={{ background: phaseColors(phase) }} />{phase}</span>)}</div>
-      <div className="hm-weekstrip-grid" style={{ "--weeks": total }}>
+      <div className="hm-weekstrip-grid" ref={stripRef} style={{ "--weeks": total }}>
         {SANTA_CRUZ_SCHEDULE.map(w => {
           const selected = w.week === weekNum;
           return <button key={w.week} type="button" className={`hm-weektile${selected ? " is-selected" : ""}${w.week < nowWeek ? " is-done" : ""}`} aria-pressed={selected} aria-label={`Week ${w.week}, ${w.phase}, ${w.totalMiles} miles${w.week === nowWeek ? ", this week" : ""}`} onClick={() => selectWeek(w.week)} style={{ "--phase": w.phaseColor }}>
@@ -252,19 +260,21 @@ export default function SantaCruzPriorPlan() {
     <div className="hm-layout">
       <main className="hm-main">
         <header className="hm-weekhead" style={{ "--phase": week.phaseColor }}>
-          <button type="button" className="hm-weeknav" aria-label="Previous week" disabled={weekNum === 1} onClick={() => selectWeek(weekNum - 1)}><ChevronLeft size={18} /></button>
+          <button type="button" className="hm-weeknav hm-weeknav-prev" aria-label="Previous week" disabled={weekNum === 1} onClick={() => selectWeek(weekNum - 1)}><ChevronLeft size={18} /></button>
           <div className="hm-weekhead-main">
             <div className="hm-weekhead-eyebrow">{week.phase}{weekNum === nowWeek ? " · This week" : ""}</div>
             <h2>Week {week.week} <span>of {total}</span></h2>
-            <div className="hm-weekhead-meta">{week.dateRange} · {week.totalMiles} mi · ↑ {week.totalElev} ft · {week.days.length} workouts</div>
+            <div className="hm-weekhead-meta"><span>{week.dateRange}</span><span>{week.totalMiles} mi</span><span>↑ {week.totalElev} ft</span><span>{week.days.length} workouts</span></div>
           </div>
-          <button type="button" className="hm-weeknav" aria-label="Next week" disabled={weekNum === total} onClick={() => selectWeek(weekNum + 1)}><ChevronRight size={18} /></button>
+          <button type="button" className="hm-weeknav hm-weeknav-next" aria-label="Next week" disabled={weekNum === total} onClick={() => selectWeek(weekNum + 1)}><ChevronRight size={18} /></button>
         </header>
 
         <div className="hm-daygrid">
           {week.days.map((day, i) => {
             const type = typeConfig[day.type];
-            return <article className="hm-daycard" key={`${week.week}-${i}`} style={{ "--type": type.color }}>
+            const focused = focus?.index === i;
+            return <article className={`hm-daycard${focused ? " is-focus" : ""}`} key={`${week.week}-${i}`} style={{ "--type": type.color }} aria-current={focused && focus.kind === "today" ? "date" : undefined}>
+              {focused && <div className="hm-daycard-flag">{focusLabel[focus.kind]}</div>}
               <div className="hm-daycard-top"><span className="hm-daycard-day">{day.label}</span><span className="hm-daycard-type">{type.label}</span><span className="hm-daycard-mi">{day.miles ? `${day.miles} mi` : "Cross"}</span></div>
               <p className="hm-daycard-workout">{day.workout}</p>
               {day.workout.toLowerCase().includes("strides") && <button type="button" className="hm-chip hm-chip-guide" onClick={() => setStrides(true)}>How to run strides</button>}

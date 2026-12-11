@@ -27,6 +27,25 @@ export function replayWeek(today: Date, totalWeeks: number) {
   return Math.min(totalWeeks, Math.max(1, REPLAY_ANCHOR.week + elapsedWeeks));
 }
 
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+export type ActivityFocus = { index: number; kind: "today" | "next" | "last" };
+/** Picks the scheduled day closest to today within a Mon–Sun week; ties go to the upcoming day. */
+export function closestActivity(dayLabels: string[], today: Date): ActivityFocus | null {
+  const todayIndex = (today.getDay() + 6) % 7;
+  let best: ActivityFocus | null = null;
+  let bestDistance = Infinity;
+  dayLabels.forEach((label, index) => {
+    const offset = WEEKDAYS.indexOf(label) - todayIndex;
+    if (WEEKDAYS.indexOf(label) < 0) return;
+    const distance = Math.abs(offset);
+    if (distance < bestDistance || (distance === bestDistance && offset > 0)) {
+      bestDistance = distance;
+      best = { index, kind: offset === 0 ? "today" : offset > 0 ? "next" : "last" };
+    }
+  });
+  return best;
+}
+
 export type RaceResult = {
   id: string; name: string; date?: string; distance?: string; finish?: string;
   pace?: string; story?: string; plan?: string;
