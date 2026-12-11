@@ -43,7 +43,25 @@ export const caseStudyContent: Record<string, ComponentType> = {
   '/ai-projects/half-marathon-case-study': HalfMarathonCaseStudy,
 };
 
-export const pageContent: Record<DeckPage, { title: string; path: string; Component: ComponentType }> = {
-  about: { title: 'About me', path: '/about', Component: About },
-  contact: { title: 'Contact me', path: '/contact', Component: Contact },
+/** About and Contact open in the window; their cards also join the end of the deck when their links are hovered. */
+export interface PageEntry {
+  title: string;
+  path: string;
+  Component: ComponentType;
+  /** Card face: a line under the header, a short description and, for About, the portrait the About page uses. */
+  meta: string;
+  description: string;
+  image?: string;
+}
+
+export const pageContent: Record<DeckPage, PageEntry> = {
+  about: {
+    title: 'About me', path: '/about', Component: About, meta: 'About · Designer, collaborator',
+    description: 'Who I am, how I work with teams, and what colleagues say about working together.',
+    image: '/lovable-uploads/86e81dce-2aa1-4abc-84f0-62b609afe349.png',
+  },
+  contact: {
+    title: 'Contact me', path: '/contact', Component: Contact, meta: 'Contact · Say hello',
+    description: 'Get in touch about a role, a project or an idea you want to try.',
+  },
 };

@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { EmbeddedContext } from '@/components/case-study/EmbeddedContext';
 import {
   DECK_TIMING, deckProjects, filterDeck, planDeckMove, resolveDeckLink, restingPositions, rotateDeck, stepDeck,
-  type CardPositions, type DeckFilter, type DeckPage, type DeckView,
+  type CardPositions, type DeckFilter, type DeckPage, type DeckProject, type DeckView,
 } from './deckModel';
 import { caseStudyContent, pageContent } from './deckContent';
 import './deck.css';
@@ -37,6 +37,15 @@ type WindowTarget = { view: Exclude<DeckView, 'deck'>; path: string };
 type Sheet = WindowTarget & { id: number; motion: 'still' | 'leave' | 'enter' };
 const targetKey = (target: WindowTarget) => (target.view === 'project' ? target.path : target.view);
 
+/** A deck card: a project, or the About/Contact page card that joins the end of the deck. */
+type DeckCard = (DeckProject & { page?: undefined }) | {
+  page: DeckPage; category: 'page'; path: string; title: string; meta: string; description: string; image?: string;
+};
+const pageCards: DeckCard[] = (['about', 'contact'] as const).map(page => {
+  const { title, path, meta, description, image } = pageContent[page];
+  return { page, category: 'page', path, title, meta, description, image };
+});
+
 export default function DeckHome() {
   const [filter, setFilter] = useState<DeckFilter>('all');
   const [selectedPath, setSelectedPath] = useState(deckProjects[0]?.path ?? '');
@@ -64,9 +73,11 @@ export default function DeckHome() {
 
   const visibleProjects = useMemo(() => filterDeck(deckProjects, filter), [filter]);
   // The deck shows displayedPath, which walks one card at a time toward selectedPath.
-  const orderedProjects = useMemo(() => rotateDeck(visibleProjects, displayedPath), [visibleProjects, displayedPath]);
+  const deckCards = useMemo<DeckCard[]>(() => [...visibleProjects, ...pageCards], [visibleProjects]);
+  const orderedProjects = useMemo(() => rotateDeck(deckCards, displayedPath), [deckCards, displayedPath]);
   const front = orderedProjects[0];
-  const selected = visibleProjects.find(project => project.path === selectedPath) ?? front;
+  /** The project the window and pager use. With a page card in front it falls back to the first project. */
+  const selected = visibleProjects.find(project => project.path === selectedPath) ?? visibleProjects[0];
   const titleFor = (path: string | undefined) => deckProjects.find(project => project.path === path)?.title ?? '';
   const prevPath = selected ? stepDeck(visibleProjects, selected.path, -1) : undefined;
   const nextPath = selected ? stepDeck(visibleProjects, selected.path, 1) : undefined;
@@ -80,13 +91,13 @@ export default function DeckHome() {
   useEffect(() => {
     if (displayedPath === selectedPath) return;
     const advance = () => {
-      const from = visibleProjects.findIndex(project => project.path === displayedPath);
-      const to = visibleProjects.findIndex(project => project.path === selectedPath);
+      const from = deckCards.findIndex(card => card.path === displayedPath);
+      const to = deckCards.findIndex(card => card.path === selectedPath);
       moveDirection.current = to < from ? -1 : 1;
       setDisplayedPath(selectedPath);
     };
     advance();
-  }, [displayedPath, selectedPath, visibleProjects]);
+  }, [displayedPath, selectedPath, deckCards]);
 
   const orderKey = orderedProjects.map(project => project.path).join('|');
   const [positions, setPositions] = useState<CardPositions>(() => restingPositions(orderedProjects.map(project => project.path)));
@@ -161,6 +172,10 @@ export default function DeckHome() {
   }, [closing]);
   const open = (path: string) => { setSelectedPath(path); setView('project'); setCollapsed(true); };
   const openPage = (next: DeckPage) => { setView(next); setCollapsed(true); };
+  /** A card opens its project, or its page for the About/Contact cards. */
+  const openCard = (card: DeckCard) => { if (card.page) openPage(card.page); else open(card.path); };
+  /** Hovering or focusing About/Contact brings its card to the front of the deck. */
+  const previewPage = (page: DeckPage) => { if (!expanded) setSelectedPath(pageContent[page].path); };
   const chooseFilter = (next: DeckFilter) => {
     const first = filterDeck(deckProjects, next)[0]?.path ?? '';
     setFilter(next); setSelectedPath(first); setDisplayedPath(first); close();
@@ -306,7 +321,7 @@ export default function DeckHome() {
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}<span className="deck-collapse-label">Collapse navigation</span>
             </Button>
             <div className="deck-project-list" ref={listRef} onScroll={onListScroll} onMouseLeave={() => setHintState('none')}>
-              {visibleProjects.map((project, index) => <Button key={project.path} variant="ghost" className={`deck-nav-item deck-${project.category}`} data-nav-path={project.path} aria-label={project.title} aria-current={selected?.path === project.path ? 'true' : undefined} title={collapsed ? `${project.title} — ${project.meta}` : undefined}
+              {visibleProjects.map((project, index) => <Button key={project.path} variant="ghost" className={`deck-nav-item deck-${project.category}`} data-nav-path={project.path} aria-label={project.title} aria-current={selectedPath === project.path ? 'true' : undefined} title={collapsed ? `${project.title} — ${project.meta}` : undefined}
                 onMouseEnter={event => { onItemHover(event.currentTarget); if (!expanded) setSelectedPath(project.path); }}
                 onFocus={() => { if (!expanded) setSelectedPath(project.path); }}
                 onClick={() => { if (expanded) slideDirection.current = null; open(project.path); }}>
@@ -315,28 +330,35 @@ export default function DeckHome() {
               </Button>)}
             </div>
             <div className="deck-nav-footer">
-              <Button asChild variant="ghost"><Link to="/about" title="About me" data-nav-view="about" aria-current={view === 'about' ? 'page' : undefined} onClick={event => onPageLink(event, 'about')}><User /><span className="deck-link-label">About me</span></Link></Button>
-              <Button asChild variant="ghost"><Link to="/contact" title="Contact me" data-nav-view="contact" aria-current={view === 'contact' ? 'page' : undefined} onClick={event => onPageLink(event, 'contact')}><Mail /><span className="deck-link-label">Contact me</span></Link></Button>
+              <Button asChild variant="ghost"><Link to="/about" title="About me" data-nav-view="about" aria-current={view === 'about' ? 'page' : undefined} onMouseEnter={() => previewPage('about')} onFocus={() => previewPage('about')} onClick={event => onPageLink(event, 'about')}><User /><span className="deck-link-label">About me</span></Link></Button>
+              <Button asChild variant="ghost"><Link to="/contact" title="Contact me" data-nav-view="contact" aria-current={view === 'contact' ? 'page' : undefined} onMouseEnter={() => previewPage('contact')} onFocus={() => previewPage('contact')} onClick={event => onPageLink(event, 'contact')}><Mail /><span className="deck-link-label">Contact me</span></Link></Button>
             </div>
           </nav>
         </aside>
         <section ref={stageRef} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
           data-active-path={front?.path} data-selected-path={selectedPath} data-expanded={expanded} data-view={view}>
           {/* Rendered in canonical order: reordering DOM nodes would cancel their CSS transitions. */}
-          {visibleProjects.map(project => {
+          {deckCards.map(project => {
             const order = orderedProjects.indexOf(project);
             const position = positions[project.path] ?? { index: order, shift: 'none', delay: 0, duration: 0 };
             const isFront = order === 0;
             return <article key={project.path}
               className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''} ${position.index > 4 ? 'is-hidden' : ''} ${position.shift !== 'none' ? `is-shift-${position.shift}` : ''} ${position.duration === 0 ? 'is-instant' : ''}`}
               style={{ '--deck-index': position.index, '--deck-delay': `${position.delay}ms`, '--deck-duration': `${position.duration}ms` } as CSSProperties} aria-hidden={!isFront || expanded} data-project-path={project.path}
-              onClick={!isFront && !expanded ? () => open(project.path) : undefined}>
+              onClick={!isFront && !expanded ? () => openCard(project) : undefined}>
               <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{project.meta}</span></div>
               <div className="deck-card-body">
-                <div className="deck-art"><img src={project.image} alt={project.title} loading={order < 5 ? 'eager' : 'lazy'} decoding="async" /></div>
+                <div className={`deck-art ${project.page ? `deck-art-${project.page}` : ''}`}>
+                  {project.page
+                    ? <div className="deck-page-face">
+                        {project.image ? <img src={project.image} alt="" loading="lazy" decoding="async" /> : <Mail aria-hidden="true" />}
+                        <p>{project.description}</p>
+                      </div>
+                    : <img src={project.image} alt={project.title} loading={order < 5 ? 'eager' : 'lazy'} decoding="async" />}
+                </div>
                 <div className="deck-card-caption">{isFront ? <h1>{project.title}</h1> : <h2>{project.title}</h2>}</div>
               </div>
-              {!expanded && isFront && <Button variant="ghost" className="deck-open-preview" aria-label={`Expand ${project.title}`} onClick={() => open(project.path)} />}
+              {!expanded && isFront && <Button variant="ghost" className="deck-open-preview" aria-label={`Expand ${project.title}`} onClick={() => openCard(project)} />}
             </article>;
           })}
           {collapsed && !expanded && front && <p className="deck-description" key={front.path} aria-live="polite" style={{ animationDelay: `${descriptionDelay}ms` }}>{front.description}</p>}

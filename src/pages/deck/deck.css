@@ -82,6 +82,7 @@
 .deck-product { --project-color:var(--deck-product); }
 .deck-visual { --project-color:var(--deck-visual); }
 .deck-personal { --project-color:var(--deck-personal); }
+.deck-card.deck-page { --project-color:var(--deck-page); }
 .deck-nav-label { display:grid; gap:4px; min-width:0; overflow:hidden; }
 .deck-nav-label strong { font-size:13px; font-weight:600; line-height:1.35; }
 .deck-nav-label small { font-size:10px; line-height:1.4; color:var(--deck-muted); }
@@ -120,6 +121,11 @@
 .deck-card-body { display:flex; flex-direction:column; height:calc(100% - 40px); color:var(--deck-ink); }
 .deck-art { flex:1; min-height:0; display:grid; place-items:center; overflow:hidden; background:var(--deck-paper); }
 .deck-art img { width:100%; height:100%; object-fit:contain; }
+/* Page cards: About pairs the About page's portrait with a line of text; Contact uses an icon. */
+.deck-page-face { display:flex; align-items:center; justify-content:center; gap:28px; padding:24px 32px; max-width:640px; }
+.deck-art .deck-page-face img { width:clamp(96px, 30%, 200px); height:auto; aspect-ratio:1; flex:0 0 auto; border-radius:50%; object-fit:cover; object-position:center 25%; }
+.deck-page-face svg { width:44px; height:44px; flex:0 0 auto; color:var(--deck-ink); }
+.deck-page-face p { margin:0; max-width:320px; font-size:17px; line-height:1.5; color:var(--deck-ink); }
 .deck-card-caption { padding:18px 22px; background:var(--deck-paper); }
 .deck-card-caption h1,.deck-card-caption h2 { font-size:22px; line-height:1.2; font-weight:600; margin:0; letter-spacing:0; }
 .portfolio-deck .deck-open-preview { position:absolute; inset:40px 0 0; width:100%; height:calc(100% - 40px); padding:0; border-radius:0; background:transparent; }
