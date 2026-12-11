@@ -57,8 +57,11 @@
 .hm-map-view-head, .hm-map-view-foot { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; font-size:12px; color:var(--journey-muted); }
 .hm-map-view-head figcaption { color:var(--journey-text); font-weight:800; font-size:13px; }
 .hm-map-view img { display:block; width:100%; min-height:0; flex:1; object-fit:contain; background:var(--journey-card); }
-.hm-map-view-foot a { display:inline-flex; align-items:center; gap:5px; color:var(--journey-text); text-decoration:none; font-weight:700; white-space:nowrap; }
-.hm-map-view-foot a:hover { color:var(--journey-teal); }
+.hm-map-full { display:inline-flex; align-items:center; gap:5px; color:var(--journey-text); background:none; border:0; padding:0; font-size:12px; font-weight:700; white-space:nowrap; cursor:pointer; }
+.hm-map-full:hover { color:var(--journey-teal); }
+.hm-map-backdrop.is-full { padding:0; background:#000; }
+.hm-map-backdrop.is-full .hm-map-view { width:100vw; height:100vh; height:100dvh; max-height:none; border:0; border-radius:0; }
+.hm-map-view:fullscreen { width:100vw; height:100vh; max-height:none; border-radius:0; }
 .hm-map-close { width:30px; height:30px; display:grid; place-items:center; border-radius:8px; border:1px solid var(--journey-border); background:var(--journey-card); color:var(--journey-text); cursor:pointer; }
 
 /* Week strip: every week at a glance */

@@ -1,8 +1,7 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, Check, ChevronDown, Download, Maximize2, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Check, ChevronDown, Maximize2, Minimize2, X } from "lucide-react";
 import finishPhoto from "@/assets/santa-cruz-finish.png.asset.json";
 import courseMap from "@/assets/santa-cruz-course-map.png.asset.json";
-import coursePdf from "@/assets/santa-cruz-course-map.pdf.asset.json";
 import { SANTA_CRUZ_SCHEDULE } from "./SantaCruzPriorPlan";
 import { assetUrl } from "@/lib/assetUrl";
 
@@ -14,6 +13,8 @@ import { assetUrl } from "@/lib/assetUrl";
 export default function TrainingPlanCards({ selected, onSelect, currentMiles, currentPercent }) {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
+  const [mapFull, setMapFull] = useState(false);
+  const mapRef = useRef(null);
   const priorMiles = SANTA_CRUZ_SCHEDULE.reduce((sum, week) => sum + week.totalMiles, 0);
   const santa = selected === "santa-cruz";
   const stats = santa
@@ -22,10 +23,27 @@ export default function TrainingPlanCards({ selected, onSelect, currentMiles, cu
 
   useEffect(() => {
     if (!mapOpen) return;
-    const close = event => { if (event.key === "Escape") setMapOpen(false); };
+    const close = event => { if (event.key === "Escape" && !document.fullscreenElement) closeMap(); };
+    const sync = () => { if (!document.fullscreenElement) setMapFull(false); };
     window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    document.addEventListener("fullscreenchange", sync);
+    return () => { window.removeEventListener("keydown", close); document.removeEventListener("fullscreenchange", sync); };
   }, [mapOpen]);
+
+  function closeMap() {
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    setMapFull(false); setMapOpen(false);
+  }
+  function toggleMapFull() {
+    if (mapFull) {
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      setMapFull(false);
+      return;
+    }
+    setMapFull(true);
+    // Use the browser's full screen where it exists (not on iPhone); the layout fills the window either way.
+    mapRef.current?.requestFullscreen?.().catch(() => {});
+  }
 
   return <section className={`hm-summary${santa ? "" : " is-private"}`} id="hm-plan-cards" aria-label="Training plan summary">
     {santa && <img className="hm-summary-photo" src={assetUrl(finishPhoto.url)} alt="Smiling runner at the finish of the Santa Cruz race" />}
@@ -49,16 +67,16 @@ export default function TrainingPlanCards({ selected, onSelect, currentMiles, cu
         {santa ? <>Private plan (in progress) <ArrowRight size={13} /></> : <>Back to Santa Cruz plan <ArrowRight size={13} /></>}
       </button>
     </div>
-    {mapOpen && <div className="hm-map-backdrop" role="presentation" onClick={() => setMapOpen(false)}>
-      <figure className="hm-map-view" role="dialog" aria-modal="true" aria-label="Santa Cruz Half Marathon course map" onClick={event => event.stopPropagation()}>
+    {mapOpen && <div className={`hm-map-backdrop${mapFull ? " is-full" : ""}`} role="presentation" onClick={closeMap}>
+      <figure ref={mapRef} className="hm-map-view" role="dialog" aria-modal="true" aria-label="Santa Cruz Half Marathon course map" onClick={event => event.stopPropagation()}>
         <div className="hm-map-view-head">
           <figcaption>Santa Cruz Half Marathon course</figcaption>
-          <button type="button" className="hm-map-close" aria-label="Close course map" autoFocus onClick={() => setMapOpen(false)}><X size={16} /></button>
+          <button type="button" className="hm-map-close" aria-label="Close course map" autoFocus onClick={closeMap}><X size={16} /></button>
         </div>
         <img src={assetUrl(courseMap.url)} alt="Santa Cruz Half Marathon course map: Lighthouse Field, East Cliff Drive, Pleasure Point, Capitola and back" />
         <div className="hm-map-view-foot">
           <span>Rolling coastal bluffs · ~420 ft total gain</span>
-          <a href={assetUrl(coursePdf.url)} download="santa-cruz-course-map.pdf" target="_blank" rel="noreferrer"><Download size={13} /> Download PDF</a>
+          <button type="button" className="hm-map-full" onClick={toggleMapFull}>{mapFull ? <><Minimize2 size={13} /> Exit full screen</> : <><Maximize2 size={13} /> View full screen</>}</button>
         </div>
       </figure>
     </div>}
