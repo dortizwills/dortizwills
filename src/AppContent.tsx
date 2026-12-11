@@ -48,10 +48,11 @@ const AppContent: FC = () => {
     '/ai-projects/spring-training': 'current',
     '/ai-projects/training-plans': 'list',
   };
-  const trainingPlan = trainingPlanPages[location.pathname.replace(/\/$/, '')];
-  if (location.pathname.replace(/\/$/, '') === '/deck') {
-    return <DeckHome />;
-  }
+  // The deck is the homepage. It renders outside the standard site shell; /deck is kept as an alias.
+  const path = location.pathname.replace(/\/$/, '');
+  if (path === '') return <DeckHome />;
+  if (path === '/deck') return <Navigate to="/" replace />;
+  const trainingPlan = trainingPlanPages[path];
   if (trainingPlan) {
     return <HalfMarathonPRPlan plan={trainingPlan} />;
   }
@@ -61,7 +62,8 @@ const AppContent: FC = () => {
       <TopNavigation />
       <div className="pt-6">
         <Routes>
-          <Route path="/" element={<Index />} />
+          {/* The previous homepage, kept reachable but unlinked. */}
+          <Route path="/classic" element={<Index />} />
           <Route path="/work" element={<Work />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />

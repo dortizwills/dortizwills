@@ -2,6 +2,8 @@ import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { assetUrl } from '@/lib/assetUrl';
+import { useEmbedded } from './EmbeddedContext';
+import './case-study.css';
 
 export interface Metric { value: string; label: string; note?: string }
 
@@ -9,14 +11,14 @@ export const ProjectHero = ({ eyebrow, title, summary, details }: {
   eyebrow: string; title: string; summary: string; details: { label: string; value: string }[];
 }) => (
   <header className="pb-16">
-    <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-editorial-muted">{eyebrow}</p>
-    <h1 className="max-w-4xl text-4xl font-medium leading-tight text-editorial-fg md:text-6xl">{title}</h1>
-    <p className="mt-6 max-w-3xl text-lg leading-relaxed text-editorial-muted md:text-xl">{summary}</p>
+    <p className="cs-eyebrow">{eyebrow}</p>
+    <h1>{title}</h1>
+    <p className="cs-summary mt-6 max-w-3xl">{summary}</p>
     <dl className="mt-10 grid gap-6 border-t border-editorial-line pt-6 md:grid-cols-3">
       {details.map((d) => (
         <div key={d.label}>
-          <dt className="text-xs font-semibold uppercase tracking-[0.16em] text-editorial-muted">{d.label}</dt>
-          <dd className="mt-2 text-editorial-fg">{d.value}</dd>
+          <dt className="cs-label">{d.label}</dt>
+          <dd className="cs-value mt-1">{d.value}</dd>
         </div>
       ))}
     </dl>
@@ -27,13 +29,13 @@ export const MetricGrid = ({ metrics, title }: { metrics: Metric[]; title?: stri
   const wide = metrics.some((m) => m.value.length > 10);
   return (
   <section className="border-y border-editorial-line py-12" aria-label={title ?? 'Key metrics'}>
-    {title && <h2 className="mb-8 text-2xl font-medium text-editorial-fg md:text-3xl">{title}</h2>}
+    {title && <h2 className="mb-8">{title}</h2>}
     <div className={metrics.length === 3 ? 'grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-3' : 'grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4'}>
       {metrics.map((m) => (
         <div key={m.label}>
-          <p className={`font-medium text-editorial-fg ${wide ? 'text-3xl md:text-4xl' : 'text-4xl md:text-5xl'}`}>{m.value}</p>
-          <p className="mt-3 font-medium text-editorial-fg">{m.label}</p>
-          {m.note && <p className="mt-1 text-sm text-editorial-muted">{m.note}</p>}
+          <p className={`cs-metric ${wide ? 'text-3xl md:text-4xl' : 'text-4xl md:text-5xl'}`}>{m.value}</p>
+          <p className="cs-metric-label mt-3">{m.label}</p>
+          {m.note && <p className="cs-note mt-1">{m.note}</p>}
         </div>
       ))}
     </div>
@@ -44,12 +46,12 @@ export const MetricGrid = ({ metrics, title }: { metrics: Metric[]; title?: stri
 export const CaseStudySection = ({ title, label, children }: { title: string; label?: string; children: ReactNode }) => (
   <section className="grid gap-6 py-16 md:grid-cols-[1fr_2fr] md:gap-12">
     <div className="flex flex-wrap items-center gap-3 self-start">
-      <h2 className="text-2xl font-medium text-editorial-fg md:text-3xl">{title}</h2>
+      <h2>{title}</h2>
       {label && (
         <span className="rounded-full border border-editorial-line px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-editorial-muted">{label}</span>
       )}
     </div>
-    <div className="min-w-0 max-w-2xl space-y-5 text-lg leading-relaxed text-editorial-muted">{children}</div>
+    <div className="cs-body min-w-0 max-w-2xl space-y-5">{children}</div>
   </section>
 );
 
@@ -87,8 +89,8 @@ export const FinancialImpact = ({ label, paragraphs, children }: { label: string
 
 export const Decision = ({ number, title, body, media }: { number: string; title: string; body: string; media?: string }) => (
   <div className="space-y-3">
-    <p className="text-sm font-semibold text-editorial-accent">{number}</p>
-    <h3 className="text-xl font-medium text-editorial-fg">{title}</h3>
+    <p className="cs-number text-sm font-semibold">{number}</p>
+    <h3>{title}</h3>
     <p>{body}</p>
     <MediaBlock src={media} />
   </div>
@@ -102,9 +104,11 @@ const order = [
 ];
 
 export const ProjectNavigation = ({ current }: { current: string }) => {
+  const embedded = useEmbedded();
   const i = order.findIndex((o) => o.path === current);
   const prev = order[(i - 1 + order.length) % order.length];
   const next = order[(i + 1) % order.length];
+  if (embedded) return null;
   return (
     <nav className="mt-8 grid gap-6 border-t border-editorial-line pt-10 md:grid-cols-3" aria-label="Project navigation">
       <Link to={prev.path} className="group">
@@ -121,7 +125,7 @@ export const ProjectNavigation = ({ current }: { current: string }) => {
 };
 
 export const CaseStudyShell = ({ children }: { children: ReactNode }) => (
-  <main className="mx-auto max-w-content px-4 pb-16 pt-16 md:px-8">{children}</main>
+  <main className="cs-type mx-auto max-w-content px-4 pb-16 pt-16 md:px-8">{children}</main>
 );
 
 export interface GalleryShot { src: string; alt: string; caption: string }
@@ -162,7 +166,7 @@ export const ScreenshotGallery = ({ title, intro, shots, variant = 'desktop', cr
   return (
     <section className="border-t border-editorial-line py-16" aria-label={title}>
       <div className="mb-10 max-w-3xl">
-        <h2 className="text-2xl font-medium text-editorial-fg md:text-3xl">{title}</h2>
+        <h2>{title}</h2>
         {intro && <p className="mt-4 text-lg leading-relaxed text-editorial-muted">{intro}</p>}
       </div>
       {list}

@@ -2,7 +2,6 @@
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Linkedin, ChevronLeft, ChevronRight } from "lucide-react";
-import ContactForm from "@/components/ContactForm";
 
 const About = () => {
   const [currentQuote, setCurrentQuote] = useState(0);
@@ -77,18 +76,6 @@ const About = () => {
                 Let's connect on LinkedIn!
               </Button>
             </div>
-
-            <div>
-              <h3 className="font-heading font-medium text-xl mb-4 text-editorial-fg">Skills</h3>
-              <div className="flex flex-wrap gap-2">
-                {['UI Design', 'UX Research', 'Wireframing', 'Prototyping', 'User Testing', 'Figma', 'Adobe XD', 'Sketch', 
-                  'Photoshop', 'Illustrator', 'Lovable.ai', 'HTML', 'Basic CSS', 'Bolt.new', 'ChatGPT'].map((skill) => (
-                  <span key={skill} className="bg-editorial-soft px-4 py-2 rounded-full text-sm text-editorial-fg">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
           </div>
           
           <div>
@@ -146,17 +133,6 @@ const About = () => {
           </div>
         </div>
 
-        {/* Contact Form Section */}
-        <div className="mt-24 pt-16 border-t border-editorial-line">
-          <div className="max-w-2xl">
-            <h2 className="font-heading text-3xl md:text-4xl font-medium mb-4 text-editorial-fg">Interested in working together?</h2>
-            <p className="text-editorial-muted mb-8 text-lg">
-              If you'd like to discuss opportunities or have any questions about my experience, 
-              I'd love to hear from you. Let's connect!
-            </p>
-            <ContactForm />
-          </div>
-        </div>
       </main>
     </div>
   );
