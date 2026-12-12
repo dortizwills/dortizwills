@@ -88,15 +88,28 @@
 /* The nav sits at the top of its column, so only the downward hint needs room kept free (below the nav); the upward
    hint grows over the filter row. */
 .deck-project-list { --list-max:min(680px, var(--nav-avail) - var(--hint-room)); max-height:max(120px, var(--list-max) + var(--hint)); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--deck-border) transparent; transition:max-height var(--deck-hint-ms) var(--deck-ease); }
-/* "See more": shown on arrival while the project list has more below. It sits under the list (never over an item);
-   the nav reserves room for it while it shows, and the list's last row fades into it. */
+/* "See more": shown on arrival while the project list has more below. It floats over the bottom of the list, which
+   fades out behind it, so it takes no room of its own. */
 .deck-list-wrap { position:relative; }
-.deck-sidebar:has(.deck-see-more) { --nav-chrome:244px; }
-.portfolio-deck .deck-see-more { display:flex; margin:6px auto 2px; height:32px; padding:0 14px; gap:6px; border-radius:999px; border:1px solid var(--deck-glass-edge); background:var(--deck-glass-hover); font-size:12px; animation:deck-see-more-in 600ms var(--deck-ease) 400ms both; }
+.portfolio-deck .deck-see-more { display:flex; position:absolute; z-index:2; left:50%; bottom:10px; translate:-50% 0; margin:0; height:32px; padding:0 14px; gap:6px; border-radius:999px; border:1px solid var(--deck-glass-edge); background:color-mix(in srgb, var(--deck-surface) 82%, transparent); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:var(--deck-shadow); font-size:12px; animation:deck-see-more-in 600ms var(--deck-ease) 400ms both; }
 .portfolio-deck .deck-see-more svg { width:14px; height:14px; animation:deck-see-more-nudge 1600ms var(--deck-ease) 1000ms infinite; }
-.deck-list-wrap:has(.deck-see-more)::after { content:""; position:absolute; left:0; right:0; bottom:44px; height:40px; pointer-events:none; background:linear-gradient(transparent, color-mix(in srgb, var(--deck-surface) 60%, transparent)); }
-/* Too short to spare the room: the list keeps its height and See more stays hidden. */
-@media(max-height:460px) { .deck-sidebar:has(.deck-see-more) { --nav-chrome:200px; } .portfolio-deck .deck-see-more,.deck-list-wrap::after { display:none; } }
+.deck-list-wrap:has(.deck-see-more)::after { content:""; position:absolute; left:0; right:0; bottom:0; height:72px; z-index:1; pointer-events:none; background:linear-gradient(transparent, color-mix(in srgb, var(--deck-surface) 88%, transparent) 75%); border-radius:0 0 6px 6px; }
+/* Too short for it: with so few rows showing, See more would cover too much of the list. */
+@media(max-height:460px) { .portfolio-deck .deck-see-more,.deck-list-wrap::after { display:none; } }
+/* Side layout: the nav is a flex column that fills the sidebar down to 20px (on screen) above the bottom of the window
+   when fully expanded (hint-down), and sits short of that by exactly the expansion amount (--hint-room) until then.
+   The list takes whatever height is left after the collapse button and footer, so no height is estimated. */
+@media(min-width:761px) and (min-height:401px) {
+  .deck-sidebar { --nav-bottom:calc(20px / var(--site-scale, .8));
+    --nav-avail:calc(100dvh / var(--site-scale, .8) - var(--nav-gap) - var(--nav-bottom) - var(--nav-chrome));
+    height:calc(100dvh / var(--site-scale, .8) - var(--nav-gap) - var(--nav-bottom)); }
+  .deck-sidebar .deck-filters { flex:none; }
+  .deck-sidebar .deck-nav { display:flex; flex-direction:column; flex:0 1 auto; min-height:0; margin-bottom:calc(var(--hint-room) - var(--hint)); }
+  .deck-sidebar.hint-up .deck-nav { margin-bottom:var(--hint-room); }
+  .deck-sidebar .deck-collapse,.deck-sidebar .deck-nav-footer { flex-shrink:0; }
+  .deck-sidebar .deck-list-wrap { display:flex; flex-direction:column; flex:0 1 auto; min-height:0; }
+  .deck-sidebar .deck-project-list { flex:0 1 auto; min-height:0; max-height:none; }
+}
 @keyframes deck-see-more-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 @keyframes deck-see-more-nudge { 0%, 60%, 100% { transform:none; } 30% { transform:translateY(3px); } }
 .portfolio-deck .deck-nav-item { display:flex; width:100%; text-align:left; justify-content:flex-start; gap:12px; height:auto; min-height:62px; white-space:normal; padding:10px; border-radius:6px; }

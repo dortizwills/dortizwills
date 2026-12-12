@@ -32,8 +32,6 @@ const AIM_MS = 260;
 /** A touch swipe this long moves one card; each further stretch of SWIPE_MORE_PX moves one more. */
 const SWIPE_PX = 40;
 const SWIPE_MORE_PX = 140;
-/** Scrolling down this far over the front card opens it. */
-const OPEN_SCROLL_PX = 40;
 /** Scrolling up this far past the top of an open case study (in a gesture that began at the top) returns to the deck. */
 const CLOSE_OVERSCROLL_PX = 160;
 
@@ -305,17 +303,8 @@ export default function DeckHome() {
         if (gesture.travel >= CLOSE_OVERSCROLL_PX) { gesture.travel = 0; gesture.atTop = false; close(); }
         return;
       }
-      if (vertical) {
-        // Scrolling down over the front card opens it.
-        const card = event.target instanceof Element ? event.target.closest('.deck-card.is-front') : null;
-        if (!card || event.deltaY <= 0 || !front) return;
-        event.preventDefault();
-        if (now - gesture.last > WHEEL_GAP_MS) gesture.travel = 0;
-        gesture.last = now;
-        gesture.travel += event.deltaY;
-        if (gesture.travel >= OPEN_SCROLL_PX) { gesture.travel = 0; openCard(front); }
-        return;
-      }
+      // Vertical scroll over the deck is left to the page; cards open only by click or tap.
+      if (vertical) return;
       event.preventDefault();
       // A pause, or a change of direction, starts a new gesture.
       if (now - gesture.last > WHEEL_GAP_MS || Math.sign(event.deltaX) !== Math.sign(gesture.travel || event.deltaX)) { gesture.travel = 0; gesture.steps = 0; }
@@ -355,7 +344,7 @@ export default function DeckHome() {
       stage.removeEventListener('pointerup', onPointerUp);
       stage.removeEventListener('pointercancel', onPointerCancel);
     };
-  // openCard and close read current state; the listener is rebuilt whenever that state changes.
+  // close and stepCards read current state; the listener is rebuilt whenever that state changes.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expanded, closing, deckCards, front]);
 
