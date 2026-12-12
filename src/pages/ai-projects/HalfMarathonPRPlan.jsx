@@ -1,12 +1,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, ExternalLink, Play, Trophy } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, ExternalLink, Play, Trophy } from "lucide-react";
 import TrainingHistory from "./TrainingHistory";
 import SantaCruzPriorPlan from "./SantaCruzPriorPlan";
 import { getVideo, StridesGuide, WeekStretchPlayer } from "./TrainingTutorials";
 import { closestActivity } from "./trainingHistory";
 import TrainingPlanCards, { PLAN_PATHS, TrainingPlanList } from "./TrainingPlanCards";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 const C = { bg:"#0D1117", surface:"#161B22", card:"#1C2330", border:"#2A3441", accent:"#FF5D3B", teal:"#2DD4BF", amber:"#F59E0B", purple:"#A78BFA", green:"#4ADE80", blue:"#60A5FA", muted:"#6E7F96", text:"#E6EDF3", soft:"#9BA8B5" };
 const PH = { Base:C.teal, Build:C.accent, Peak:C.purple, Taper:C.amber };
@@ -553,6 +553,17 @@ function ScheduleDialog({ dialog, workouts, raceDate, onCancel, onMove, onShift,
   </section></div>;
 }
 
+const PLAN_NAMES = { "santa-cruz":"Santa Cruz Half Marathon", current:"Spring Training" };
+
+function SiteBar({ plan }) {
+  return <header className="hm-sitebar"><div className="hm-sitebar-inner">
+    <Link to="/" className="hm-sitebar-home" aria-label="Back to dortizwills.com home"><ArrowLeft size={15} aria-hidden="true" /><span className="hm-sitebar-mark">DO</span><span className="hm-sitebar-name">Daniel Ortiz-Wills</span></Link>
+    <nav className="hm-sitebar-crumbs" aria-label="Breadcrumb">
+      {plan === "list" ? <span aria-current="page">Training plans</span> : <><Link to={PLAN_PATHS.list}>Training plans</Link><span className="hm-sitebar-sep" aria-hidden="true">/</span><span aria-current="page">{PLAN_NAMES[plan]}</span></>}
+    </nav>
+  </div></header>;
+}
+
 export default function HalfMarathonPRPlan({ plan = "santa-cruz" }) {
   const navigate = useNavigate();
   const selected = plan;
@@ -571,8 +582,9 @@ export default function HalfMarathonPRPlan({ plan = "santa-cruz" }) {
   }, [selected]);
   const currentMiles = SCHEDULE.reduce((sum, week) => sum + week.total, 0);
   const currentPercent = allCards.length ? Math.round(done / allCards.length * 100) : 0;
-  if (selected === "list") return <div className="hm-shell"><style>{STYLES}</style><TrainingPlanList currentMiles={currentMiles} currentPercent={currentPercent} /></div>;
-  return <div className="hm-shell"><style>{STYLES}</style>
+  const siteBar = <SiteBar plan={selected} />;
+  if (selected === "list") return <div className="hm-shell"><style>{STYLES}</style>{siteBar}<TrainingPlanList currentMiles={currentMiles} currentPercent={currentPercent} /></div>;
+  return <div className="hm-shell"><style>{STYLES}</style>{siteBar}
     <TrainingPlanCards selected={selected} onSelect={select} currentMiles={currentMiles} currentPercent={currentPercent} />
     <section id="hm-expanded-plan" aria-label="Expanded training plan" aria-live="polite">
       {selected === "current" && <CurrentPRPlan onProgress={setProgress} />}
