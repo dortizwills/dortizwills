@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { DeckBackdrop } from './DeckBackdrop';
 import { Link } from 'react-router-dom';
-import { ArrowDown, ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmbeddedContext } from '@/components/case-study/EmbeddedContext';
 import {
@@ -81,8 +81,6 @@ export default function DeckHome() {
   const pointerTrail = useRef<{ x: number; y: number; t: number }[]>([]);
   const aimTimer = useRef(0);
   const aimAction = useRef<(() => void) | null>(null);
-  const [seeMore, setSeeMore] = useState(false);
-  const seeMoreDismissed = useRef(false);
   const expanded = view !== 'deck';
 
   const visibleProjects = useMemo(() => filterDeck(deckProjects, filter), [filter]);
@@ -394,22 +392,6 @@ export default function DeckHome() {
   const cancelAim = () => { window.clearTimeout(aimTimer.current); aimAction.current = null; };
   useEffect(() => () => window.clearTimeout(aimTimer.current), []);
 
-  // ---- "See more": on arrival, a button at the bottom of the nav invites scrolling the project list.
-  useEffect(() => {
-    const list = listRef.current;
-    if (!list || typeof ResizeObserver === 'undefined') return;
-    const update = () => setSeeMore(!seeMoreDismissed.current && !collapsed && list.scrollTop < 1 && list.scrollHeight > list.clientHeight + 1);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, [collapsed, visibleProjects]);
-  const dismissSeeMore = () => { seeMoreDismissed.current = true; setSeeMore(false); };
-  const onSeeMore = () => {
-    const list = listRef.current;
-    dismissSeeMore();
-    list?.scrollBy({ top: list.clientHeight * 0.8, behavior: reducedMotion() ? 'auto' : 'smooth' });
-  };
 
   // ---- Navigation scroll hint: grow the list to reveal more projects below (or above, once at the bottom).
   const setHintState = (next: 'none' | 'down' | 'up') => {
@@ -432,7 +414,6 @@ export default function DeckHome() {
   };
   const onListScroll = () => {
     const list = listRef.current;
-    if (list && list.scrollTop > 4 && !seeMoreDismissed.current) dismissSeeMore();
     if (!list || Date.now() - hintChangedAt.current < HINT_MS + 100) return;
     setHintState('none');
     hintArmed.current = { down: list.scrollTop <= 1, up: list.scrollTop + list.clientHeight >= list.scrollHeight - 1 };
@@ -470,7 +451,6 @@ export default function DeckHome() {
                 <span className="deck-nav-label"><strong>{project.title}</strong><small>{project.meta}</small></span>
               </Button>)}
             </div>
-            {seeMore && <Button variant="ghost" className="deck-see-more" onClick={onSeeMore}>See more<ArrowDown aria-hidden="true" /></Button>}
             </div>
             <div className="deck-nav-footer">
               <Button asChild variant="ghost"><Link to="/about" title="About me" data-nav-view="about" aria-current={view === 'about' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('about'))} onMouseLeave={cancelAim} onFocus={() => previewPage('about')} onClick={event => onPageLink(event, 'about')}><User /><span className="deck-link-label">About me</span></Link></Button>
