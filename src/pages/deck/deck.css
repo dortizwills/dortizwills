@@ -62,7 +62,7 @@
    --hint-room is the space kept free for that growth; on short screens it shrinks so the list keeps a usable height. */
 .deck-sidebar { --nav-gap:calc(60px / var(--site-scale, .8)); --nav-chrome:200px; --hint:0px;
   --nav-avail:calc(100dvh / var(--site-scale, .8) - 2 * var(--nav-gap) - 10px - var(--nav-chrome));
-  --hint-room:clamp(0px, (var(--nav-avail) - 160px) / 2, var(--deck-hint-extra));
+  --hint-room:clamp(0px, var(--nav-avail) - 200px, var(--deck-hint-extra));
   position:sticky; top:var(--nav-gap); align-self:start; height:calc(100dvh / var(--site-scale, .8) - 2 * var(--nav-gap) - 10px);
   min-width:0; display:flex; flex-direction:column; justify-content:flex-start; }
 .deck-sidebar.hint-down { --hint:var(--hint-room); }
@@ -85,7 +85,9 @@
   -webkit-backdrop-filter:blur(34px) saturate(190%) brightness(1.08); backdrop-filter:blur(34px) saturate(190%) brightness(1.08);
   background-image:linear-gradient(160deg, var(--deck-glass-shine), transparent 45%); }
 .portfolio-deck .deck-collapse { width:100%; justify-content:flex-start; font-size:12px; height:40px; padding:0 10px; }
-.deck-project-list { --list-max:min(520px, var(--nav-avail) - 2 * var(--hint-room)); max-height:max(120px, var(--list-max) + var(--hint)); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--deck-border) transparent; transition:max-height var(--deck-hint-ms) var(--deck-ease); }
+/* The nav sits at the top of its column, so only the downward hint needs room kept free (below the nav); the upward
+   hint grows over the filter row. */
+.deck-project-list { --list-max:min(680px, var(--nav-avail) - var(--hint-room)); max-height:max(120px, var(--list-max) + var(--hint)); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--deck-border) transparent; transition:max-height var(--deck-hint-ms) var(--deck-ease); }
 /* "See more": shown on arrival while the project list has more below. It sits under the list (never over an item);
    the nav reserves room for it while it shows, and the list's last row fades into it. */
 .deck-list-wrap { position:relative; }
