@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Trophy } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink, Play, Trophy } from "lucide-react";
 import TrainingHistory from "./TrainingHistory";
 import SantaCruzPriorPlan from "./SantaCruzPriorPlan";
-import { Card, getVideo, StridesGuide } from "./TrainingTutorials";
+import { getVideo, StridesGuide, WeekStretchPlayer } from "./TrainingTutorials";
+import { closestActivity } from "./trainingHistory";
 import TrainingPlanCards, { PLAN_PATHS, TrainingPlanList } from "./TrainingPlanCards";
 import { useNavigate } from "react-router-dom";
 
@@ -257,22 +258,31 @@ function makeCards(workout) {
   return groups;
 }
 
+function weekVideos(week) {
+  const seen = new Set();
+  const list = [];
+  for (const day of week.days) for (const workout of day.items) for (const group of makeCards(workout)) for (const card of group.cards) {
+    const video = card.video;
+    if (!video?.videoId || card.guide || seen.has(video.videoId)) continue;
+    if (!["Strength", "Stretches & Recovery"].includes(group.title)) continue;
+    seen.add(video.videoId);
+    list.push({ ...video, exerciseName: card.title.replace(/\s+each$/i, ""), day: formatDate(day.date, { weekday:"short" }) });
+  }
+  return list;
+}
+
 function CurrentPRPlan({ onProgress }) {
   const [view, setView] = useState("training");
   const [schedule, setSchedule] = useState(() => STORE.get("schedule", {}));
   const [completed, setCompleted] = useState(() => STORE.get("completed", {}));
   const [missed, setMissed] = useState(() => STORE.get("missed", {}));
   const [raceDate, setRaceDate] = useState(() => STORE.get("race-date", INITIAL_RACE_DATE));
-  const [filter, setFilter] = useState("All");
-  const [activeWeekId, setActiveWeekId] = useState(null);
-  const [openDay, setOpenDay] = useState(() => STORE.get("open-day", null));
-  const [collapsedWeeks, setCollapsedWeeks] = useState(() => STORE.get("collapsed-weeks", {}));
-  const [activeVideo, setActiveVideo] = useState(null);
-  const [mobileVideoOpen, setMobileVideoOpen] = useState(false);
+  const [weekId, setWeekId] = useState(null);
+  const [videoIndex, setVideoIndex] = useState(0);
+  const [videoOpen, setVideoOpen] = useState(false);
   const [dialog, setDialog] = useState(null);
   const [showStrides, setShowStrides] = useState(false);
-  const weekRefs = useRef(new Map());
-  const dayRefs = useRef(new Map());
+  const stripRef = useRef(null);
   const now = new Date();
   const today = dateToISO(now);
   const planStart = dateToISO(START);
@@ -282,18 +292,6 @@ function CurrentPRPlan({ onProgress }) {
   useEffect(() => { STORE.set("completed", completed); onProgress?.(completed); }, [completed, onProgress]);
   useEffect(() => { STORE.set("missed", missed); }, [missed]);
   useEffect(() => { STORE.set("race-date", raceDate); }, [raceDate]);
-  useEffect(() => { STORE.set("open-day", openDay); }, [openDay]);
-  useEffect(() => { STORE.set("collapsed-weeks", collapsedWeeks); }, [collapsedWeeks]);
-  useEffect(() => {
-    const previousTitle = document.title;
-    const meta = document.querySelector('meta[name="robots"]') || document.createElement("meta");
-    const created = !meta.parentNode;
-    const previousRobots = meta.content;
-    meta.name = "robots"; meta.content = "noindex, nofollow";
-    if (created) document.head.appendChild(meta);
-    document.title = "Spring Training Plan";
-    return () => { document.title = previousTitle; if (created) meta.remove(); else meta.content = previousRobots; };
-  }, []);
 
   const workouts = useMemo(() => ORIGINAL_WORKOUTS.map(workout => ({
     ...workout,
@@ -317,46 +315,58 @@ function CurrentPRPlan({ onProgress }) {
       const weekItems = days.flatMap(day => day.items);
       const phases = [...new Set(weekItems.map(item => item.phase))];
       const planWeek = Math.max(1, Math.min(SCHEDULE.length, Math.floor(daysBetween(weekStart, planStart) / 7) + 1));
-      const done = weekItems.reduce((sum, item) => sum + makeCards(item).flatMap(group => group.cards).filter(card => completed[cardProgressKey(item.id, card.id)]).length, 0);
-      const total = weekItems.reduce((sum,item) => sum + makeCards(item).flatMap(group => group.cards).length, 0);
+      const cards = weekItems.flatMap(item => makeCards(item).flatMap(group => group.cards.map(card => cardProgressKey(item.id, card.id))));
+      const done = cards.filter(key => completed[key]).length;
       const miles = weekItems.reduce((sum,item) => sum + (item.mi || 0), 0);
       const notes = [...new Set(weekItems.map(item => item.weekNote).filter(Boolean))];
-      return { id:weekStart, weekStart, days, phases, phase:phases.length > 1 ? phases.join(" / ") : phases[0], planWeek, done, total, miles, notes };
+      return { id:weekStart, weekStart, days, phases, phase:phases.length > 1 ? phases.join(" / ") : phases[0], planWeek, done, total:cards.length, miles, notes };
     });
   }, [workouts, completed, planStart]);
 
-  const shownWeeks = useMemo(() => groupedWeeks.filter(week => filter === "All" || week.phases.includes(filter)), [groupedWeeks, filter]);
-  const currentWeekGroup = groupedWeeks.find(week => week.days.some(day => day.date === today)) || groupedWeeks.find(week => week.weekStart === todayWeek) || groupedWeeks.find(week => week.weekStart >= todayWeek) || groupedWeeks[groupedWeeks.length - 1];
-  const displayedWeek = groupedWeeks.find(week => week.id === activeWeekId) || currentWeekGroup;
-  const inRange = today >= planStart && today <= raceDate;
+  function dayKeys(day) { return day.items.flatMap(item => makeCards(item).flatMap(group => group.cards.map(card => cardProgressKey(item.id, card.id)))); }
+  function isSkipped(day) { const keys = dayKeys(day); return Boolean(missed[day.date]) && !(keys.length && keys.every(key => completed[key])); }
+  const currentWeekGroup = groupedWeeks.find(week => week.weekStart === todayWeek) || groupedWeeks.find(week => week.weekStart >= todayWeek) || groupedWeeks[groupedWeeks.length - 1];
+  const weekIndex = Math.max(0, groupedWeeks.findIndex(week => week.id === (weekId || currentWeekGroup?.id)));
+  const week = groupedWeeks[weekIndex];
+  const isThisWeek = week?.id === currentWeekGroup?.id && today >= planStart && today <= raceDate;
+  const videos = useMemo(() => week ? weekVideos(week) : [], [week]);
+  const activeDays = week ? week.days.filter(day => !isSkipped(day)) : [];
+  const skippedDays = week ? week.days.filter(isSkipped) : [];
+  const focus = isThisWeek && activeDays.length ? closestActivity(activeDays.map(day => formatDate(day.date, { weekday:"short" })), now) : null;
+  const focusLabel = { today:"Today", next:"Next activity", last:"Latest activity" };
   const beforePlan = today < planStart;
   const afterRace = today > raceDate;
   const dayUntilStart = Math.max(0, daysBetween(planStart, today));
-  const currentWeekLabel = activeWeekId || currentWeekGroup?.id;
-  const totalMiles = Math.round(workouts.reduce((sum, workout) => sum + (workout.mi || 0), 0));
+  const activeKeys = activeDays.flatMap(dayKeys);
+  const activeDone = activeKeys.filter(key => completed[key]).length;
+  const daysThroughToday = activeDays.filter(day => day.date <= today);
   const planDayCount = workouts.reduce((sum, workout) => sum + makeCards(workout).flatMap(group => group.cards).length, 0);
 
   useEffect(() => {
-    const nodes = [...weekRefs.current.entries()];
-    if (!nodes.length) return;
-    const observer = new IntersectionObserver(entries => {
-      const candidates = entries.filter(entry => entry.isIntersecting).sort((a,b) => b.intersectionRatio - a.intersectionRatio);
-      if (candidates[0]) setActiveWeekId(candidates[0].target.dataset.weekId);
-    }, { rootMargin:"-120px 0px -62% 0px", threshold:[0,.15,.35,.6] });
-    nodes.forEach(([, node]) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [shownWeeks]);
+    const strip = stripRef.current;
+    const tile = strip?.querySelector(".is-selected");
+    if (strip && tile) strip.scrollTo({ left: tile.offsetLeft - strip.clientWidth / 2 + tile.clientWidth / 2, behavior: "smooth" });
+  }, [weekIndex]);
 
-  useEffect(() => {
-    // Start at the expanded plan header; today remains accessible through the week strip.
-  }, []);
-
+  function selectWeek(index) {
+    const next = groupedWeeks[Math.min(groupedWeeks.length - 1, Math.max(0, index))];
+    if (next) { setWeekId(next.id); setVideoIndex(0); }
+  }
+  function playVideo(video) {
+    const index = videos.findIndex(item => item.videoId === video.videoId);
+    if (index >= 0) { setVideoIndex(index); setVideoOpen(true); }
+  }
   function dateFor(workout) { return workout.t === "race" ? raceDate : (schedule[workout.id] || workout.date); }
   function updateCheck(workoutId, cardId, value) {
     const key = cardProgressKey(workoutId, cardId);
     setCompleted(current => ({ ...current, [key]:value }));
   }
   function setMissedForDay(date, value) { setMissed(current => ({ ...current, [date]:value })); }
+  function markDays(days, value) {
+    const keys = days.flatMap(dayKeys);
+    setCompleted(current => { const next = { ...current }; keys.forEach(key => { next[key] = value; }); return next; });
+    if (value) setMissed(current => { const next = { ...current }; days.forEach(day => { next[day.date] = false; }); return next; });
+  }
   function saveMove(workout, targetDate) {
     const originalDate = dateFor(workout);
     setSchedule(current => ({ ...current, [workout.id]:targetDate }));
@@ -389,132 +399,145 @@ function CurrentPRPlan({ onProgress }) {
   }
 
   if (view === "history") return <div className="hm-shell"><style>{STYLES}</style><TrainingHistory onBack={() => setView("training")} snapshot={{ raceDate, workouts:workouts.map(workout => ({ id:workout.id, date:workout.date, text:workout.text, mi:workout.mi, cards:makeCards(workout).flatMap(group => group.cards).map(card => ({ title:card.title, completed:Boolean(completed[cardProgressKey(workout.id,card.id)]) })) })) }} /></div>;
+  if (!week) return null;
 
-  return <div className="hm-shell">
-    <style>{STYLES}</style>
+  const weekEnd = dateToISO(addDays(dateFromISO(week.weekStart), 6));
+  const weekColor = PH[week.phases[0]] || C.accent;
+
+  return <div className="hm-santa-plan hm-spring-plan">
     {showStrides && <StridesGuide onClose={() => setShowStrides(false)} />}
-    <div className="hm-top">
-      <div className="hm-toprow">
-        <div className="hm-progress-label">Week {displayedWeek?.planWeek || 1} of {SCHEDULE.length} · {displayedWeek?.phase || "Base"}</div>
-        <div className="hm-phase-filters" role="group" aria-label="Filter training plan by phase">
-          {["All", ...Object.keys(PH)].map(phase => <button key={phase} type="button" aria-pressed={filter === phase} onClick={() => { setFilter(phase); setActiveWeekId(null); }}>{phase}</button>)}
-        </div>
-      </div>
-      <div className="hm-segments" style={{ "--segment-count":Math.max(1, shownWeeks.length) }} aria-label="Weeks in plan">
-        {shownWeeks.map(week => {
-          const isCurrent = currentWeekLabel === week.id;
-          const isComplete = week.weekStart < todayWeek;
-          return <button key={week.id} type="button" title={`Week ${week.planWeek}: ${week.phase}`} aria-label={`Go to week ${week.planWeek}, ${week.phase}`} className={`hm-segment${isComplete ? " is-complete" : ""}${isCurrent ? " is-current" : ""}`} onClick={() => weekRefs.current.get(week.id)?.scrollIntoView({ behavior:"smooth", block:"start" })} />;
+    <nav className="hm-weekstrip" aria-label="Training weeks"><div className="hm-weekstrip-inner">
+      <div className="hm-weekstrip-legend">{Object.entries(PH).map(([phase, color]) => <span key={phase}><i style={{ background: color }} />{phase}</span>)}</div>
+      <div className="hm-weekstrip-grid" ref={stripRef} style={{ "--weeks": groupedWeeks.length }}>
+        {groupedWeeks.map((w, i) => {
+          const selected = i === weekIndex;
+          const thisWeek = w.id === currentWeekGroup?.id && !beforePlan && !afterRace;
+          return <button key={w.id} type="button" className={`hm-weektile${selected ? " is-selected" : ""}${w.weekStart < todayWeek ? " is-done" : ""}`} aria-pressed={selected} aria-label={`Week ${w.planWeek}, ${w.phase}, ${w.miles} miles${thisWeek ? ", this week" : ""}`} onClick={() => selectWeek(i)} style={{ "--phase": PH[w.phases[0]] || C.accent }}>
+            <span className="hm-weektile-num">{w.planWeek}</span>
+            <span className="hm-weektile-mi">{Number(w.miles.toFixed(1))} mi</span>
+            {w.total > 0 && w.done > 0 && <span className="hm-weektile-bar" style={{ "--done": `${Math.round(w.done / w.total * 100)}%` }} />}
+            {thisWeek && <span className="hm-weektile-now">This week</span>}
+          </button>;
         })}
       </div>
-    </div>
+    </div></nav>
 
-    <div className="hm-layout" id="hm-current-plan">
+    <div className="hm-layout">
       <main className="hm-main">
         <div className="hm-private-toolbar"><span>{formatDate(planStart, { month:"short", day:"numeric" })} – {formatDate(raceDate, { month:"short", day:"numeric", year:"numeric" })}</span><Button variant="ghost" size="sm" className="hm-history-link" onClick={() => setView("history")}><Trophy />Race results</Button></div>
+        {beforePlan && <div className="hm-start-state"><strong>Training begins in {dayUntilStart} {dayUntilStart === 1 ? "day" : "days"}.</strong><br />The first workout is Monday, November 16, 2026.</div>}
+        {afterRace && <div className="hm-finished"><strong>Plan complete. Race day was {formatDate(raceDate, { month:"long", day:"numeric", year:"numeric" })}.</strong><br />Check-offs and training history are saved on this device.</div>}
 
-        {beforePlan && <div className="hm-start-state"><strong>Training begins in {dayUntilStart} {dayUntilStart === 1 ? "day" : "days"}.</strong><br />Your first workout is Monday, November 16, 2026.</div>}
-        {afterRace && <div className="hm-finished"><strong>Plan complete. Race day was {formatDate(raceDate, { month:"long", day:"numeric", year:"numeric" })}.</strong><br />Your check-offs and training history are saved on this device.</div>}
-        {inRange && !afterRace && <div className="hm-info goals"><strong>Goals (by pace, so the 13.3 vs 13.1 mile gap doesn’t matter)</strong><br />Your 2:29:30 over 13.3 mi was about <b>11:14/mi</b> (≈ 2:27:25 over 13.1).<br /><b>Beat it:</b> under 11:14/mi · <b>Goal:</b> 10:40/mi ≈ 2:20 · <b>Stretch:</b> 10:18/mi ≈ 2:15<br /><b>Paces:</b> Easy 12:00–12:45 · Tempo 10:45–10:55 · Goal 10:40 · Intervals ~10:10. Use effort, not pace, on hills and windy days.</div>}
-        <div className="hm-info">▶ <strong style={{color:"#ff7373"}}>Video tutorials</strong> — tap Watch to play a confirmed video here. Search-only links open YouTube in a new tab and are labeled “Find video.”</div>
-        <div className="hm-info rhythm"><strong style={{color:C.blue}}>Weekly rhythm</strong><br /><b>Mon:</b> easy run + Strength A · <b>Wed:</b> quality run · <b>Thu:</b> Strength B · <b>Sat:</b> long run · Tue/Fri/Sun: rest or walk. Strength is about 20–25 minutes with hand weights and a loop band. Pick a weight where the last 2 reps feel hard but clean.</div>
+        <header className="hm-weekhead" style={{ "--phase": weekColor }}>
+          <button type="button" className="hm-weeknav hm-weeknav-prev" aria-label="Previous week" disabled={weekIndex === 0} onClick={() => selectWeek(weekIndex - 1)}><ChevronLeft size={18} /></button>
+          <div className="hm-weekhead-main">
+            <div className="hm-weekhead-eyebrow">{week.phase}{isThisWeek ? " · This week" : ""}</div>
+            <h2>Week {week.planWeek} <span>of {SCHEDULE.length}</span></h2>
+            <div className="hm-weekhead-meta"><span>{formatDate(week.weekStart,{month:"short",day:"numeric"})} – {formatDate(weekEnd,{month:"short",day:"numeric"})}</span><span>{Number(week.miles.toFixed(1))} mi</span><span>{activeDone}/{activeKeys.length} done</span>{skippedDays.length > 0 && <span className="hm-weekhead-skipped">{skippedDays.length} skipped</span>}</div>
+          </div>
+          <button type="button" className="hm-weeknav hm-weeknav-next" aria-label="Next week" disabled={weekIndex === groupedWeeks.length - 1} onClick={() => selectWeek(weekIndex + 1)}><ChevronRight size={18} /></button>
+          <div className="hm-weekhead-menu"><OptionsMenu label="Week options" items={[
+            isThisWeek && daysThroughToday.length > 0 && daysThroughToday.length < activeDays.length && { label:"Mark all done through today", onClick:() => markDays(daysThroughToday, true) },
+            { label:"Mark whole week done", onClick:() => markDays(activeDays, true), disabled:!activeKeys.length || activeDone === activeKeys.length },
+            { label:"Clear this week's check-offs", onClick:() => markDays(week.days, false), disabled:week.done === 0 },
+          ]} /></div>
+        </header>
+        {week.notes.map(note => <div className="hm-note hm-week-note" key={note}>{note}</div>)}
 
+        <div className="hm-daygrid">
+          {activeDays.map((day, i) => {
+            const groups = day.items.flatMap(workout => makeCards(workout).map(group => ({ ...group, workout })));
+            const keys = groups.flatMap(group => group.cards.map(card => cardProgressKey(group.workout.id, card.id)));
+            const done = keys.filter(key => completed[key]).length;
+            const dayComplete = keys.length > 0 && done === keys.length;
+            const isPast = day.date < today;
+            const status = dayComplete ? "Done" : missed[day.date] ? "Missed" : `${done}/${keys.length}`;
+            const main = day.items.find(item => item.t !== "strength") || day.items[0];
+            const type = TYPES[main.t];
+            const focused = focus?.index === i;
+            const miles = day.items.reduce((sum, item) => sum + (item.mi || 0), 0);
+            return <article key={day.date} className={`hm-daycard${focused ? " is-focus" : ""}${isPast && !focused ? " is-past" : ""}`} style={{ "--type": type.color }} aria-current={focused && focus.kind === "today" ? "date" : undefined}>
+              {focused && <div className="hm-daycard-flag">{focusLabel[focus.kind]}</div>}
+              <div className="hm-daycard-top">
+                <span className="hm-daycard-day">{formatDate(day.date, { weekday:"short" })} <small>{formatDate(day.date, { month:"short", day:"numeric" })}</small></span>
+                <span className="hm-daycard-type">{day.items.map(item => item.t === "strength" ? "Strength" : TYPES[item.t].label).join(" + ")}</span>
+                <span className="hm-daycard-mi">{miles ? `${miles} mi` : ""}</span>
+                <span className="hm-menu-wrap"><DayMenu workouts={day.items} allDone={dayComplete} onAllDone={value => markDays([day], value)} missed={missed[day.date]} onMiss={() => setMissedForDay(day.date,true)} onUnmiss={() => setMissedForDay(day.date,false)} onMove={workout => setDialog({type:"move",workout,date:dateFor(workout)})} onShift={workout => setDialog({type:"shift",workout,days:7})} onReset={resetWorkout} /></span>
+              </div>
+              {day.items.filter(item => item.t !== "strength").map(item => <p className="hm-daycard-workout" key={item.id}>{item.text}</p>)}
+              {groups.map(group => <section className="hm-daycard-group" key={`${group.workout.id}-${group.title}`}>
+                <div className="hm-daycard-label" style={{ color: group.color }}>{group.title === "Strength" ? group.workout.text : group.title === "Stretches & Recovery" && day.items.length > 1 ? `${group.title} · after ${group.workout.t === "strength" ? "strength" : "the run"}` : group.title}</div>
+                <ul className="hm-checklist">{group.cards.map(card => {
+                  const key = cardProgressKey(group.workout.id, card.id);
+                  const checked = Boolean(completed[key]);
+                  return <li key={card.id} className={checked ? "is-checked" : ""}>
+                    <label><input type="checkbox" className="hm-check" checked={checked} onChange={event => updateCheck(group.workout.id, card.id, event.target.checked)} /><span>{card.title.replace(/\s+each$/i, "")}{card.subtitle && <small>{card.subtitle}</small>}</span></label>
+                    {card.guide ? <button type="button" className="hm-row-video" onClick={() => setShowStrides(true)}>Guide</button>
+                      : card.video?.videoId && group.title !== "Run" && group.title !== "Race" ? <button type="button" className="hm-row-video" aria-label={`Play ${card.title} video`} onClick={() => playVideo(card.video)}><Play size={11} /></button>
+                      : card.video?.search && group.title !== "Run" && group.title !== "Race" ? <a className="hm-row-video is-search" href={card.video.url} target="_blank" rel="noreferrer" aria-label={`Find a ${card.title} video on YouTube`}><ExternalLink size={11} /></a> : null}
+                  </li>;
+                })}</ul>
+              </section>)}
+              <div className={`hm-daycard-status${dayComplete ? " is-done" : missed[day.date] ? " is-missed" : ""}`}>{status}</div>
+            </article>;
+          })}
+          {activeDays.length === 0 && <div className="hm-daygrid-empty">Every day this week is in Skipped. Move a day back to the to-do list below.</div>}
+        </div>
+
+        {skippedDays.length > 0 && <section className="hm-skipped" aria-label="Skipped days">
+          <h3>Skipped <span>{skippedDays.length}</span></h3>
+          <ul>{skippedDays.map(day => {
+            const keys = dayKeys(day);
+            const done = keys.filter(key => completed[key]).length;
+            return <li key={day.date}>
+              <span className="hm-skipped-day">{formatDate(day.date, { weekday:"short" })} <small>{formatDate(day.date, { month:"short", day:"numeric" })}</small></span>
+              <span className="hm-skipped-what">{day.items.map(item => item.t === "strength" ? item.text : TYPES[item.t].label + (item.mi ? ` · ${item.mi} mi` : "")).join(" + ")}{done > 0 ? ` · ${done}/${keys.length} checked` : ""}</span>
+              <span className="hm-skipped-actions"><button type="button" onClick={() => setMissedForDay(day.date, false)}>Move back to to-do</button><button type="button" onClick={() => markDays([day], true)}>Mark done</button></span>
+            </li>;
+          })}</ul>
+        </section>}
+
+        <details className="hm-settings hm-spring-details">
+          <summary>Goals, paces & weekly rhythm</summary>
+          <div className="hm-info goals"><strong>Goals (by pace, so the 13.3 vs 13.1 mile gap doesn’t matter)</strong><br />The 2:29:30 over 13.3 mi was about <b>11:14/mi</b> (≈ 2:27:25 over 13.1).<br /><b>Beat it:</b> under 11:14/mi · <b>Goal:</b> 10:40/mi ≈ 2:20 · <b>Stretch:</b> 10:18/mi ≈ 2:15<br /><b>Paces:</b> Easy 12:00–12:45 · Tempo 10:45–10:55 · Goal 10:40 · Intervals ~10:10. Use effort, not pace, on hills and windy days.</div>
+          <div className="hm-info rhythm"><strong style={{color:C.blue}}>Weekly rhythm</strong><br /><b>Mon:</b> easy run + Strength A · <b>Wed:</b> quality run · <b>Thu:</b> Strength B · <b>Sat:</b> long run · Tue/Fri/Sun: rest or walk. Strength is about 20–25 minutes with hand weights and a loop band. Pick a weight where the last 2 reps feel hard but clean.</div>
+        </details>
         <details className="hm-settings">
           <summary>Plan settings & schedule</summary>
           <div className="hm-settings-row"><label htmlFor="hm-race-date">Race day</label><input id="hm-race-date" type="date" value={raceDate} onChange={event => event.target.value && setRaceDate(event.target.value)} /><span>Race date stays fixed while shifting workouts. Change it here when needed.</span></div>
           <div className="hm-settings-row"><button type="button" className="secondary" onClick={resetSchedule}>Reset all workouts to original dates</button></div>
         </details>
-
-        {shownWeeks.length === 0 ? <div className="hm-info">No scheduled weeks in this phase yet.</div> : <div className="hm-weeks">
-          {shownWeeks.map(week => {
-            const color = PH[week.phases[0]] || C.accent;
-            const weekEnd = dateToISO(addDays(dateFromISO(week.weekStart),6));
-            const weekOpen = !collapsedWeeks[week.id];
-            const toggleWeek = () => setCollapsedWeeks(current => ({ ...current, [week.id]:weekOpen }));
-            return <section key={week.id} className="hm-week" data-week-id={week.id} ref={node => node ? weekRefs.current.set(week.id,node) : weekRefs.current.delete(week.id)}>
-              <div className="hm-week-heading" onClick={toggleWeek}>
-                <div className="hm-week-num" style={{background:`${color}22`,border:`1px solid ${color}66`,color}}>{week.planWeek}</div>
-                <div className="hm-week-meta"><div className="hm-week-title">Week {week.planWeek} <span style={{fontSize:10,color,marginLeft:5}}>{week.phase}</span></div><div className="hm-week-range">{formatDate(week.weekStart,{month:"short",day:"numeric"})} – {formatDate(weekEnd,{month:"short",day:"numeric"})}</div></div>
-                <div className="hm-week-total">{week.miles.toFixed(1)} mi</div><div className="hm-week-progress">{week.total ? Math.round(week.done / week.total * 100) : 0}% done</div>
-                <Chevron open={weekOpen} label={`${weekOpen ? "Collapse" : "Expand"} week ${week.planWeek}`} onClick={toggleWeek} />
-              </div>
-              {weekOpen && <div className="hm-week-body">
-                {week.notes.map(note => <div className="hm-note" key={note}>{note}</div>)}
-                {week.days.map(day => {
-                  const isToday = day.date === today;
-                  const isPast = day.date < today;
-                  const allCards = day.items.flatMap(item => makeCards(item).flatMap(group => group.cards.map(card => ({workout:item,card}))));
-                  const done = allCards.filter(({workout,card}) => completed[cardProgressKey(workout.id,card.id)]).length;
-                  const dayComplete = allCards.length > 0 && done === allCards.length;
-                  const isOpen = openDay === day.date || (openDay === null && isToday);
-                  const status = dayComplete ? "Done" : isPast || missed[day.date] ? "Missed" : `${done}/${allCards.length} done`;
-                  const summary = day.items.map(item => item.t === "strength" ? "Strength" : `${TYPES[item.t].label}${item.mi ? ` · ${item.mi} mi` : ""}`).join(" + ");
-                  return <article key={day.date} ref={node => node ? dayRefs.current.set(day.date,node) : dayRefs.current.delete(day.date)} className={`hm-day${isToday ? " is-today" : ""}${isPast ? " is-past" : ""}`}>
-                    <div className="hm-day-summary" role="button" tabIndex={0} onClick={() => setOpenDay(isOpen ? (isToday ? "__closed__" : null) : day.date)} onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setOpenDay(isOpen ? (isToday ? "__closed__" : null) : day.date); } }}>
-                      <div className="hm-day-date"><b>{formatDate(day.date,{weekday:"short"})}</b><span>{formatDate(day.date,{month:"short",day:"numeric"})}</span></div>
-                      <div className="hm-day-main"><div className="hm-day-title">{isToday ? "Today · " : ""}{summary}</div><div className="hm-day-summary-text">{day.items.map(item => item.text).join(" · ")}</div></div>
-                      <span className={`hm-day-status${dayComplete ? " done" : isPast || missed[day.date] ? " missed" : ""}`}>{status}</span>
-                      <Chevron open={isOpen} label={`${isOpen ? "Collapse" : "Expand"} ${formatDate(day.date,{weekday:"long"})}`} onClick={() => setOpenDay(isOpen ? (isToday ? "__closed__" : null) : day.date)} />
-                      <span className="hm-menu-wrap" onClick={event => event.stopPropagation()}><DayMenu workouts={day.items} missed={missed[day.date]} onMiss={() => setMissedForDay(day.date,true)} onUnmiss={() => setMissedForDay(day.date,false)} onMove={workout => setDialog({type:"move",workout,date:dateFor(workout)})} onShift={workout => setDialog({type:"shift",workout,days:7})} onReset={resetWorkout} /></span>
-                    </div>
-                    {isOpen && <div className="hm-day-content">
-                      {day.items.map(workout => <WorkoutGroups key={workout.id} workout={workout} completed={completed} onCheck={updateCheck} onVideo={video => {setActiveVideo(video); setMobileVideoOpen(true);}} onStrides={() => setShowStrides(true)} />)}
-                    </div>}
-                  </article>;
-                })}
-              </div>}
-            </section>;
-          })}
-        </div>}
-        <div className="hm-info" style={{marginTop:16,borderColor:`${C.amber}55`}}>
-          <strong style={{color:C.amber}}>⚠️ Knee & Shin Care — Daily Habits</strong>
-          <div className="hm-knee-grid">
-            <div className="hm-knee-card"><strong>Before every run</strong>5 min dynamic warm-up: leg swings, hip circles, high knees</div>
-            <div className="hm-knee-card"><strong>After every run</strong>Ice shins/knees 10–15 min if any tenderness</div>
-            <div className="hm-knee-card"><strong>Daily</strong>Calf raises 3×15 to build shin & knee resilience <a className="hm-watch search" href={getVideo("Standing calf raises", "strength").url} target="_blank" rel="noreferrer">↗ Find video</a></div>
-            <div className="hm-knee-card"><strong>🚨 Red Flags</strong>Sharp pain = stop immediately. Dull ache OK, sharp never.</div>
-          </div>
-          <div style={{fontSize:11,marginTop:10}}>Tempo and interval days plus strength work add load. If shin pain lingers 2+ days, swap the quality run for an easy one and check in with a sports medicine pro.</div>
-        </div>
+        <div className="hm-info hm-santa-care"><strong>Knee & Shin Care — Daily Habits</strong><div className="hm-knee-grid">{[["Before every run", "5 min dynamic warm-up: leg swings, hip circles, high knees"], ["After every run", "Ice shins/knees 10–15 min if any tenderness"], ["Daily", "Calf raises 3×15 to build shin & knee resilience"], ["Red Flags", "Sharp pain = stop immediately. Dull ache OK, sharp never."]].map(([title, text]) => <div className="hm-knee-card" key={title}><strong>{title}</strong>{text}</div>)}</div><div style={{fontSize:11,marginTop:10}}>Tempo and interval days plus strength work add load. If shin pain lingers 2+ days, swap the quality run for an easy one and check in with a sports medicine pro.</div></div>
         <div className="hm-info" style={{fontSize:10}}>Check-offs are saved in this browser on this device. This plan contains {planDayCount} individual activity cards.</div>
       </main>
-
-      <aside className={`hm-video-panel${mobileVideoOpen ? " is-open" : ""}`} aria-label="Exercise video player">
-        <div className="hm-video-head" role="button" tabIndex={0} onClick={() => setMobileVideoOpen(value => !value)} onKeyDown={event => {if(event.key === "Enter" || event.key === " ") setMobileVideoOpen(value => !value);}}>
-          <div className="hm-video-title">{activeVideo?.exerciseName || "Exercise video"}</div>
-          {activeVideo && <a className="hm-video-open" href={activeVideo.url} target="_blank" rel="noreferrer" onClick={event => event.stopPropagation()}>Open on YouTube ↗</a>}
-          {!activeVideo && <span className="hm-video-open">Tutorials</span>}
-        </div>
-        {activeVideo ? <><div className="hm-video-frame"><iframe src={`https://www.youtube-nocookie.com/embed/${activeVideo.videoId}?autoplay=1&rel=0`} title={activeVideo.label} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div><div className="hm-video-caption">{activeVideo.label}</div></> : <div className="hm-video-empty"><div><span>▶</span>Select an exercise to watch the tutorial</div></div>}
-      </aside>
+      <WeekStretchPlayer week={week.planWeek} title={`Week ${week.planWeek} videos`} videos={videos} index={Math.min(videoIndex, Math.max(0, videos.length - 1))} onIndex={setVideoIndex} open={videoOpen} onToggle={() => setVideoOpen(current => !current)} />
     </div>
 
     {dialog && <ScheduleDialog dialog={dialog} workouts={workouts} raceDate={raceDate} onCancel={() => setDialog(null)} onMove={saveMove} onShift={shiftRemaining} warnings={dateWarnings} />}
-    {mobileVideoOpen && <span className="hm-mobile-video-bar" aria-hidden="true" />}
   </div>;
 }
 
-function Chevron({ open, label, onClick }) {
-  return <button type="button" className={`hm-chevron${open ? " is-open" : ""}`} aria-label={label} aria-expanded={open} onClick={event => { event.stopPropagation(); onClick(); }}>
-    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6l4 4 4-4" /></svg>
-  </button>;
-}
-
-function WorkoutGroups({ workout, completed, onCheck, onVideo, onStrides }) {
-  return <div className="hm-workout-groups">
-    {makeCards(workout).map(group => <section className="hm-activity" key={`${workout.id}-${group.title}`}>
-      <div className="hm-activity-head"><div className="hm-activity-title" style={{color:group.color}}>{group.title}</div><div className="hm-activity-count">{group.cards.filter(card => completed[cardProgressKey(workout.id,card.id)]).length}/{group.cards.length} complete</div></div>
-      <div className="hm-carousel" aria-label={`${group.title} cards`}>
-        {group.cards.map((card,index) => <Card key={card.id} workout={workout} card={card} index={index} count={group.cards.length} checked={Boolean(completed[cardProgressKey(workout.id,card.id)])} onCheck={event => onCheck(workout.id,card.id,event.target.checked)} onVideo={onVideo} onStrides={onStrides} />)}
-      </div>
-    </section>)}
-  </div>;
-}
-
-function DayMenu({ workouts, missed, onMiss, onUnmiss, onMove, onShift, onReset }) {
+function OptionsMenu({ label, items }) {
   const [open,setOpen] = useState(false);
-  return <div className="hm-menu-wrap"><button className="hm-menu-button" aria-label="Schedule options" aria-expanded={open} onClick={() => setOpen(value => !value)}>⋯</button>{open && <div className="hm-menu" role="menu">
-    <button role="menuitem" onClick={() => { missed ? onUnmiss() : onMiss(); setOpen(false); }}>{missed ? "Clear missed status" : "Mark as missed"}</button>
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = event => { if (!ref.current?.contains(event.target)) setOpen(false); };
+    const esc = event => { if (event.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", close); document.removeEventListener("keydown", esc); };
+  }, [open]);
+  return <div className="hm-menu-wrap" ref={ref}><button type="button" className="hm-menu-button" aria-label={label} aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(value => !value)}>⋯</button>{open && <div className="hm-menu" role="menu">
+    {items.filter(Boolean).map(item => <button key={item.label} type="button" role="menuitem" disabled={item.disabled} onClick={() => { item.onClick(); setOpen(false); }}>{item.label}</button>)}
+  </div>}</div>;
+}
+
+function DayMenu({ workouts, allDone, onAllDone, missed, onMiss, onUnmiss, onMove, onShift, onReset }) {
+  const [open,setOpen] = useState(false);
+  return <div className="hm-menu-wrap"><button className="hm-menu-button" aria-label="Day options" aria-expanded={open} onClick={() => setOpen(value => !value)}>⋯</button>{open && <div className="hm-menu" role="menu">
+    {onAllDone && <button role="menuitem" onClick={() => { onAllDone(!allDone); setOpen(false); }}>{allDone ? "Clear all check-offs" : "Mark all activities done"}</button>}
+    <button role="menuitem" onClick={() => { missed ? onUnmiss() : onMiss(); setOpen(false); }}>{missed ? "Move back to to-do" : "Mark as missed"}</button>
     {workouts.map(workout => <Fragment key={workout.id}><button role="menuitem" onClick={() => {onMove(workout);setOpen(false);}}>Move {workout.t === "strength" ? "strength" : "workout"} to another day</button><button role="menuitem" onClick={() => {onShift(workout);setOpen(false);}}>Shift this and remaining workouts</button><button role="menuitem" onClick={() => {onReset(workout);setOpen(false);}}>Reset this workout to original date</button></Fragment>)}
   </div>}</div>;
 }
