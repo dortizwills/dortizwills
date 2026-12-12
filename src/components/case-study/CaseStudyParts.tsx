@@ -1,7 +1,6 @@
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { assetUrl } from '@/lib/assetUrl';
 import { useEmbedded } from './EmbeddedContext';
 import './case-study.css';
 
@@ -60,8 +59,8 @@ export const MediaBlock = ({ src, alt, type = 'image' }: { src?: string; alt?: s
   return (
     <div className="overflow-hidden rounded-lg bg-editorial-media">
       {type === 'video'
-        ? <video src={assetUrl(src)} className="w-full" autoPlay muted loop playsInline />
-        : <img src={assetUrl(src)} alt={alt ?? ''} className="w-full" loading="lazy" />}
+        ? <video src={src} className="w-full" autoPlay muted loop playsInline />
+        : <img src={src} alt={alt ?? ''} className="w-full" loading="lazy" />}
     </div>
   );
 };
@@ -130,7 +129,7 @@ export const CaseStudyShell = ({ children }: { children: ReactNode }) => (
 
 export interface GalleryShot { src: string; alt: string; caption: string }
 
-/** Captioned screenshot sequence. Pointer URLs resolve against the Lovable-hosted origin so they also load on external hosting. */
+/** Captioned screenshot sequence. */
 export const ScreenshotGallery = ({ title, intro, shots, variant = 'desktop', cropAspect, embedded, captions = true }: {
   title: string; intro?: string; shots: GalleryShot[]; variant?: 'mobile' | 'desktop';
   /** Show numbered captions under each image. */
@@ -148,7 +147,7 @@ export const ScreenshotGallery = ({ title, intro, shots, variant = 'desktop', cr
         <li key={s.src}>
           <figure>
             <div className="overflow-hidden rounded-lg border border-editorial-line bg-editorial-media">
-              <img src={assetUrl(s.src)} alt={s.alt} loading="lazy"
+              <img src={s.src} alt={s.alt} loading="lazy"
                 className={cropAspect ? 'w-full object-cover object-top' : 'w-full'}
                 style={cropAspect ? { aspectRatio: cropAspect } : undefined} />
             </div>

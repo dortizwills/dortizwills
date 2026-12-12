@@ -2,7 +2,6 @@ import hiveyInsurance from '@/assets/hivey-insurance-card.png.asset.json';
 import hiveyOnboarding from '@/assets/hivey-08-onboarding-start.png.asset.json';
 import santaCruzFinish from '@/assets/santa-cruz-finish.png.asset.json';
 import mobileAppConcepts from '@/assets/mobile-app-concepts.png.asset.json';
-import { assetUrl } from '@/lib/assetUrl';
 
 export interface WorkProject {
   title: string;
@@ -15,12 +14,12 @@ export interface WorkProject {
 
 export const hiveyProjects: WorkProject[] = [
   { title: 'Hivey Design System & New Products', description: 'As founding designer, I rebuilt Hivey\'s design system as tokens and coded components, then used it to redesign the host app and launch new products, from mobile check-in to season passes.', path: '/product-designs/hivey/design-system', image: '/lovable-uploads/hivey-design-system/hivey-design-system-cover.webp', meta: 'Hivey · Founding Product Designer' },
-  { title: 'Enterprise Partnership: Checkout & Embedded Insurance', description: 'One enterprise customer\'s requests became a reusable checkout system and built-in vendor insurance, increasing ARR by 22% and tripling insurance adoption.', path: '/product-designs/hivey/enterprise-partnership', image: assetUrl(hiveyInsurance.url), meta: 'Hivey · Product Strategy & Design' },
-  { title: 'Self-Service Onboarding & Automated Engagement', description: 'Onboarding redesigned so new hosts launch a live event without a support call.', path: '/product-designs/hivey/self-service-onboarding', image: assetUrl(hiveyOnboarding.url), meta: 'Hivey · Product Design' },
+  { title: 'Enterprise Partnership: Checkout & Embedded Insurance', description: 'One enterprise customer\'s requests became a reusable checkout system and built-in vendor insurance, increasing ARR by 22% and tripling insurance adoption.', path: '/product-designs/hivey/enterprise-partnership', image: hiveyInsurance.url, meta: 'Hivey · Product Strategy & Design' },
+  { title: 'Self-Service Onboarding & Automated Engagement', description: 'Onboarding redesigned so new hosts launch a live event without a support call.', path: '/product-designs/hivey/self-service-onboarding', image: hiveyOnboarding.url, meta: 'Hivey · Product Design' },
 ];
 
 export const aiProjects: WorkProject[] = [
-  { title: 'Zero to Half Marathon with an AI Training Plan', description: 'An AI-built training plan that took me from no running experience to a half marathon finish under a 12-minute mile.', path: '/ai-projects/half-marathon-case-study', image: assetUrl(santaCruzFinish.url), meta: 'Personal Project · AI Tools' },
+  { title: 'Zero to Half Marathon with an AI Training Plan', description: 'An AI-built training plan that took me from no running experience to a half marathon finish under a 12-minute mile.', path: '/ai-projects/half-marathon-case-study', image: santaCruzFinish.url, meta: 'Personal Project · AI Tools' },
 ];
 
 export const productProjects: WorkProject[] = [

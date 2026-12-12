@@ -104,7 +104,7 @@ const EnterprisePartnership = () => (
       'Capacity: 1,040 additional annual events, based on 20 more events per week, and 1,250 additional vendors on a base of 4,000 or more.',
     ]}>
       <InsuranceGrowthChart />
-      <MediaBlock src={new URL(combinedBusinessImpact.url, 'https://dortiz-wills.lovable.app').href} alt="Bar chart comparing baseline and projected annual recurring revenue, events, vendors, and total partnership value" />
+      <MediaBlock src={combinedBusinessImpact.url} alt="Bar chart comparing baseline and projected annual recurring revenue, events, vendors, and total partnership value" />
       <p>These are projections of capacity, not measured growth.</p>
     </FinancialImpact>
 

@@ -10,7 +10,6 @@ export const PLANS = [
 import finishPhoto from "@/assets/santa-cruz-finish.png.asset.json";
 import courseMap from "@/assets/santa-cruz-course-map.png.asset.json";
 import { SANTA_CRUZ_SCHEDULE } from "./SantaCruzPriorPlan";
-import { assetUrl } from "@/lib/assetUrl";
 
 /**
  * Compact summary of the plan on screen. The completed Santa Cruz plan leads; Spring Training
@@ -39,7 +38,7 @@ export default function TrainingPlanCards({ selected, onSelect, currentMiles, cu
 
   const nextPlan = PLANS.find(plan => plan.id !== selected);
   const mapThumb = extra => <button type="button" className={`hm-map-thumb ${extra}`} onClick={() => setMapOpen(true)} aria-label="Quick view of the race course map">
-    <img src={assetUrl(courseMap.url)} alt="" />
+    <img src={courseMap.url} alt="" />
     <span>Course map <Maximize2 size={11} /></span>
   </button>;
 
@@ -59,7 +58,7 @@ export default function TrainingPlanCards({ selected, onSelect, currentMiles, cu
   }
 
   return <section className={`hm-summary${santa ? "" : " is-private"}`} id="hm-plan-cards" aria-label="Training plan summary">
-    {santa && <img className="hm-summary-photo" src={assetUrl(finishPhoto.url)} alt="Smiling runner at the finish of the Santa Cruz race" />}
+    {santa && <img className="hm-summary-photo" src={finishPhoto.url} alt="Smiling runner at the finish of the Santa Cruz race" />}
     <div className="hm-summary-main">
       <div className="hm-summary-eyebrow">{santa ? <><span className="hm-summary-done"><Check size={12} strokeWidth={3} /> Completed</span><span className="hm-summary-date">Oct 25, 2026</span></> : "Next plan · in progress"}</div>
       <h1>{santa ? "Santa Cruz Half Marathon" : "Spring Training"}</h1>
@@ -87,7 +86,7 @@ export default function TrainingPlanCards({ selected, onSelect, currentMiles, cu
           <figcaption>Santa Cruz Half Marathon course</figcaption>
           <button type="button" className="hm-map-close" aria-label="Close course map" autoFocus onClick={closeMap}><X size={16} /></button>
         </div>
-        <img src={assetUrl(courseMap.url)} alt="Santa Cruz Half Marathon course map: Lighthouse Field, East Cliff Drive, Pleasure Point, Capitola and back" />
+        <img src={courseMap.url} alt="Santa Cruz Half Marathon course map: Lighthouse Field, East Cliff Drive, Pleasure Point, Capitola and back" />
         <div className="hm-map-view-foot">
           <span>Rolling coastal bluffs · ~420 ft total gain</span>
           <button type="button" className="hm-map-full" onClick={toggleMapFull}>{mapFull ? <><Minimize2 size={13} /> Exit full screen</> : <><Maximize2 size={13} /> View full screen</>}</button>
@@ -107,7 +106,7 @@ export function TrainingPlanList({ currentMiles, currentPercent }) {
   return <main className="hm-plan-list">
     <header><div className="hm-plan-list-eyebrow">Training</div><h1>All plans</h1></header>
     <ul>{cards.map(card => <li key={card.id}><Link to={PLAN_PATHS[card.id]} className={`hm-plan-list-card is-${card.id}`}>
-      {card.photo ? <img src={assetUrl(card.photo)} alt="" /> : <div className="hm-plan-list-mark" aria-hidden="true">13.1</div>}
+      {card.photo ? <img src={card.photo} alt="" /> : <div className="hm-plan-list-mark" aria-hidden="true">13.1</div>}
       <div className="hm-plan-list-body">
         <span className="hm-plan-list-tag">{card.id === "santa-cruz" && <Check size={11} strokeWidth={3} />}{card.tag}</span>
         <h2>{card.name}</h2>

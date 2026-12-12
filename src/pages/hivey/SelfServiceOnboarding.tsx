@@ -49,7 +49,7 @@ const SelfServiceOnboarding = () => (
     <CaseStudySection title="Results">
       <p>Without a support call, a new host connected Stripe, created their own fee structures, built booth templates, and launched an event that received 17 paid applications for their first event — all without a single touchpoint from our staff.</p>
       <p>This proved successful activation, not just feature usage. Now hosts shifted from asking "How do I set this up?" to "I can figure this out myself."</p>
-      <MediaBlock src={new URL(projectedFinancialImpact.url, 'https://dortiz-wills.lovable.app').href} alt="Line chart projecting cumulative labor savings and total modeled impact from resolving onboarding friction, Q1 2026 through Q4 2028" />
+      <MediaBlock src={projectedFinancialImpact.url} alt="Line chart projecting cumulative labor savings and total modeled impact from resolving onboarding friction, Q1 2026 through Q4 2028" />
     </CaseStudySection>
     <FinancialImpact label="Modeled opportunity. Not measured cash savings." paragraphs={[
       'Before the redesign, onboarding one customer cost about $200 in labor. Marketing acquisition cost an estimated $80 per customer, which took a minimum of 3 months of membership to recover.',

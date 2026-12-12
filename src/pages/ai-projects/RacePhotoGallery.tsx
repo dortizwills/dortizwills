@@ -3,7 +3,6 @@ import useEmblaCarousel from 'embla-carousel-react';
 import AutoScroll from 'embla-carousel-auto-scroll';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
-import { assetUrl } from '@/lib/assetUrl';
 import finish from '@/assets/santa-cruz-finish.png.asset.json';
 import race01 from '@/assets/santa-cruz-race-pov-01.jpeg.asset.json';
 import race02 from '@/assets/santa-cruz-race-pov-02.jpeg.asset.json';
@@ -100,7 +99,7 @@ const RacePhotoGallery = () => {
             >
               <div className="aspect-[4/3] overflow-hidden rounded-lg border border-editorial-line bg-editorial-media">
                 <img
-                  src={assetUrl(photo.src)}
+                  src={photo.src}
                   alt={photo.alt}
                   className="h-full w-full object-cover"
                   style={{ objectPosition: photo.objectPosition ?? 'center' }}
