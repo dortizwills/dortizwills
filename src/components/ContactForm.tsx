@@ -1,8 +1,9 @@
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Mail, User, MessageSquare } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import SpamTrap from '@/components/SpamTrap';
 
 const ContactForm = () => {
   const [formData, setFormData] = useState({
@@ -13,6 +14,7 @@ const ContactForm = () => {
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const formOpenedAt = useRef(Date.now());
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
@@ -26,9 +28,10 @@ const ContactForm = () => {
     setIsSubmitting(false);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
+    const website = (new FormData(e.currentTarget).get('website') as string) || '';
 
     try {
       const { data, error } = await supabase.functions.invoke('contact-form', {
@@ -36,7 +39,9 @@ const ContactForm = () => {
           name: formData.name.trim(),
           email: formData.email.trim(),
           subject: formData.subject?.trim() || 'Reaching Out',
-          message: formData.message.trim()
+          message: formData.message.trim(),
+          website,
+          elapsedMs: Date.now() - formOpenedAt.current
         }
       });
 
@@ -99,7 +104,8 @@ const ContactForm = () => {
         Interested in working with me or have a project in mind? I'd love to hear from you.
       </p>
       
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="relative space-y-4">
+        <SpamTrap id="contact-form-website" />
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">

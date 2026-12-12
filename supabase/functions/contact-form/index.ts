@@ -28,7 +28,15 @@ const contactFormSchema = z.object({
     .trim()
     .min(1, "Message is required")
     .max(5000, "Message must be less than 5000 characters"),
+  // Spam traps sent by the site's forms: a hidden field people never fill in,
+  // and how long the visitor spent on the form before sending.
+  website: z.string().max(500).optional(),
+  elapsedMs: z.number().optional(),
 });
+
+// Bots fill the hidden field, post straight to this endpoint without the
+// timing, or submit faster than a person can type.
+const MIN_FILL_TIME_MS = 3000;
 
 // Simple rate limiting using in-memory store
 const rateLimitMap = new Map<string, { count: number; resetTime: number }>();
@@ -100,7 +108,20 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    const { name, email, subject, message } = validation.data;
+    const { name, email, subject, message, website, elapsedMs } = validation.data;
+
+    // Drop likely spam quietly: report success so bots don't adapt, but save
+    // nothing and send no emails.
+    if (website || elapsedMs === undefined || elapsedMs < MIN_FILL_TIME_MS) {
+      console.warn("Spam submission dropped");
+      return new Response(
+        JSON.stringify({ success: true, message: "Your message has been received." }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        }
+      );
+    }
 
     // Initialize Supabase client
     const supabase = createClient(

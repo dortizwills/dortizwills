@@ -1,13 +1,15 @@
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Mail, Phone } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
+import SpamTrap from '@/components/SpamTrap';
 
 const Contact = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const formOpenedAt = useRef(Date.now());
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -20,7 +22,9 @@ const Contact = () => {
       name: (formData.get('name') as string).trim(),
       email: (formData.get('email') as string).trim(),
       subject: ((formData.get('subject') as string) || 'Reaching Out').trim(),
-      message: (formData.get('message') as string).trim()
+      message: (formData.get('message') as string).trim(),
+      website: (formData.get('website') as string) || '',
+      elapsedMs: Date.now() - formOpenedAt.current
     };
 
     try {
@@ -92,7 +96,8 @@ const Contact = () => {
               <>
                 <h2 className="text-2xl font-unbounded font-semibold mb-6">Send a Message</h2>
                 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="relative space-y-6">
+                  <SpamTrap id="contact-page-website" />
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                       <label htmlFor="name" className="block font-medium mb-1">Name</label>
