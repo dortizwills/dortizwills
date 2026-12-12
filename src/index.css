@@ -173,6 +173,17 @@
 .hm-daycard-status.is-done { color:var(--journey-success); }
 .hm-daycard-status.is-missed { color:var(--journey-amber); }
 .hm-weekhead-menu { align-self:center; }
+.hm-sitebar { border-bottom:1px solid var(--journey-border); background:color-mix(in srgb, #0D1117 82%, transparent); backdrop-filter:blur(8px); position:relative; z-index:30; }
+.hm-sitebar-inner { max-width:1440px; margin:0 auto; padding:10px 20px; display:flex; align-items:center; gap:16px; min-height:48px; }
+.hm-sitebar-home { display:inline-flex; align-items:center; gap:8px; color:var(--journey-text); text-decoration:none; font-weight:700; font-size:13px; padding:5px 10px 5px 6px; margin-left:-6px; border-radius:8px; }
+.hm-sitebar-home:hover { background:var(--journey-surface); }
+.hm-sitebar-home svg { color:var(--journey-muted); }
+.hm-sitebar-mark { display:inline-grid; place-items:center; width:26px; height:20px; border-radius:5px; background:#1F4FD8; color:#fff; font:800 10px/1 'Outfit',sans-serif; letter-spacing:.04em; }
+.hm-sitebar-crumbs { display:flex; align-items:center; gap:8px; min-width:0; margin-left:auto; font-size:12px; color:var(--journey-muted); }
+.hm-sitebar-crumbs a { color:var(--journey-muted); text-decoration:none; }
+.hm-sitebar-crumbs a:hover { color:var(--journey-text); text-decoration:underline; }
+.hm-sitebar-crumbs [aria-current] { color:var(--journey-text); font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
 .hm-weekhead-menu .hm-menu { top:36px; }
 .hm-weekhead-meta .hm-weekhead-skipped { color:var(--journey-amber); font-weight:700; }
 .hm-menu button:disabled { opacity:.4; cursor:default; background:transparent; }
@@ -265,6 +276,9 @@
   .hm-weeknav-prev { grid-column:2; grid-row:1; }
   .hm-weeknav-next { grid-column:3; grid-row:1; }
   .hm-weekhead-menu { grid-column:4; grid-row:1; }
+  .hm-sitebar-inner { padding:8px 14px; gap:10px; min-height:44px; }
+  .hm-sitebar-name { display:none; }
+  .hm-sitebar-home::after { content:"Home"; }
   .hm-weekhead-menu .hm-menu-button { width:32px; height:32px; }
   .hm-skipped li { grid-template-columns:minmax(0,1fr); gap:4px; }
   .hm-skipped-actions { justify-content:flex-start; }
