@@ -1,0 +1,18 @@
+# Project decisions
+
+- Keep portfolio project listing content (including Hivey and AI personal projects) in the shared Work data module, so homepage, Work, and Product Design cards stay consistent with their case-study links.
+- Store newly uploaded app imagery as Lovable Assets pointers, so the repository remains lightweight and served media stays durable.
+- Proxy CDN asset paths in local development, so newly uploaded artwork renders in the local preview as it does when hosted.
+- Resolve Lovable asset pointers through the shared assetUrl helper in portfolio data, case-study media and training cards, so images and PDFs work on external hosting without a CDN proxy while ordinary public paths stay local.
+- Use semantic CSS/Tailwind media-surface tokens for project artwork backgrounds, so white artwork areas can respect theming.- Build Hivey case studies from the shared case-study parts, one page component per study, so styling stays consistent and an auth gate can wrap each page later.
+
+- Hidden lab projects live under /lab/* and are not linked from navigation, so they stay unlisted.
+- Keep ARKit scanning in a Capacitor iOS plugin and the viewer in shared Three.js code; browsers cannot access native spatial APIs.
+- Distinguish native triangle meshes, sparse tracking points, and measured photo-assisted shells; never present estimated or synthetic geometry as a completed scan.
+- Render uploaded room images as aspect-correct planes positioned by surface raycasts, not textured furniture boxes.
+- Keep training history in separate browser-storage keys from active training and archive immutable workout/check-off snapshots, so reviewing prior plans never changes the active plan.
+- Keep training-plan selection in one nullable plan ID and share tutorial cards/player across active and archived views, so only one plan expands and tutorial behavior stays consistent.
+- Use Embla with its auto-scroll plugin for the race gallery, so continuous motion, seamless looping and manual snapping share one scroll engine.
+- Apply global visual scaling with the root CSS scale token and native CSS zoom, so fixed-pixel and rem-based elements shrink together without breaking document flow.
+- The deck (src/pages/deck) is the homepage at / (since 2026-12-11; /deck redirects there, the previous homepage lives unlinked at /classic). Keep it outside the standard site shell and derive its category-filtered, cyclic card order from shared Work data, so it never duplicates portfolio records.
+- Show deck case studies, About and Contact inside the /deck window through a path-keyed registry of the existing page components, with internal links intercepted in place, so in-window content never duplicates the standalone pages or their routes.
