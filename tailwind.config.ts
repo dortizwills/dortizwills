@@ -117,7 +117,8 @@ export default {
 				'body': ['Figtree', 'sans-serif'],
 				'display': ['Outfit', 'sans-serif'],
 				'sans': ['Figtree', 'sans-serif'],
-				'unbounded': ['Outfit', 'sans-serif']
+				'unbounded': ['Outfit', 'sans-serif'],
+				'hand': ['Caveat', 'cursive']
 			}
 		}
 	},

@@ -1,0 +1,92 @@
+import firstMarathon from '@/assets/about-pile-first-marathon.webp.asset.json';
+import charcoalChuckwagon from '@/assets/about-pile-charcoal-chuckwagon.webp.asset.json';
+import lakeJump from '@/assets/about-pile-lake-jump.mp4.asset.json';
+import lakeJumpPoster from '@/assets/about-pile-lake-jump-poster.webp.asset.json';
+import portraitPainting from '@/assets/about-pile-portrait-painting.webp.asset.json';
+import yosemiteHike from '@/assets/about-pile-yosemite-hike.webp.asset.json';
+import harvestDrawing from '@/assets/about-pile-harvest-drawing.webp.asset.json';
+import surfing from '@/assets/about-pile-surfing.webp.asset.json';
+import familyYosemite from '@/assets/about-pile-family-yosemite.webp.asset.json';
+
+export interface PilePhoto {
+  id: string;
+  /** Short line written on the card itself. */
+  caption: string;
+  /** Friendlier sentence shown under the pile while this card is on top. */
+  description: string;
+  src: string;
+  alt: string;
+  /** Width / height of the image, so each card keeps its photo's shape. */
+  aspect: number;
+  /** A looping clip; src is then its poster frame. */
+  video?: string;
+}
+
+/** The first entry starts on top of the pile. */
+export const aboutPhotos: PilePhoto[] = [
+  {
+    id: 'first-marathon',
+    caption: 'My first marathon',
+    description: 'The home stretch of my first full marathon. Every early-morning training run was worth that grin.',
+    src: firstMarathon.url,
+    alt: 'Daniel smiling as he runs past cheering spectators near the end of a marathon',
+    aspect: 1022 / 681,
+  },
+  {
+    id: 'charcoal-chuckwagon',
+    caption: 'Lunch break, in charcoal',
+    description: 'A charcoal drawing of ranch hands taking lunch off the tailgate of an old truck. I love how much story fits into one quiet moment.',
+    src: charcoalChuckwagon.url,
+    alt: 'Black and white charcoal drawing of a cowboy eating while sitting cross-legged in the back of an old truck',
+    aspect: 1400 / 1041,
+  },
+  {
+    id: 'lake-jump',
+    caption: 'Cannonball!',
+    description: 'Halfway through a backpacking trip, a granite rock and an ice-cold alpine lake left only one reasonable option.',
+    src: lakeJumpPoster.url,
+    video: lakeJump.url,
+    alt: 'Short clip of Daniel leaping off a tall granite rock into a mountain lake',
+    aspect: 540 / 960,
+  },
+  {
+    id: 'portrait-painting',
+    caption: 'Portrait study',
+    description: 'A painted portrait study. Chasing warm skin tones against a dark background is my favorite kind of puzzle.',
+    src: portraitPainting.url,
+    alt: 'Painted profile portrait of a woman with braided blonde hair against a black background',
+    aspect: 1139 / 1400,
+  },
+  {
+    id: 'yosemite-hike',
+    caption: '22 miles of Yosemite',
+    description: 'Fired up at the start of a 22-mile day in Yosemite, with first light hitting the granite behind me.',
+    src: yosemiteHike.url,
+    alt: 'Daniel in hiking gear on a forest trail with a sunlit granite peak behind him',
+    aspect: 1050 / 1400,
+  },
+  {
+    id: 'harvest-drawing',
+    caption: 'Harvest, in colored pencil',
+    description: 'A colored pencil piece of a harvest figure framed like an old portrait, wheat in one hand and an apple in the other.',
+    src: harvestDrawing.url,
+    alt: 'Colored pencil drawing of a woman holding wheat and an apple inside a painted wooden frame',
+    aspect: 1,
+  },
+  {
+    id: 'surfing',
+    caption: 'Catching one',
+    description: 'Riding the closest waves I can find. This one was small, but it absolutely counts.',
+    src: surfing.url,
+    alt: 'Daniel in a wetsuit riding a small wave on a longboard',
+    aspect: 933 / 1400,
+  },
+  {
+    id: 'family-yosemite',
+    caption: 'My favorite crew',
+    description: 'My wife, our daughter and me in Yosemite Valley, and not one of us could keep a straight face.',
+    src: familyYosemite.url,
+    alt: 'Selfie of Daniel, his wife and their young daughter laughing with Yosemite Valley and a waterfall behind them',
+    aspect: 1400 / 1050,
+  },
+];
