@@ -9,7 +9,7 @@ import { CaseStudyShell, CaseStudySection, Decision, MediaBlock, MetricGrid, Pro
 const HalfMarathonCaseStudy = () => (
   <CaseStudyShell>
     <ProjectHero
-      eyebrow="Personal Project · AI Tools"
+      eyebrow="Personal Project · AI Training Plan"
       title="Zero to Half Marathon with an AI Training Plan"
       summary="With no running experience, I used AI tools to design, build, and follow an 18-week training plan for the Santa Cruz Half Marathon. I finished the race under a 12-minute mile, then used the same system to build my next plan for a faster personal record."
       details={[
