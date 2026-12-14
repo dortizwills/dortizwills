@@ -60,7 +60,9 @@ interface PhotoPileProps {
 const PhotoPile = ({ photos }: PhotoPileProps) => {
   const tableRef = useRef<HTMLDivElement>(null);
   const [tableWidth, setTableWidth] = useState(720);
-  const [cards, setCards] = useState<CardState[]>(() => pileFor(photos.map((_, i) => i), !prefersReducedMotion()));
+  // The first photo starts on top; everything under it is shuffled. Reset shuffles the whole pile.
+  const [cards, setCards] = useState<CardState[]>(() =>
+    pileFor([0, ...shuffle(photos.map((_, i) => i).slice(1))], !prefersReducedMotion()));
   const cardsRef = useRef(cards);
   cardsRef.current = cards;
   const drag = useRef<{ index: number; id: number; startX: number; startY: number; originX: number; originY: number; samples: { x: number; y: number; t: number }[] } | null>(null);
@@ -291,8 +293,8 @@ const PhotoPile = ({ photos }: PhotoPileProps) => {
         )}
       </div>
 
-      <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
-        <div aria-live="polite" className="max-w-xl min-h-[4.5rem]">
+      <div className="mt-5 flex flex-col gap-4">
+        <div aria-live="polite" className="min-h-[4.5rem]">
           {current ? (
             <>
               <p className="font-heading text-lg font-medium text-editorial-fg">{current.caption}</p>
@@ -302,8 +304,7 @@ const PhotoPile = ({ photos }: PhotoPileProps) => {
             <p className="text-editorial-muted leading-relaxed">You've seen them all. Reset the pile to shuffle them back together.</p>
           )}
         </div>
-        <div className="flex shrink-0 items-center gap-3">
-          <span className="text-sm text-editorial-muted whitespace-nowrap">{onPile} of {photos.length} on the pile</span>
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={nextPhoto}
@@ -319,6 +320,7 @@ const PhotoPile = ({ photos }: PhotoPileProps) => {
           >
             <RotateCcw size={16} /> Reset pile
           </button>
+          <span className="text-sm text-editorial-muted whitespace-nowrap">{onPile} of {photos.length} on the pile</span>
         </div>
       </div>
     </div>

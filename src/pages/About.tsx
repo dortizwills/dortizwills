@@ -53,19 +53,19 @@ const About = () => {
           <div className="space-y-6">
             <div className="space-y-4 text-editorial-muted text-lg leading-relaxed">
               <p>
-                I'm Daniel, a UXUI product designer with over 4 years of experience crafting digital experiences that solve real problems.
+                I'm Daniel, a product designer who has been shaping digital products since 2019. Most recently I've been the founding product designer at Hivey, where I rebuilt the design system as tokens and coded components and used it to launch new products.
               </p>
-              
+
               <p>
-                Although I got my start in the classical art world bringing scenes to life, I moved into tech and discovered my passion for helping people through product design. I thrive knowing my designs made a difference in user's lives and I'm driven to achieve excellence, clarity, and beauty through crafting cohesive design systems.
+                I got my start in the classical art world, and I still draw and paint whenever I can. Years of studying light, composition, and storytelling followed me into tech, where I found my favorite kind of work: helping people through design that feels so natural they never notice it.
               </p>
-              
+
               <p>
-                I believe that great design is invisible. It should feel so natural and intuitive that users don't even notice it. Every pixel matters, but what matters more is how those pixels make people feel.
+                Lately I've been building with AI too, from prototyping ideas in code to the training plans that got me running. That habit carried me from zero running experience all the way to the finish line of my first half-marathon.
               </p>
-              
+
               <p>
-                When I'm not designing, I spend a majority of my time hiking with my wife & daughter, researching what's new in AI, serving my local community, riding the closest waves, and baking sweet treats. On special occasions I get to do all of them in the same week.
+                Away from the screen you'll find me backpacking (and occasionally jumping into very cold lakes), hiking Yosemite with my wife and daughter, and chasing the closest waves. Flip through the photos to see a few of those moments.
               </p>
             </div>
             
@@ -81,22 +81,9 @@ const About = () => {
           </div>
           
           <div>
-            <div className="aspect-square bg-editorial-soft rounded-lg flex items-center justify-center mb-6 overflow-hidden">
-              <img 
-                src="/lovable-uploads/86e81dce-2aa1-4abc-84f0-62b609afe349.png" 
-                alt="Profile" 
-                className="w-full h-full object-cover object-top" 
-              />
-            </div>
+            <PhotoPile photos={aboutPhotos} />
           </div>
         </div>
-
-        {/* Off the clock: a pile of photos to drag aside */}
-        <section className="mt-24 pt-16 border-t border-editorial-line" aria-labelledby="off-the-clock">
-          <h2 id="off-the-clock" className="font-heading text-3xl md:text-4xl font-medium mb-3 text-editorial-fg">Off the clock</h2>
-          <p className="text-editorial-muted text-lg mb-8">A few snapshots from outside of work. Drag a photo aside to see the next one.</p>
-          <PhotoPile photos={aboutPhotos} />
-        </section>
 
         {/* Testimonials Section */}
         <div className="mt-24 pt-16 border-t border-editorial-line">
