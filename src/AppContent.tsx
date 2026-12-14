@@ -15,6 +15,9 @@ import TopNavigation from './components/TopNavigation';
 import SiteFooter from './components/SiteFooter';
 import Work from './pages/Work';
 import DeckHome from './pages/deck/DeckHome';
+import { deckProjects, deckRouteFor } from './pages/deck/deckModel';
+
+const deckProjectPaths = deckProjects.map(project => project.path);
 
 // Marketing Designs inner pages
 import DataDrivenEbooks from './pages/graphic-designs/DataDrivenEbooks';
@@ -49,9 +52,10 @@ const AppContent: FC = () => {
     '/ai-projects/training-plans': 'list',
   };
   // The deck is the homepage. It renders outside the standard site shell; /deck is kept as an alias.
+  // Deck projects, About and Contact open inside the deck window at their own URLs, so shared links land in the deck.
   const path = location.pathname.replace(/\/$/, '');
-  if (path === '') return <DeckHome />;
   if (path === '/deck') return <Navigate to="/" replace />;
+  if (deckRouteFor(path, deckProjectPaths)) return <DeckHome />;
   const trainingPlan = trainingPlanPages[path];
   if (trainingPlan) {
     return <HalfMarathonPRPlan plan={trainingPlan} />;
