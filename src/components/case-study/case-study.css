@@ -1,0 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* Shared case-study typography, matched to the Hivey design system page (.hds) so every case study reads the same. */
+.cs-type { --cs-ink:#111827; --cs-mute:#6B7280; --cs-accent:#0338E5; color:var(--cs-ink); font:17px/1.65 Inter,system-ui,sans-serif; }
+.cs-type h1,.cs-type h2,.cs-type h3 { font-family:Outfit,sans-serif; color:var(--cs-ink); line-height:1.1; text-wrap:balance; }
+.cs-type h1 { font-size:clamp(36px,5.4vw,58px); font-weight:800; letter-spacing:-.02em; max-width:16ch; }
+.cs-type h2 { font-size:clamp(26px,3.4vw,38px); font-weight:700; letter-spacing:-.01em; }
+.cs-type h3 { font-size:19px; font-weight:600; }
+.cs-type .cs-eyebrow { font-size:14px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--cs-accent); margin-bottom:14px; }
+.cs-type .cs-summary { font-size:clamp(18px,2vw,21px); line-height:1.65; color:var(--cs-mute); }
+.cs-type .cs-label { font-size:13px; font-weight:600; letter-spacing:0; text-transform:none; color:var(--cs-mute); }
+.cs-type .cs-value { font-size:15px; color:var(--cs-ink); }
+.cs-type .cs-body { font-size:17px; line-height:1.65; color:var(--cs-mute); }
+.cs-type .cs-number { color:var(--cs-accent); }
+.cs-type .cs-metric { font-family:Outfit,sans-serif; font-weight:700; letter-spacing:-.01em; color:var(--cs-ink); }
+.cs-type .cs-metric-label { font-weight:600; font-size:15px; color:var(--cs-ink); }
+.cs-type .cs-note,.cs-type figcaption { font-size:14px; color:var(--cs-mute); }
+.cs-type blockquote { font-family:Outfit,sans-serif; font-weight:600; color:var(--cs-ink); }
