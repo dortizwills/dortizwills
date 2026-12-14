@@ -1,3 +1,4 @@
+import portrait from '@/assets/about-pile-portrait.webp.asset.json';
 import firstMarathon from '@/assets/about-pile-first-marathon.webp.asset.json';
 import charcoalChuckwagon from '@/assets/about-pile-charcoal-chuckwagon.webp.asset.json';
 import lakeJump from '@/assets/about-pile-lake-jump.mp4.asset.json';
@@ -22,8 +23,16 @@ export interface PilePhoto {
   video?: string;
 }
 
-/** The first entry starts on top of the pile. */
+/** The first entry (the portrait) starts on top of the pile; the rest are shuffled beneath it. */
 export const aboutPhotos: PilePhoto[] = [
+  {
+    id: 'portrait',
+    caption: "Hi, I'm Daniel!",
+    description: "That's me. Slide this photo aside to flip through a few of my favorite things outside of work.",
+    src: portrait.url,
+    alt: 'Portrait of Daniel smiling in a navy blazer in front of green ivy',
+    aspect: 1000 / 1500,
+  },
   {
     id: 'first-marathon',
     caption: 'My first marathon',
