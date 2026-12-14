@@ -1,0 +1,302 @@
+/* ============================================================
+   HIVEY — WEBFONTS
+   Inter, the single Hivey typeface (all weights, all sizes).
+   Served from the Fontsource CDN (stable woff2 binaries).
+   ============================================================ */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('fonts/inter-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('fonts/inter-latin-500-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('fonts/inter-latin-600-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('fonts/inter-latin-700-normal.woff2') format('woff2');
+}
+/* ============================================================
+   HIVEY — COLOR TOKENS
+   Source: Figma collection "Hivey / Colors" (v2.0)
+   Base values + semantic aliases. Never invent a color outside
+   this file; map every UI decision to a token below.
+   ============================================================ */
+
+:root {
+  /* ── PRIMARY (Hivey Blue) ── */
+  --blue-100: #EDF2FF;   /* Active nav background */
+  --blue-200: #DBEAFE;   /* Info highlights, tints */
+  --blue-700: #0338E5;   /* CTA buttons, links, active states, focus borders */
+  --blue-800: #0223B9;   /* Primary button hover */
+
+  /* ── SUCCESS (Green) ── */
+  --green-100: #F0FBF4;  /* Pale green tint — selected Partial Dates pass cards */
+  --green-200: #DCFCE7;  /* Success badge backgrounds */
+  --green-700: #16A34A;  /* Paid badge, Approved, Active status */
+  --green-800: #0B6C2E;  /* Success hover */
+
+  /* ── DANGER (Red / Orange) ── */
+  --red-100: #FEF0F0;    /* Danger Outline button hover ONLY */
+  --red-200: #FEE2E2;    /* Danger badge backgrounds */
+  --red-700: #F41C31;    /* Delete, Unpaid badge, error borders */
+  --orange-700: #FE6548; /* Softer warning, chart segments */
+  --orange-800: #E34425; /* Confirm & Delete button, overdue states (brand orange) */
+  --orange-900: #C73B1F; /* Danger Solid hover */
+
+  /* ── TAGS / PASS TYPES ── */
+  --tag-tint: #F9EDFF;     /* Tag & pass card backgrounds */
+  --tag-drop-in: #AA2E83;  /* Drop-In Pass icon & tag */
+  --tag-series: #6B20A8;   /* Series Pass "S" badge, Closed badge icon */
+  --tag-yellow-200: #FDF6EA;
+  --tag-yellow-700: #E9A42D;
+  --tag-yellow-800: #A87112;
+  --tag-teal-200: #EAF6FA;
+  --tag-teal-700: #60B6D8;
+  --tag-teal-800: #035770;
+
+  /* ── TEXT ── */
+  --text-primary: #111827;     /* Headings, labels, input values, neutral badge labels */
+  --text-secondary: #6B7280;   /* Body small, captions, placeholders, table headers */
+  --text-inactive: #A6AAB3;    /* Disabled button text ONLY — no other use */
+  --text-interactive: #0338E5; /* Links, text buttons, Copy Link */
+  --text-white: #FFFFFF;       /* Text on solid colored backgrounds */
+
+  /* ── BORDERS ── */
+  --border-default: #D1D5DB;   /* Input field borders at rest, secondary button borders */
+  --border-light: #E5E7EB;     /* Nav bars, card dividers, disabled buttons, table rows */
+
+  /* ── SURFACES ── */
+  --surface-page: #F9FAFB;          /* Page background */
+  --surface-white: #FFFFFF;         /* Card, nav, modal backgrounds */
+  --surface-neutral-badge: #EEF3F7; /* Pending/Waived/Refunded/Removed/Closed badge bg */
+  --surface-row-hover: #F6FAFF;     /* Table rows · secondary buttons · ALL white-bg hovers */
+  --surface-disabled: #F3F4F6;      /* Disabled button background */
+
+  /* ── PANEL / CARD TINTS ── */
+  --surface-info: #EDF2FF;        /* Info panel bg (Set as Event Series) — = Blue 100 */
+  --tint-pass-all: #F4F7FF;       /* Selected All-Dates pass card bg */
+  --tint-pass-partial: #F0FBF4;   /* Selected Partial-Dates pass card bg */
+  --tint-pass-drop: #FCF5FF;      /* Selected Drop-In pass card bg */
+
+  /* ── MISC ── */
+  --tooltip-bg: #1F2937;        /* Tooltip & popover backgrounds */
+  --sort-icon: #D0DEE9;         /* Table header sort icons */
+  --brand-red-logo: #EA4335;    /* Hivey logo icon ONLY */
+
+  /* ── SEMANTIC ALIASES (prefer these in components) ── */
+  --color-bg-page: var(--surface-page);
+  --color-bg-surface: var(--surface-white);
+  --color-bg-hover: var(--surface-row-hover);
+
+  --color-action: var(--blue-700);
+  --color-action-hover: var(--blue-800);
+  --color-action-soft: var(--blue-100);
+
+  --color-positive: var(--green-700);
+  --color-negative: var(--red-700);
+  --color-confirm-delete: var(--orange-800);
+  --color-warning: var(--orange-700);
+
+  --color-fg: var(--text-primary);
+  --color-fg-muted: var(--text-secondary);
+  --color-fg-disabled: var(--text-inactive);
+  --color-link: var(--text-interactive);
+
+  --color-border: var(--border-light);
+  --color-border-field: var(--border-default);
+  --color-focus-ring: var(--blue-700);
+}
+/* ============================================================
+   HIVEY — TYPOGRAPHY TOKENS
+   Font: Inter (all weights). Line height 1.5 (1.6 for body).
+   No letter-spacing modifications. Type styles scale per
+   breakpoint — see the responsive overrides at the bottom.
+   ============================================================ */
+
+:root {
+  /* ── FAMILIES ── */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family: var(--font-sans); /* legacy alias */
+
+  /* ── WEIGHTS ── */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* ── TYPE SCALE (desktop) ──
+     token            size  weight  line-height  usage                                  */
+  --text-h1-size: 28px;      --text-h1-weight: 700; --text-h1-lh: 1.5;  /* Page titles */
+  --text-h2-size: 22px;      --text-h2-weight: 700; --text-h2-lh: 1.5;  /* Card & section headings */
+  --text-h3-size: 18px;      --text-h3-weight: 600; --text-h3-lh: 1.5;  /* Drawer & modal titles */
+  --text-h4-size: 15px;      --text-h4-weight: 600; --text-h4-lh: 1.5;  /* Section subheadings, step titles */
+  --text-label-size: 13px;   --text-label-weight: 500; --text-label-lh: 1.5;  /* Form labels, nav items, stat labels */
+  --text-body-size: 14px;    --text-body-weight: 400; --text-body-lh: 1.6;  /* Primary body, input typed values */
+  --text-body-sm-size: 13px; --text-body-sm-weight: 400; --text-body-sm-lh: 1.6;  /* Secondary body, ALL button labels */
+  --text-caption-size: 12px; --text-caption-weight: 400; --text-caption-lh: 1.5;  /* Dates, meta, table captions */
+  --text-overline-size: 11px;--text-overline-weight: 400; --text-overline-lh: 1.5; /* Nav sub-labels, fine print */
+}
+
+/* ── TYPE STYLE UTILITY CLASSES ── */
+.text-h1 { font: var(--text-h1-weight) var(--text-h1-size)/var(--text-h1-lh) var(--font-sans); color: var(--text-primary); }
+.text-h2 { font: var(--text-h2-weight) var(--text-h2-size)/var(--text-h2-lh) var(--font-sans); color: var(--text-primary); }
+.text-h3 { font: var(--text-h3-weight) var(--text-h3-size)/var(--text-h3-lh) var(--font-sans); color: var(--text-primary); }
+.text-h4 { font: var(--text-h4-weight) var(--text-h4-size)/var(--text-h4-lh) var(--font-sans); color: var(--text-primary); }
+.text-label    { font: var(--text-label-weight) var(--text-label-size)/var(--text-label-lh) var(--font-sans); color: var(--text-primary); }
+.text-body     { font: var(--text-body-weight) var(--text-body-size)/var(--text-body-lh) var(--font-sans); color: var(--text-primary); }
+.text-body-sm  { font: var(--text-body-sm-weight) var(--text-body-sm-size)/var(--text-body-sm-lh) var(--font-sans); color: var(--text-primary); }
+.text-caption  { font: var(--text-caption-weight) var(--text-caption-size)/var(--text-caption-lh) var(--font-sans); color: var(--text-secondary); }
+.text-overline { font: var(--text-overline-weight) var(--text-overline-size)/var(--text-overline-lh) var(--font-sans); color: var(--text-secondary); }
+
+/* ── RESPONSIVE TYPE (sizes swap per breakpoint; line-heights unchanged) ── */
+/* Mobile-first defaults */
+:root {
+  --text-h1-size: 22px;
+  --text-h2-size: 18px;
+  --text-h3-size: 16px;
+  --text-h4-size: 14px;
+}
+@media (min-width: 768px) { /* Tablet */
+  :root {
+    --text-h1-size: 26px;
+    --text-h2-size: 20px;
+    --text-h3-size: 17px;
+    --text-h4-size: 15px;
+  }
+}
+@media (min-width: 1024px) { /* Desktop */
+  :root {
+    --text-h1-size: 28px;
+    --text-h2-size: 22px;
+    --text-h3-size: 18px;
+    --text-h4-size: 15px;
+  }
+}
+/* ============================================================
+   HIVEY — SPACING, RADIUS, SHADOW & LAYOUT TOKENS
+   Base grid: 4px. Spacing scale is fixed; layout values are
+   responsive (mobile → tablet → desktop) and update on mode.
+   ============================================================ */
+
+:root {
+  /* ── SPACING SCALE (4px grid) ── */
+  --space-1: 4px;    /* Icon→label gap, badge vertical padding, micro gaps */
+  --space-2: 8px;    /* Label→field gap, stacked stat rows, checkbox→text */
+  --space-3: 12px;   /* Input t/b padding, nav item padding */
+  --space-4: 16px;   /* Input l/r padding, between form field groups */
+  --space-5: 20px;   /* Card grid gap, dashboard card rows */
+  --space-6: 24px;   /* Section heading→first field, modal inner padding */
+  --space-8: 32px;   /* Page content top padding, between major sections */
+  --space-12: 48px;  /* Top nav bar height */
+
+  /* ── BORDER RADIUS ── */
+  --radius-sm: 4px;  /* Series "S" tag (5px rounded here), small chips */
+  --radius-md: 6px;  /* Buttons, inputs, nav items, badges */
+  --radius-lg: 8px;  /* Cards, drawers, inputs-on-cards */
+  --radius-xl: 16px; /* Modals / dialogs */
+  --radius-pill: 999px;
+
+  /* ── BORDER WIDTHS ── */
+  --border-width-hairline: 0.5px; /* Table row dividers */
+  --border-width-thin: 1px;       /* Inputs at rest, nav, card dividers */
+  --border-width-thick: 1.5px;    /* Buttons, focused/error inputs */
+
+  /* ── SHADOWS ── */
+  --shadow-card: 0px 4px 16px rgba(0, 0, 0, 0.04);        /* Cards & modals at rest */
+  --shadow-card-hover: 0px 4px 16px rgba(0, 0, 0, 0.12);  /* Card on hover */
+  --shadow-nav-active: 0px 4px 16px rgba(0, 0, 0, 0.04);  /* Active sidebar item */
+
+  /* ── RESPONSIVE LAYOUT (mobile defaults) ── */
+  --page-padding-h: 16px;
+  --page-padding-v: 16px;
+  --section-gap: 20px;
+  --component-gap: 12px;
+  --inner-padding-h: 12px;
+  --inner-padding-v: 8px;
+  --card-gap: 12px;
+  --layout-columns: 1; /* @kind other */
+  --canvas-width: 390px;
+  --gutter: 16px;
+
+  /* ── FIXED CHROME ── */
+  --topbar-height: 48px;
+  --sidebar-width: 240px;       /* Expanded sidebar (Dashboard) */
+  --sidebar-width-rail: 52px;   /* Icon rail (Create Event wizard) */
+}
+
+@media (min-width: 768px) { /* Tablet */
+  :root {
+    --page-padding-h: 24px;
+    --page-padding-v: 24px;
+    --section-gap: 24px;
+    --component-gap: 16px;
+    --inner-padding-h: 16px;
+    --inner-padding-v: 10px;
+    --card-gap: 16px;
+    --layout-columns: 2; /* @kind other */
+    --canvas-width: 768px;
+    --gutter: 24px;
+  }
+}
+
+@media (min-width: 1024px) { /* Desktop */
+  :root {
+    --page-padding-h: 32px;
+    --page-padding-v: 32px;
+    --section-gap: 32px;
+    --component-gap: 20px;
+    --inner-padding-h: 16px;
+    --inner-padding-v: 12px;
+    --card-gap: 20px;
+    --layout-columns: 3; /* @kind other */
+    --canvas-width: 1024px;
+    --gutter: 32px;
+  }
+}
+/* ============================================================
+   HIVEY — BASE ELEMENT STYLES
+   Sensible document defaults wired to tokens. Components and
+   kits inherit from here.
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body-size);
+  font-weight: var(--text-body-weight);
+  line-height: var(--text-body-lh);
+  color: var(--text-primary);
+  background: var(--surface-page);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1 { font-size: var(--text-h1-size); font-weight: var(--text-h1-weight); line-height: var(--text-h1-lh); color: var(--text-primary); margin: 0; }
+h2 { font-size: var(--text-h2-size); font-weight: var(--text-h2-weight); line-height: var(--text-h2-lh); color: var(--text-primary); margin: 0; }
+h3 { font-size: var(--text-h3-size); font-weight: var(--text-h3-weight); line-height: var(--text-h3-lh); color: var(--text-primary); margin: 0; }
+h4 { font-size: var(--text-h4-size); font-weight: var(--text-h4-weight); line-height: var(--text-h4-lh); color: var(--text-primary); margin: 0; }
+p  { margin: 0; }
+
+a { color: var(--text-interactive); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+::selection { background: var(--blue-200); }

@@ -3,7 +3,7 @@ import s09 from '@/assets/hivey-09-onboarding-categories.png.asset.json';
 import s10 from '@/assets/hivey-10-onboarding-required-docs.png.asset.json';
 import s11 from '@/assets/hivey-11-onboarding-complete.png.asset.json';
 import projectedFinancialImpact from '@/assets/projected-financial-impact-inline.png.asset.json';
-import { CaseStudyShell, CaseStudySection, Decision, FinancialImpact, MediaBlock, MetricGrid, ProjectHero, ProjectNavigation, ScreenshotGallery } from '@/components/case-study/CaseStudyParts';
+import { CaseStudyShell, CaseStudySection, Decision, FinancialImpact, MediaBlock, MetricGrid, ProjectHero, ProjectNavigation, PrototypeEmbed, ScreenshotGallery } from '@/components/case-study/CaseStudyParts';
 
 const SelfServiceOnboarding = () => (
   <CaseStudyShell>
@@ -42,6 +42,13 @@ const SelfServiceOnboarding = () => (
           { src: s10.url, alt: 'Onboarding step listing required documents', caption: 'Required documents' },
           { src: s11.url, alt: 'Onboarding completion confirmation screen', caption: 'Onboarding complete' },
         ]}
+      />
+      <PrototypeEmbed
+        src="/prototypes/hivey-onboarding/index.html"
+        title="Try the onboarding prototype"
+        intro="Click through account setup the way a new host would: connect payments, set up booths and categories, and build required-doc templates."
+        poster={s08.url}
+        posterAlt="Welcome to Hivey account setup screen"
       />
     </CaseStudySection>
     <CaseStudySection title="Results">
