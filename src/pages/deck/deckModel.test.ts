@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deckProjects, filterDeck, planDeckMove, resolveDeckLink, rotateDeck, stepDeck, type DeckProject } from './deckModel';
+import { deckProjects, deckRouteFor, deckUrlFor, filterDeck, planDeckMove, resolveDeckLink, rotateDeck, stepDeck, type DeckProject } from './deckModel';
 
 const projects = ['first', 'second', 'third', 'fourth', 'fifth'].map(path => ({ path }));
 describe('portfolio deck order', () => {
@@ -118,5 +118,24 @@ describe('bundled card moves', () => {
     const plan = planDeckMove(['a', 'b', 'c'], ['b', 'c'], 1, timing);
     expect(plan.start).toEqual({ b: { index: 0, shift: 'none', delay: 0, duration: 0 }, c: { index: 1, shift: 'none', delay: 0, duration: 0 } });
     expect(plan.duration).toBe(0);
+  });
+});
+
+describe('deck URLs', () => {
+  const paths = ['/product-designs/quick-services', '/mobile-apps'];
+  it('maps shareable URLs to what the deck opens', () => {
+    expect(deckRouteFor('/', paths)).toEqual({ view: 'deck' });
+    expect(deckRouteFor('/product-designs/quick-services/', paths)).toEqual({ view: 'project', path: '/product-designs/quick-services' });
+    expect(deckRouteFor('/product-designs/mobile-apps', paths)).toEqual({ view: 'project', path: '/mobile-apps' });
+    expect(deckRouteFor('/about', paths)).toEqual({ view: 'about' });
+    expect(deckRouteFor('/contact', paths)).toEqual({ view: 'contact' });
+  });
+  it('leaves other pages to their standalone routes', () => {
+    for (const path of ['/work', '/resume', '/product-designs', '/ai-projects/spring-training', '/classic']) expect(deckRouteFor(path, paths)).toBeUndefined();
+  });
+  it('round-trips each deck state through its URL', () => {
+    for (const route of [{ view: 'deck' }, { view: 'project', path: '/mobile-apps' }, { view: 'about' }, { view: 'contact' }] as const) {
+      expect(deckRouteFor(deckUrlFor(route), paths)).toEqual(route);
+    }
   });
 });

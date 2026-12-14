@@ -157,3 +157,26 @@ export function planDeckMove(previous: string[], next: string[], direction: 1 | 
   });
   return { start, next: nextFrame, duration: Math.max(timing.out, timing.lead + timing.move) };
 }
+
+/** What a deck URL opens: the deck itself, a project's case study, or the About/Contact page, each in the deck window. */
+export type DeckRoute = { view: 'deck' } | { view: 'project'; path: string } | { view: DeckPage };
+
+/**
+ * The deck state a URL stands for, so a link to a case study (shared on LinkedIn, say) opens the deck with it in the window.
+ * Undefined for URLs the deck does not own, which keep their standalone pages.
+ */
+export function deckRouteFor(pathname: string, projectPaths: string[]): DeckRoute | undefined {
+  const trimmed = pathname.replace(/\/+$/, '');
+  if (trimmed === '') return { view: 'deck' };
+  const intent = resolveDeckLink(trimmed, projectPaths);
+  if (intent.kind === 'project') return { view: 'project', path: intent.path };
+  if (intent.kind === 'page') return { view: intent.page };
+  return undefined;
+}
+
+/** The shareable URL for what the deck shows: / for the deck, the case-study path, or /about and /contact. */
+export function deckUrlFor(route: DeckRoute): string {
+  if (route.view === 'deck') return '/';
+  if (route.view === 'project') return route.path;
+  return `/${route.view}`;
+}

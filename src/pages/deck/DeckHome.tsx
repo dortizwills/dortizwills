@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { DeckBackdrop } from './DeckBackdrop';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmbeddedContext } from '@/components/case-study/EmbeddedContext';
 import {
-  DECK_TIMING, deckProjects, filterDeck, planDeckMove, resolveDeckLink, restingPositions, rotateDeck, stepDeck,
-  type CardPositions, type DeckFilter, type DeckPage, type DeckProject, type DeckView,
+  DECK_TIMING, deckProjects, deckRouteFor, deckUrlFor, filterDeck, planDeckMove, resolveDeckLink, restingPositions, rotateDeck, stepDeck,
+  type CardPositions, type DeckFilter, type DeckRoute, type DeckPage, type DeckProject, type DeckView,
 } from './deckModel';
 import { caseStudyContent, pageContent } from './deckContent';
 import './deck.css';
@@ -54,12 +54,16 @@ const pageCards: DeckCard[] = (['about', 'contact'] as const).map(page => {
 });
 
 export default function DeckHome() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  /** The URL the page loaded at decides what opens first: a shared case-study link opens that case study in the window. */
+  const [initialRoute] = useState<DeckRoute>(() => deckRouteFor(location.pathname, projectPaths) ?? { view: 'deck' });
   const [filter, setFilter] = useState<DeckFilter>('all');
-  const [selectedPath, setSelectedPath] = useState(deckProjects[0]?.path ?? '');
+  const [selectedPath, setSelectedPath] = useState(initialRoute.view === 'project' ? initialRoute.path : deckProjects[0]?.path ?? '');
   const [displayedPath, setDisplayedPath] = useState(selectedPath);
-  const [view, setView] = useState<DeckView>('deck');
+  const [view, setView] = useState<DeckView>(initialRoute.view);
   const [closing, setClosing] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(initialRoute.view !== 'deck');
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [hint, setHint] = useState<'none' | 'down' | 'up'>('none');
   const navRef = useRef<HTMLElement>(null);
@@ -213,6 +217,47 @@ export default function DeckHome() {
     slideDirection.current = delta;
     setSelectedPath(path); setView('project');
   };
+  // ---- Shareable URLs: the address bar follows what the window shows, and back/forward or a pasted link move the deck.
+  const stateUrl = deckUrlFor(view === 'deck' || closing ? { view: 'deck' } : view === 'project' ? { view: 'project', path: selectedPath } : { view });
+  const syncedUrl = useRef(stateUrl);
+  /** True while the open window's history entry was pushed on top of the deck's, so closing can go back to it. */
+  const pushedFromDeck = useRef(false);
+  useEffect(() => {
+    if (stateUrl === syncedUrl.current) return;
+    const from = syncedUrl.current;
+    syncedUrl.current = stateUrl;
+    if (from === '/' && stateUrl !== '/') { pushedFromDeck.current = true; navigate(stateUrl); return; }
+    if (stateUrl === '/' && pushedFromDeck.current && window.history.state?.idx > 0) { pushedFromDeck.current = false; navigate(-1); return; }
+    navigate(stateUrl, { replace: true });
+  }, [stateUrl, navigate]);
+  useEffect(() => {
+    const route = deckRouteFor(location.pathname, projectPaths);
+    if (!route) return;
+    const url = deckUrlFor(route);
+    if (url === syncedUrl.current) return;
+    const from = syncedUrl.current;
+    syncedUrl.current = url;
+    if (route.view === 'deck') { pushedFromDeck.current = false; close(); return; }
+    // Forward from the deck lands on the entry above it, so closing can step back again.
+    if (from === '/') pushedFromDeck.current = true;
+    focusSheetNext.current = true;
+    setCollapsed(true);
+    if (route.view === 'project') {
+      if (!visibleProjects.some(project => project.path === route.path)) setFilter('all');
+      setSelectedPath(route.path); setView('project');
+    } else {
+      setView(route.view);
+    }
+    // Only a URL change moves the deck here; state changes move the URL in the effect above.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname]);
+  const windowName = view === 'project' ? titleFor(selectedPath) : view === 'deck' ? '' : pageContent[view].title;
+  useEffect(() => {
+    const previous = document.title;
+    if (windowName) document.title = `${windowName} · Daniel Ortiz-Wills`;
+    return () => { document.title = previous; };
+  }, [windowName]);
+
   const onPageLink = (event: MouseEvent, next: DeckPage) => {
     if (!isPlainClick(event)) return;
     event.preventDefault();
