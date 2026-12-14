@@ -19,7 +19,7 @@ export const hiveyProjects: WorkProject[] = [
 ];
 
 export const aiProjects: WorkProject[] = [
-  { title: 'Zero to Half Marathon with an AI Training Plan', description: 'An AI-built training plan that took me from no running experience to a half marathon finish under a 12-minute mile.', path: '/ai-projects/half-marathon-case-study', image: santaCruzFinish.url, meta: 'Personal Project · AI Tools' },
+  { title: 'Zero to Half Marathon with an AI Training Plan', description: 'An AI-built training plan that took me from no running experience to a half marathon finish under a 12-minute mile.', path: '/ai-projects/half-marathon-case-study', image: santaCruzFinish.url, meta: 'Personal Project · AI Training Plan' },
 ];
 
 export const productProjects: WorkProject[] = [
