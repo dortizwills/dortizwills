@@ -2,6 +2,8 @@
 import React, { useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Linkedin, ChevronLeft, ChevronRight } from "lucide-react";
+import PhotoPile from "@/components/PhotoPile";
+import { aboutPhotos } from "@/data/aboutPhotos";
 
 const About = () => {
   const [currentQuote, setCurrentQuote] = useState(0);
@@ -88,6 +90,13 @@ const About = () => {
             </div>
           </div>
         </div>
+
+        {/* Off the clock: a pile of photos to drag aside */}
+        <section className="mt-24 pt-16 border-t border-editorial-line" aria-labelledby="off-the-clock">
+          <h2 id="off-the-clock" className="font-heading text-3xl md:text-4xl font-medium mb-3 text-editorial-fg">Off the clock</h2>
+          <p className="text-editorial-muted text-lg mb-8">A few snapshots from outside of work. Drag a photo aside to see the next one.</p>
+          <PhotoPile photos={aboutPhotos} />
+        </section>
 
         {/* Testimonials Section */}
         <div className="mt-24 pt-16 border-t border-editorial-line">
