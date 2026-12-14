@@ -53,6 +53,15 @@
       ]
     },
     {
+      "source": "/ai-projects/half-marathon-v1",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/ai-projects/spring-training",
       "headers": [
         {

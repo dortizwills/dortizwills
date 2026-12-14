@@ -36,6 +36,7 @@ import HiveyDesignSystem from './pages/hivey/DesignSystem';
 import RoomScanner from './pages/lab/RoomScanner';
 import HalfMarathonCaseStudy from './pages/ai-projects/HalfMarathonCaseStudy';
 import HalfMarathonPRPlan from './pages/ai-projects/HalfMarathonPRPlan';
+import HalfMarathonV1Plan from './pages/ai-projects/HalfMarathonV1Plan';
 
 const AppContent: FC = () => {
   const location = useLocation();
@@ -57,6 +58,8 @@ const AppContent: FC = () => {
   if (path === '/deck') return <Navigate to="/" replace />;
   if (deckRouteFor(path, deckProjectPaths)) return <DeckHome />;
   const trainingPlan = trainingPlanPages[path];
+  // The first version of the Santa Cruz plan, kept as-is for the case study preview.
+  if (path === '/ai-projects/half-marathon-v1') return <HalfMarathonV1Plan />;
   if (trainingPlan) {
     return <HalfMarathonPRPlan plan={trainingPlan} />;
   }

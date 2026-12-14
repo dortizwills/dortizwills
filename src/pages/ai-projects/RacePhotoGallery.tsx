@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import AutoScroll from 'embla-carousel-auto-scroll';
+import { WheelGesturesPlugin } from 'embla-carousel-wheel-gestures';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
 import finish from '@/assets/santa-cruz-finish.png.asset.json';
@@ -31,7 +32,9 @@ const RacePhotoGallery = () => {
   const [isPlaying, setIsPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const playingRef = useRef(isPlaying);
   const autoScroll = useRef(AutoScroll({ speed: 0.8, startDelay: 0, playOnInit: false, stopOnInteraction: false, stopOnFocusIn: false }));
-  const [viewportRef, carousel] = useEmblaCarousel({ loop: true, align: 'start', duration: 25 }, [autoScroll.current]);
+  // Sideways trackpad or mouse-wheel swipes move the slides; vertical scrolling still scrolls the page.
+  const wheelGestures = useRef(WheelGesturesPlugin());
+  const [viewportRef, carousel] = useEmblaCarousel({ loop: true, align: 'start', duration: 25 }, [autoScroll.current, wheelGestures.current]);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const syncMotion = useCallback(() => {
