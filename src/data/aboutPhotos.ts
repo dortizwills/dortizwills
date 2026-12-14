@@ -6,6 +6,7 @@ import lakeJumpPoster from '@/assets/about-pile-lake-jump-poster.webp.asset.json
 import portraitPainting from '@/assets/about-pile-portrait-painting.webp.asset.json';
 import yosemiteHike from '@/assets/about-pile-yosemite-hike.webp.asset.json';
 import harvestDrawing from '@/assets/about-pile-harvest-drawing.webp.asset.json';
+import cycling from '@/assets/about-pile-cycling.webp.asset.json';
 import surfing from '@/assets/about-pile-surfing.webp.asset.json';
 import familyYosemite from '@/assets/about-pile-family-yosemite.webp.asset.json';
 
@@ -89,6 +90,14 @@ export const aboutPhotos: PilePhoto[] = [
     src: surfing.url,
     alt: 'Daniel in a wetsuit riding a small wave on a longboard',
     aspect: 933 / 1400,
+  },
+  {
+    id: 'cycling',
+    caption: '100K and still smiling',
+    description: 'Somewhere along the Sonoma Backroads Challenge: 100 kilometers of hills, coastline and backroads on two wheels. That peace sign was fully earned.',
+    src: cycling.url,
+    alt: 'Daniel riding a road bike along a Sonoma coastal road during the Sonoma Backroads Challenge, smiling and flashing a peace sign, with a bay and hills behind him',
+    aspect: 1400 / 930,
   },
   {
     id: 'family-yosemite',
