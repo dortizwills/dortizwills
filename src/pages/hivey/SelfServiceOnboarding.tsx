@@ -2,7 +2,6 @@ import s08 from '@/assets/hivey-08-onboarding-start.png.asset.json';
 import s09 from '@/assets/hivey-09-onboarding-categories.png.asset.json';
 import s10 from '@/assets/hivey-10-onboarding-required-docs.png.asset.json';
 import s11 from '@/assets/hivey-11-onboarding-complete.png.asset.json';
-import s12 from '@/assets/hivey-12-events-dashboard.png.asset.json';
 import projectedFinancialImpact from '@/assets/projected-financial-impact-inline.png.asset.json';
 import { CaseStudyShell, CaseStudySection, Decision, FinancialImpact, MediaBlock, MetricGrid, ProjectHero, ProjectNavigation, ScreenshotGallery } from '@/components/case-study/CaseStudyParts';
 
@@ -42,7 +41,6 @@ const SelfServiceOnboarding = () => (
           { src: s09.url, alt: 'Onboarding step for selecting spaces and categories', caption: 'Spaces and categories' },
           { src: s10.url, alt: 'Onboarding step listing required documents', caption: 'Required documents' },
           { src: s11.url, alt: 'Onboarding completion confirmation screen', caption: 'Onboarding complete' },
-          { src: s12.url, alt: 'Hivey events dashboard shown after onboarding', caption: 'Events dashboard' },
         ]}
       />
     </CaseStudySection>
