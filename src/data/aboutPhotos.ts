@@ -93,10 +93,10 @@ export const aboutPhotos: PilePhoto[] = [
   },
   {
     id: 'cycling',
-    caption: 'Peace out, pavement',
-    description: 'Cruising a coastal road on my bike, and throwing up a peace sign for whoever had the camera.',
+    caption: '100K and still smiling',
+    description: 'Somewhere along the Sonoma Backroads Challenge: 100 kilometers of hills, coastline and backroads on two wheels. That peace sign was fully earned.',
     src: cycling.url,
-    alt: 'Daniel riding a road bike along a coastal road, smiling and flashing a peace sign, with a bay and hills behind him',
+    alt: 'Daniel riding a road bike along a Sonoma coastal road during the Sonoma Backroads Challenge, smiling and flashing a peace sign, with a bay and hills behind him',
     aspect: 1400 / 930,
   },
   {
