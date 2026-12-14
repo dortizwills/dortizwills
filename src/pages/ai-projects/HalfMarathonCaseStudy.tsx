@@ -60,7 +60,9 @@ const HalfMarathonCaseStudy = () => (
       <TrainingPlanStory />
     </CaseStudySection>
     <CaseStudySection title="What's Next">
-      <p>I archived the completed plan and built a new 17-week plan targeting below 10:00 per mile personal record, with both plans side by side so the progress is easy to compare.</p>
+      <p>This project changed how I think about product work. Treating a personal goal as a product, with OKRs, a roadmap, clear requirements, and releases shipped while it was in use, showed me that a goal that felt out of reach was achievable when it was broken into deliberate, testable steps.</p>
+      <p>With the race done, the bigger goal is to improve on it and scale it. I've already archived the completed plan and started a new 17-week plan targeting a sub-10:00 mile, with both plans side by side so progress is easy to compare. Next, I want to bring more users onto the plans and invite more activities into the system, so others can train for the events they want to take part in.</p>
+      <p>One audience stands out: friends who want to go from no running at all to a 5K, a 10K, or another style of race. They haven't adopted a plan and don't yet have a goal on the horizon, which makes them a new vertical of users where a guided, adaptable plan can make the biggest difference.</p>
     </CaseStudySection>
     <ProjectNavigation current="/ai-projects/half-marathon-case-study" />
   </CaseStudyShell>
