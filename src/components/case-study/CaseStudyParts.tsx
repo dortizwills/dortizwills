@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { useEmbedded } from './EmbeddedContext';
 import './case-study.css';
 
@@ -170,5 +170,55 @@ export const ScreenshotGallery = ({ title, intro, shots, variant = 'desktop', cr
       </div>
       {list}
     </section>
+  );
+};
+
+/** A clickable prototype served from /public, shown at its design size and scaled to fit.
+ *  Narrow screens get a poster that opens the prototype full screen instead. */
+export const PrototypeEmbed = ({ src, title, intro, poster, posterAlt, width = 1280, height = 860 }: {
+  src: string; title: string; intro?: string; poster?: string; posterAlt?: string;
+  /** The prototype's design viewport, in CSS pixels. */
+  width?: number; height?: number;
+}) => {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [boxWidth, setBoxWidth] = useState(0);
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setBoxWidth(entry.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const scale = boxWidth ? Math.min(1, boxWidth / width) : 0;
+  const compact = boxWidth > 0 && boxWidth < 600;
+  return (
+    <div className="mt-12" aria-label={title}>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div className="max-w-2xl">
+          <h3 className="text-xl font-semibold text-editorial-fg">{title}</h3>
+          {intro && <p className="mt-2 text-editorial-muted">{intro}</p>}
+        </div>
+        <a href={src} target="_blank" rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 text-sm font-semibold text-editorial-accent hover:underline">
+          Open full screen <ExternalLink size={14} aria-hidden />
+        </a>
+      </div>
+      <div ref={frameRef} className="overflow-hidden rounded-lg border border-editorial-line bg-editorial-media"
+        style={compact ? undefined : { height: scale ? height * scale : undefined, aspectRatio: scale ? undefined : `${width} / ${height}` }}>
+        {compact ? (
+          <a href={src} target="_blank" rel="noopener noreferrer" className="group relative block">
+            {poster && <img src={poster} alt={posterAlt ?? ''} loading="lazy" className="w-full" />}
+            <span className="absolute inset-0 flex items-center justify-center bg-black/30">
+              <span className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-black shadow">
+                Try the prototype <ExternalLink size={14} aria-hidden />
+              </span>
+            </span>
+          </a>
+        ) : scale > 0 && (
+          <iframe src={src} title={title} loading="lazy"
+            style={{ width, height, transform: `scale(${scale})`, transformOrigin: '0 0', border: 0, display: 'block' }} />
+        )}
+      </div>
+    </div>
   );
 };
