@@ -40,10 +40,21 @@ describe('previous / next through the filtered sequence', () => {
     expect(stepDeck(visual, last.path, 1)).toBe(visual[0].path);
     expect(stepDeck(visual, visual[0].path, -1)).toBe(last.path);
   });
-  it('orders the deck product, personal/AI, then visual, with Camping and Recipes after the AI projects', () => {
-    const categories = deckProjects.map(project => project.category);
-    expect([...new Set(categories)]).toEqual(['product', 'personal', 'visual']);
-    expect(filterDeck(deckProjects, 'personal').map(project => project.path).slice(-2)).toEqual(['/product-designs/camping-app', '/product-designs/gourmet-recipes']);
+  it('follows the chosen 01-10 order, then visual design, keeping Camping and Recipes under Personal', () => {
+    expect(deckProjects.slice(0, 10).map(project => project.path)).toEqual([
+      '/product-designs/hivey/design-system',
+      '/product-designs/hivey/enterprise-partnership',
+      '/product-designs/hivey/self-service-onboarding',
+      '/ai-projects/half-marathon-case-study',
+      '/product-designs/quick-services',
+      '/mobile-apps',
+      '/product-designs/grammy-museum',
+      '/product-designs/camping-app',
+      '/product-designs/gourmet-recipes',
+      '/product-designs/adhere-plus',
+    ]);
+    expect(deckProjects.slice(10).every(project => project.category === 'visual')).toBe(true);
+    expect(filterDeck(deckProjects, 'personal').map(project => project.path)).toEqual(['/ai-projects/half-marathon-case-study', '/product-designs/camping-app', '/product-designs/gourmet-recipes']);
     expect(filterDeck(deckProjects, 'product').map(project => project.path)).not.toContain('/product-designs/camping-app');
   });
   it('handles an unknown current path and an empty list', () => {

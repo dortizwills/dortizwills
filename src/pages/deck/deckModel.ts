@@ -8,14 +8,34 @@ export interface DeckProject extends WorkProject { category: DeckCategory }
 export type DeckView = 'deck' | 'project' | 'about' | 'contact';
 export type DeckPage = 'about' | 'contact';
 
-/** Product concepts that the deck groups with personal projects, in this order, after the AI projects. */
+/** Product concepts that the deck files under personal projects (the Personal filter). */
 const personalConcepts = ['/product-designs/camping-app', '/product-designs/gourmet-recipes'];
 
-/** Deck order: product design, then personal/AI (AI projects first, then the concepts above), then visual design. */
-export const deckProjects: DeckProject[] = [
-  ...productProjects.filter(project => !personalConcepts.includes(project.path)).map(project => ({ ...project, category: 'product' as const })),
+/** Danny's chosen order for the product and personal cards, 01 to 10. Visual design follows. */
+const deckOrder = [
+  '/product-designs/hivey/design-system',
+  '/product-designs/hivey/enterprise-partnership',
+  '/product-designs/hivey/self-service-onboarding',
+  '/ai-projects/half-marathon-case-study',
+  '/product-designs/quick-services',
+  '/mobile-apps',
+  '/product-designs/grammy-museum',
+  '/product-designs/camping-app',
+  '/product-designs/gourmet-recipes',
+  '/product-designs/adhere-plus',
+];
+
+const productAndPersonal: DeckProject[] = [
+  ...productProjects.map(project => ({ ...project, category: personalConcepts.includes(project.path) ? 'personal' as const : 'product' as const })),
   ...aiProjects.map(project => ({ ...project, category: 'personal' as const })),
-  ...personalConcepts.flatMap(path => productProjects.filter(project => project.path === path)).map(project => ({ ...project, category: 'personal' as const })),
+];
+const orderOf = (path: string) => { const i = deckOrder.indexOf(path); return i < 0 ? deckOrder.length : i; };
+
+/** Deck order: the product and personal cards in deckOrder (any project not listed keeps its data order after them), then visual design. */
+export const deckProjects: DeckProject[] = [
+  ...productAndPersonal.map((project, index) => ({ project, index }))
+    .sort((a, b) => orderOf(a.project.path) - orderOf(b.project.path) || a.index - b.index)
+    .map(({ project }) => project),
   ...visualProjects.map(project => ({ ...project, category: 'visual' as const })),
 ];
 
