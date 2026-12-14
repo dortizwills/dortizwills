@@ -61,7 +61,7 @@ const About = () => {
               </p>
 
               <p>
-                Lately I've been building with AI too, from prototyping ideas in code to the training plans that got me running. That habit carried me from zero running experience all the way to the finish of my first marathon.
+                Lately I've been building with AI too, from prototyping ideas in code to the training plans that got me running. That habit carried me from zero running experience all the way to the finish line of my first half-marathon.
               </p>
 
               <p>

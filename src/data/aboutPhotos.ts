@@ -28,17 +28,17 @@ export const aboutPhotos: PilePhoto[] = [
   {
     id: 'portrait',
     caption: "Hi, I'm Daniel!",
-    description: "That's me. Slide this photo aside to flip through a few of my favorite things outside of work.",
+    description: "Yup, that's me. Slide this photo aside to flip through a few of my favorite things outside of work.",
     src: portrait.url,
     alt: 'Portrait of Daniel smiling in a navy blazer in front of green ivy',
     aspect: 1000 / 1500,
   },
   {
     id: 'first-marathon',
-    caption: 'My first marathon',
-    description: 'The home stretch of my first full marathon. Every early-morning training run was worth that grin.',
+    caption: 'My first half-marathon',
+    description: 'The home stretch of my first half-marathon. Every late-night training run was worth that race-day success.',
     src: firstMarathon.url,
-    alt: 'Daniel smiling as he runs past cheering spectators near the end of a marathon',
+    alt: 'Daniel smiling as he runs past cheering spectators near the end of a half-marathon',
     aspect: 1022 / 681,
   },
   {
@@ -51,7 +51,7 @@ export const aboutPhotos: PilePhoto[] = [
   },
   {
     id: 'lake-jump',
-    caption: 'Cannonball!',
+    caption: 'Take the leap!',
     description: 'Halfway through a backpacking trip, a granite rock and an ice-cold alpine lake left only one reasonable option.',
     src: lakeJumpPoster.url,
     video: lakeJump.url,
@@ -61,7 +61,7 @@ export const aboutPhotos: PilePhoto[] = [
   {
     id: 'portrait-painting',
     caption: 'Portrait study',
-    description: 'A painted portrait study. Chasing warm skin tones against a dark background is my favorite kind of puzzle.',
+    description: 'A painted portrait study. I had a lot of fun mimicking Girl with a Pearl Earring with my favorite model.',
     src: portraitPainting.url,
     alt: 'Painted profile portrait of a woman with braided blonde hair against a black background',
     aspect: 1139 / 1400,
@@ -69,9 +69,9 @@ export const aboutPhotos: PilePhoto[] = [
   {
     id: 'yosemite-hike',
     caption: '22 miles of Yosemite',
-    description: 'Fired up at the start of a 22-mile day in Yosemite, with first light hitting the granite behind me.',
+    description: 'Staying strong at the end of a 22-mile day in Yosemite, with sunset hitting Half Dome behind me.',
     src: yosemiteHike.url,
-    alt: 'Daniel in hiking gear on a forest trail with a sunlit granite peak behind him',
+    alt: 'Daniel in hiking gear on a forest trail with Half Dome glowing at sunset behind him',
     aspect: 1050 / 1400,
   },
   {
