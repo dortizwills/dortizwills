@@ -33,7 +33,6 @@ import GrammyMuseum from './pages/GrammyMuseum';
 import EnterprisePartnership from './pages/hivey/EnterprisePartnership';
 import SelfServiceOnboarding from './pages/hivey/SelfServiceOnboarding';
 import HiveyDesignSystem from './pages/hivey/DesignSystem';
-import RoomScanner from './pages/lab/RoomScanner';
 import HalfMarathonCaseStudy from './pages/ai-projects/HalfMarathonCaseStudy';
 import HalfMarathonPRPlan from './pages/ai-projects/HalfMarathonPRPlan';
 import HalfMarathonV1Plan from './pages/ai-projects/HalfMarathonV1Plan';
@@ -96,7 +95,6 @@ const AppContent: FC = () => {
           <Route path="/graphic-designs/social-media" element={<SocialMedia />} />
           <Route path="/graphic-designs/case-studies" element={<CaseStudies />} />
           <Route path="/graphic-designs/event-designs" element={<EventDesigns />} />
-          <Route path="/lab/room-scanner" element={<RoomScanner />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </div>
