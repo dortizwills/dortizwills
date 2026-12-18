@@ -28,5 +28,3 @@ The dev server runs at http://localhost:8080.
 - `src/data/workProjects.ts` is the shared list of portfolio projects
 - `public/media` and `public/lovable-uploads` hold images, videos and PDFs served as-is
 - `src/assets/*.asset.json` files point to images in `public/media`
-- `afterhours` is a separate app deployed on Render; see `render.yaml`
-- `native/room-scan` is the iOS room-scanning plugin used by the Capacitor app
