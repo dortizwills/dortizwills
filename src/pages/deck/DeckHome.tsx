@@ -78,6 +78,7 @@ export default function DeckHome() {
   const [hint, setHint] = useState<'none' | 'down' | 'up'>('none');
   const navRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const filtersRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const previousView = useRef<DeckView>('deck');
   const focusSheetNext = useRef(false);
@@ -145,6 +146,18 @@ export default function DeckHome() {
     const gap = (from: number, to: number, low: number, high: number) => (from < low ? from - low : to > high ? to - high : 0) / scale;
     list.scrollBy({ left: gap(at.left, at.right, box.left, box.right), top: gap(at.top, at.bottom, box.top, box.bottom) });
   };
+
+  // ---- The open window lines up with the top of the nav, which sits below the filter row whenever that shows.
+  useEffect(() => {
+    const row = filtersRef.current;
+    if (!row) return;
+    const observer = new ResizeObserver(() => {
+      const height = row.offsetHeight ? row.offsetHeight + parseFloat(getComputedStyle(row).marginBottom) : 0;
+      stageRef.current?.style.setProperty('--filters-h', `${height}px`);
+    });
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, []);
 
   // ---- Window sheets: next slides the current page away, previous slides the earlier page back on top.
   const windowTarget: WindowTarget | undefined = view === 'deck' ? undefined : { view, path: selectedPath };
@@ -458,7 +471,7 @@ export default function DeckHome() {
       </header>
       <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''}`}>
         <aside className={`deck-sidebar hint-${hint}`}>
-          <div className="deck-filters" role="group" aria-label="Filter projects">
+          <div className="deck-filters" ref={filtersRef} role="group" aria-label="Filter projects">
             {filters.map(item => <Button key={item.id} variant="ghost" className="deck-filter" aria-pressed={filter === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</Button>)}
           </div>
           <nav className="deck-nav" aria-label="Portfolio projects" ref={navRef} onPointerMove={onNavPointerMove}>
