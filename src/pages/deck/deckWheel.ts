@@ -3,31 +3,18 @@
  * 1 the second, and it keeps counting as the wheel goes round, so 17 on a 17-card deck is the first card again.
  */
 
-/** How the cards sit round the wheel. deck.css reads `radius` and `size` as --ring-k and --card-size. */
-export interface WheelSpacing {
+/** How the cards sit round the wheel: a large top card, with the rest a little over half its size and tucked in behind it. */
+export const WHEEL = {
   /** Degrees between one card and the next. */
-  degrees: number;
+  degrees: 15,
   /** The wheel's radius, in card widths. */
-  radius: number;
-  /** Card size, where 1 is as large as the page allows. */
-  size: number;
+  radius: 1.6,
   /** Cards further round than this are off the screen. */
-  inView: number;
+  inView: 5.6,
   /** Size of the other cards next to the top one, which is 1. */
-  others: number;
-  /** Extra degrees between the top card and the cards on either side of it, so a larger top card doesn't hide them. */
-  room: number;
-}
-export type SpacingName = 'closer' | 'smaller' | 'tucked' | 'clear';
-export const spacings: Record<SpacingName, WheelSpacing> = {
-  /** 30% less space between cards than the first wheel, which had 30 degrees. */
-  closer: { degrees: 21, radius: 1.6, size: 1, inView: 4.6, others: 0.8, room: 0 },
-  /** Also 30% closer for their size, with smaller cards on a flatter wheel, so whole cards fit on both sides of the top one. */
-  smaller: { degrees: 13.5, radius: 2.6, size: 0.7, inView: 6.5, others: 0.8, room: 0 },
-  /** A large top card, with the rest a little over half its size and tucked in behind it. */
-  tucked: { degrees: 15, radius: 1.6, size: 1, inView: 5.6, others: 0.58, room: 8 },
-  /** The top card stands on its own, over two and a half times the size of the rest, which run as a row of small whole cards on either side. */
-  clear: { degrees: 8.6, radius: 2.3, size: 1, inView: 9.4, others: 0.38, room: 9.4 },
+  others: 0.58,
+  /** Extra degrees between the top card and the cards on either side of it, so it doesn't hide them. */
+  room: 8,
 };
 /** Four tick marks between one project and the next on the bar, so five steps from project to project. */
 export const TICKS = 5;
@@ -56,7 +43,7 @@ export function nearestTurn(position: number, index: number, count: number): num
 }
 
 /** How many times to repeat `count` cards so a short filter still fills the wheel and never shows a gap or an end. */
-export const wheelCopies = (count: number, { inView }: WheelSpacing) => (count ? Math.ceil((2 * inView + 1) / count) : 0);
+export const wheelCopies = (count: number) => (count ? Math.ceil((2 * WHEEL.inView + 1) / count) : 0);
 
 export interface CardPose {
   /** Degrees round the wheel: 0 is the top, positive is to the right. */
@@ -70,7 +57,8 @@ export interface CardPose {
 }
 const smooth = (value: number) => { const x = Math.min(1, Math.max(0, value)); return x * x * (3 - 2 * x); };
 /** Where place `slot` of a wheel with `total` places sits, for a wheel position. Cards stay small on the wheel; `grown` lists those in or leaving the main slot. */
-export function cardPose(slot: number, position: number, total: number, grown: Grown[], { degrees, inView, others, room }: WheelSpacing): CardPose {
+export function cardPose(slot: number, position: number, total: number, grown: Grown[]): CardPose {
+  const { degrees, inView, others, room } = WHEEL;
   const offset = mod(slot - position + total / 2, total) - total / 2;
   const away = Math.abs(offset);
   const size = grown.find(card => Math.abs(card.at - position - offset) < 0.01)?.size ?? 0;
