@@ -20,7 +20,7 @@ describe('wheel position', () => {
 
 describe.each(Object.entries(spacings))('cards round the wheel (%s)', (_, spacing) => {
   it('puts the chosen card upright at the top with its neighbours leaning away on both sides', () => {
-    const [left, top, right] = [16, 0, 1].map(slot => cardPose(slot, 0, 17, spacing));
+    const [left, top, right] = [16, 0, 1].map(slot => cardPose(slot, 0, 17, restAt(0).grown, spacing));
     expect(top).toMatchObject({ angle: 0, scale: 1, visible: true });
     expect(left.angle).toBe(-right.angle);
     expect(left.scale).toBeCloseTo(spacing.others);
@@ -30,16 +30,35 @@ describe.each(Object.entries(spacings))('cards round the wheel (%s)', (_, spacin
     for (const count of [1, 2, 5, 8, 17]) {
       const total = count * wheelCopies(count, spacing);
       for (let slot = 0; slot < total; slot++) {
-        let last = cardPose(slot, 0, total, spacing);
+        let last = cardPose(slot, 0, total, [], spacing);
         for (let position = 0.05; position < total; position += 0.05) {
-          const now = cardPose(slot, position, total, spacing);
+          const now = cardPose(slot, position, total, [], spacing);
           if (Math.abs(now.angle - last.angle) > 10) expect(now.visible || last.visible).toBe(false);
           last = now;
         }
       }
-      const shown = Array.from({ length: total }, (_, slot) => cardPose(slot, 0, total, spacing)).filter(pose => pose.visible);
+      const shown = Array.from({ length: total }, (_, slot) => cardPose(slot, 0, total, [], spacing)).filter(pose => pose.visible);
       expect(shown.length).toBe(2 * Math.floor(spacing.inView) + 1);
     }
+  });
+});
+
+describe('the main slot', () => {
+  it('keeps the next card the size of the rest until it arrives, then grows it, without a jump', () => {
+    let last = 0;
+    const seen: number[] = [];
+    const end = run(0, 1, 3, motion => {
+      const size = motion.grown.find(card => card.at === 1)?.size ?? 0;
+      if (size > 0.01) seen.push(1 - motion.cards);
+      expect(Math.abs(size - last)).toBeLessThan(0.06);
+      last = size;
+    });
+    expect(Math.max(...seen)).toBeLessThan(0.12);
+    expect(end.grown).toEqual([{ at: 1, size: 1, speed: 0 }].map(card => ({ ...card, size: expect.closeTo(1, 2), speed: expect.closeTo(0, 1) })));
+  });
+  it('leaves cards small while the wheel runs past them', () => {
+    let motion = restAt(0);
+    for (let i = 1; i <= 120; i++) { motion = advance(motion, i / 40 + 0.5, 1 / 60); expect(motion.grown.filter(card => card.at === 2 && card.size > 0.2)).toEqual([]); }
   });
 });
 
@@ -63,7 +82,7 @@ describe('motion', () => {
   });
   it('fades across a long jump without leafing through the cards between', () => {
     const seen: number[] = [];
-    const end = run(0, 8, 2, motion => { if (motion.shown > 0) seen.push(motion.cards); });
+    const end = run(0, 8, 3, motion => { if (motion.shown > 0) seen.push(motion.cards); });
     expect(seen.some(position => position > 0.5 && position < 6.9)).toBe(false);
     expect(isResting(end, 8)).toBe(true);
     expect(hasLanded(end, 8)).toBe(true);
