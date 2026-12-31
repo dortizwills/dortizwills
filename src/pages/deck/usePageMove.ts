@@ -4,6 +4,9 @@ import { bezier, fitInto, mix, mixRect, PAGE_TURN, smoothBetween, type Rect } fr
 /** A slow frame (a case study mounting) holds the motion back instead of making it skip ahead. */
 const LONGEST_FRAME_MS = 34;
 
+/** A card taking the place of another as it opens. */
+const SWAP_MS = 350;
+
 interface Options {
   stageRef: RefObject<HTMLElement>;
   /** The wheel's radius in card widths. */
@@ -64,6 +67,8 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
   const frame = useRef(0);
   const rects = useRef<{ card: Rect | null; page: Rect | null; bar: { x: number; y: number } | null }>({ card: null, page: null, bar: null });
   const ghost = useRef<HTMLElement | null>(null);
+  /** Another card is on top (About opened from the nav, say), so the card fades in over it. */
+  const overAnother = useRef(false);
   const latest = useRef({ radius, onProgress, onOpened, onClosed });
   latest.current = { radius, onProgress, onOpened, onClosed };
 
@@ -100,6 +105,7 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
       const { x, y } = originOf(stage);
       rects.current.bar = bar && { x: x + bar.offsetLeft, y: y + bar.offsetTop };
       takeGhost(stage, cardPath);
+      overAnother.current = !cardFor(stage, cardPath)?.classList.contains('is-front');
     }
   }, [stageRef]);
 
@@ -139,7 +145,11 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
     page.style.visibility = '';
     draw(page, full.w, full.h, p * 180 - 180);
     if (ghost.current) {
-      if (!ghost.current.isConnected) stage.append(ghost.current);
+      if (!ghost.current.isConnected) {
+        stage.append(ghost.current);
+        if (overAnother.current) ghost.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SWAP_MS, easing: 'ease-in-out' });
+        overAnother.current = false;
+      }
       draw(ghost.current, card.w, card.h, p * 180);
     }
     ring.style.opacity = String(1 - smoothBetween(0.1, 0.9, p));
