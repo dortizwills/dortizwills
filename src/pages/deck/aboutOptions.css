@@ -1,17 +1,10 @@
-/* Prototype only: the About and Contact options (AboutOptions.tsx). */
-.portfolio-deck { --layer-ms:700ms; }
+/* Prototype only: ten ways to open and leave About and Contact (AboutOptions.tsx). */
+.deck-links-dock .deck-badge { width:28px; height:28px; flex:0 0 28px; } .deck-links-dock .deck-badge svg { width:15px; height:15px; }
+.portfolio-deck .deck-links-dock a:hover { background:var(--deck-hover); color:var(--deck-text); }
+.portfolio-deck .deck-links-dock a[aria-current=page] { background:var(--deck-page); color:var(--deck-page-ink); }
+.portfolio-deck .deck-links-dock a:focus-visible { outline:2px solid var(--deck-text); outline-offset:3px; }
 
-/* A. Top bar */
-[data-links=top] .deck-brand span:not(.deck-link-label),[data-links=me] .deck-brand > span { margin-left:0; margin-right:auto; text-align:left; }
-.deck-links-top { display:flex; gap:8px; }
-.portfolio-deck .deck-links-top a { height:42px; padding:0 16px 0 7px; gap:9px; border:1px solid var(--deck-glass-edge); border-radius:999px; background:var(--deck-surface); color:var(--deck-text); font-size:var(--deck-type-m); font-weight:600; }
-:is(.deck-links-top,.deck-links-dock,.deck-me-links) .deck-badge { width:28px; height:28px; flex:0 0 28px; }
-:is(.deck-links-top,.deck-links-dock,.deck-me-links) .deck-badge svg { width:15px; height:15px; }
-.portfolio-deck :is(.deck-links-top,.deck-links-dock,.deck-me-links) a:hover { background:var(--deck-hover); color:var(--deck-text); }
-.portfolio-deck :is(.deck-links-top,.deck-links-dock,.deck-me-links) a[aria-current=page] { background:var(--deck-page); color:var(--deck-page-ink); }
-.portfolio-deck :is(.deck-links-top,.deck-links-dock,.deck-me-links) a:focus-visible { outline:2px solid var(--deck-text); outline-offset:3px; }
-
-/* B. A panel of its own under the project nav */
+/* The live panel of its own under the project nav */
 .deck-links-dock { position:relative; z-index:1; flex:none; display:flex; gap:6px; padding:8px; border:1px solid var(--deck-glass-edge); border-radius:12px; background:linear-gradient(160deg, var(--deck-glass-shine), transparent 45%),var(--deck-glass); box-shadow:var(--deck-shadow); -webkit-backdrop-filter:blur(34px); backdrop-filter:blur(34px); }
 .portfolio-deck .deck-links-dock a { flex:1; min-width:0; justify-content:flex-start; height:44px; padding:0 8px; gap:10px; border-radius:6px; color:var(--deck-text); font-size:var(--deck-type-m); font-weight:600; }
 @media(min-width:761px) and (min-height:401px) {
@@ -26,23 +19,11 @@
 }
 @media(max-width:760px) {
   .deck-links-dock { margin-top:12px; }
-  .is-collapsed .deck-sidebar:has(.deck-links-dock) { display:flex; gap:10px; }
+  .is-collapsed .deck-sidebar:has(.deck-links-dock) { display:flex; flex-direction:row; gap:10px; }
   .is-collapsed .deck-sidebar:has(.deck-links-dock) .deck-nav { flex:1; min-width:0; }
   .is-collapsed .deck-links-dock { margin:0; gap:0; padding:8px 4px; }
   .portfolio-deck .is-collapsed .deck-links-dock a { padding:0 5px; }
 }
-
-/* C. Portrait menu */
-.deck-me { position:relative; }
-.portfolio-deck .deck-me-button { height:46px; padding:0 14px 0 5px; gap:10px; border:1px solid var(--deck-glass-edge); border-radius:999px; background:var(--deck-surface); font-size:var(--deck-type-m); font-weight:600; }
-.portfolio-deck .deck-me-button[data-current=true] { background:var(--deck-page); color:var(--deck-page-ink); }
-.deck-me-button img { width:36px; height:36px; border-radius:50%; object-fit:cover; object-position:center 25%; }
-.deck-me-button svg { transition:rotate 250ms var(--deck-ease); } .deck-me-button[aria-expanded=true] svg { rotate:180deg; }
-.deck-me-card { position:absolute; right:0; top:calc(100% + 10px); z-index:80; width:270px; padding:10px; display:grid; gap:10px; border:1px solid var(--deck-glass-edge); border-radius:14px; background:var(--deck-surface); box-shadow:var(--deck-shadow); transform-origin:top right; animation:deck-me-in 260ms var(--deck-ease) both; }
-.deck-me-card > img { width:100%; height:190px; border-radius:8px; object-fit:cover; object-position:center 20%; }
-.deck-me-links { display:grid; gap:4px; }
-.portfolio-deck .deck-me-links a { justify-content:flex-start; height:46px; padding:0 9px; gap:11px; border-radius:8px; color:var(--deck-text); font-size:var(--deck-type-m); font-weight:600; }
-@keyframes deck-me-in { from { opacity:0; transform:scale(.92) translateY(-6px); } }
 
 /* Shared by the pages that open over a project */
 .portfolio-deck .deck-card-header .deck-layer-exit:not(.deck-embedded *) { height:34px; padding:0 12px; gap:7px; border-radius:999px; font-size:var(--deck-type-m); font-weight:600; background:color-mix(in srgb, var(--project-ink) 16%, transparent); }
@@ -51,62 +32,134 @@
 .deck-layer.is-leaving { pointer-events:none; }
 .deck-layer.is-leaving-home { animation:deck-fade-out 300ms var(--deck-ease) both !important; }
 
-/* 1. Slide over */
-.portfolio-deck > .deck-drawer { position:fixed; z-index:91; top:0; right:0; left:auto; bottom:0; width:min(1240px, 80%); height:auto; border-width:0 0 0 1px; border-radius:14px 0 0 14px; animation:deck-drawer-in var(--layer-ms) cubic-bezier(.16,1,.3,1) both; }
-.portfolio-deck > .deck-drawer.is-leaving { animation:deck-drawer-out var(--layer-ms) cubic-bezier(.5,0,.3,1) both; pointer-events:none; }
-.portfolio-deck > .deck-scrim { position:fixed; inset:0; z-index:90; background:#000000a6; cursor:pointer; animation:deck-fade-plain var(--layer-ms) var(--deck-ease) both; }
-.portfolio-deck > .deck-scrim.is-leaving { animation:deck-fade-out var(--layer-ms) var(--deck-ease) both; pointer-events:none; }
+
+/* 1. Grow from the button */
+.deck-layer { transform-origin:0 0; }
+.deck-stage[data-expanded=true][data-layer=grow] { z-index:3; }
+.deck-layer.is-grow { animation:deck-grow var(--layer-ms) cubic-bezier(.5,0,.15,1) both; }
+.deck-layer.is-grow.is-leaving { animation:deck-shrink var(--layer-ms) cubic-bezier(.5,0,.15,1) both; }
+@keyframes deck-grow { from { transform:translate(var(--grow-x), var(--grow-y)) scale(var(--grow-scale)); clip-path:inset(0 0 var(--grow-cut) 0 round 8px); opacity:0; } 25% { opacity:1; } to { transform:none; clip-path:inset(0 0 0 0 round 8px); opacity:1; } }
+@keyframes deck-shrink { from { transform:none; clip-path:inset(0 0 0 0 round 8px); opacity:1; } 75% { opacity:1; } to { transform:translate(var(--grow-x), var(--grow-y)) scale(var(--grow-scale)); clip-path:inset(0 0 var(--grow-cut) 0 round 8px); opacity:0; } }
+.deck-stage[data-layer=grow]:not([data-expanded=true]) .deck-ring { opacity:.25; transition:opacity 400ms; pointer-events:none; }
+
+/* What the project does underneath: only transforms, so its text never re-wraps and it keeps its scroll position. */
+.deck-window:not(.deck-layer,.deck-popup,.is-closing) { transition:translate var(--layer-ms, 700ms) var(--deck-ease),scale var(--layer-ms, 700ms) var(--deck-ease),filter var(--layer-ms, 700ms) var(--deck-ease); }
+
+/* The part of the project that still shows: a button back to it */
+.portfolio-deck .deck-peek { position:absolute; z-index:53; display:flex; align-items:center; gap:10px; padding:0 16px; border:1px solid var(--deck-border); background:var(--project-color); color:var(--project-ink) !important; font-size:var(--deck-type-m); font-weight:600; cursor:pointer; animation:deck-fade-plain calc(var(--deck-slide-ms) * .6) var(--deck-ease) both; }
+.deck-peek svg { width:18px; height:18px; flex:none; transition:translate 250ms var(--deck-ease); } .deck-peek:hover svg { translate:-3px 0; }
+.portfolio-deck .deck-peek:hover { background:color-mix(in srgb, var(--project-color) 82%, #fff) !important; }
+.deck-peek span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.deck-peek.is-leaving { animation:deck-fade-out 200ms var(--deck-ease) both; pointer-events:none; }
+
+/* 2. Step back */
+.deck-window.under-stack { scale:.95; transform-origin:50% 0; filter:brightness(.6); } .deck-window.back-stack { transform-origin:50% 0; }
+.deck-layer.is-stack { top:calc(var(--window-top) + 46px); height:calc(var(--window-h) - 46px); animation:deck-rise var(--layer-ms) cubic-bezier(.2,.8,.2,1) both; }
+.deck-layer.is-stack.is-leaving { animation:deck-lower var(--layer-ms) cubic-bezier(.5,0,.6,1) both; }
+@keyframes deck-rise { from { transform:translateY(110%); } to { transform:none; } }
+@keyframes deck-lower { from { transform:none; } to { transform:translateY(110%); } }
+.deck-peek.is-stack { left:2.5%; width:95%; top:var(--window-top); height:46px; border-radius:8px 8px 0 0; border-bottom:0; }
+
+/* 3. Side strip */
+.deck-layer.is-strip { --strip:72px; left:var(--strip); width:calc(100% - var(--strip)); animation:deck-from-right var(--layer-ms) cubic-bezier(.2,.8,.2,1) both; border-top-left-radius:0; border-bottom-left-radius:0; }
+.deck-layer.is-strip.is-leaving { animation:deck-to-right var(--layer-ms) cubic-bezier(.5,0,.6,1) both; }
+@keyframes deck-from-right { from { transform:translateX(calc(100% + 60px)); } to { transform:none; } }
+@keyframes deck-to-right { from { transform:none; } to { transform:translateX(calc(100% + 60px)); } }
+.deck-peek.is-strip { left:0; top:var(--window-top); width:72px; height:var(--window-h); padding:16px 0; justify-content:center; border-radius:8px 0 0 8px; writing-mode:vertical-rl; }
+
+/* 4. Tabs */
+.deck-layer.is-tabs { animation:deck-fade-plain var(--layer-ms) var(--deck-ease) both; } .deck-layer.is-tabs.is-leaving { animation:deck-fade-out var(--layer-ms) var(--deck-ease) both; }
+.deck-tabs.deck-card-header { height:50px; align-items:flex-end; justify-content:flex-start; gap:4px; padding:0 10px; background:var(--deck-surface); color:var(--deck-text); }
+.portfolio-deck .deck-card-header .deck-tab:not(.deck-embedded *) { flex:0 1 auto; min-width:0; height:40px; padding:0 18px; border-radius:10px 10px 0 0; background:var(--deck-hover); color:var(--deck-text); font-size:var(--deck-type-m); font-weight:600; }
+.portfolio-deck .deck-card-header .deck-tab:not(.deck-page):first-child:not(.deck-embedded *) { background:var(--project-color); color:var(--project-ink); }
+.portfolio-deck .deck-card-header .deck-tab[aria-current=page]:not(.deck-embedded *) { flex-shrink:0; height:44px; background:var(--deck-page); color:var(--deck-page-ink); }
+.portfolio-deck .deck-card-header .deck-tab:not([aria-current=page],.deck-embedded *):hover { filter:brightness(1.25); }
+.deck-tab span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.portfolio-deck .deck-card-header .deck-tabs-close:not(.deck-embedded *) { flex:none; align-self:center; margin-left:auto; width:36px; height:36px; padding:0; color:var(--deck-text); }
+
+/* 5. Trail */
+.deck-layer.is-crumbs { animation:deck-ease-in var(--layer-ms) var(--deck-ease) both; } .deck-layer.is-crumbs.is-leaving { animation:deck-ease-out var(--layer-ms) var(--deck-ease) both; }
+@keyframes deck-ease-in { from { opacity:0; translate:50px 0; } to { opacity:1; translate:0 0; } }
+@keyframes deck-ease-out { from { opacity:1; translate:0 0; } to { opacity:0; translate:50px 0; } }
+.deck-crumbs { display:flex; align-items:center; gap:4px; min-width:0; flex:1; } .deck-crumbs > svg { width:16px; height:16px; flex:none; opacity:.7; }
+.portfolio-deck .deck-crumbs button:not(.deck-embedded *) { height:34px; padding:0 10px; gap:8px; border-radius:6px; font-size:var(--deck-type-m); font-weight:600; min-width:0; background:transparent; text-decoration:underline; text-underline-offset:4px; text-decoration-color:color-mix(in srgb, var(--project-ink) 50%, transparent); }
+.portfolio-deck .deck-crumbs button:not(.deck-embedded *):hover { background:color-mix(in srgb, var(--project-ink) 18%, transparent); }
+.deck-crumbs button span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .deck-crumbs strong { padding:0 10px; white-space:nowrap; font-weight:700; }
+
+/* 6. Soft fade */
+.deck-layer.is-fade { animation:deck-focus-in var(--layer-ms) ease-out both; } .deck-layer.is-fade.is-leaving { animation:deck-focus-out var(--layer-ms) ease-in both; }
+@keyframes deck-focus-in { from { opacity:0; filter:blur(10px); } to { opacity:1; filter:blur(0); } }
+@keyframes deck-focus-out { from { opacity:1; filter:blur(0); } to { opacity:0; filter:blur(10px); } }
+.deck-window.under-fade { filter:blur(8px); }
+.deck-layer.is-fade .deck-window-title { text-align:right; flex:none; } .deck-layer.is-fade .deck-card-header { justify-content:space-between; }
+.portfolio-deck .deck-layer-exit.is-back { min-width:0; } .deck-layer-exit.is-back span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+/* 7. Pop-up */
+.portfolio-deck > .deck-popup { position:fixed; z-index:91; inset:0; margin:auto; left:0; top:0; width:min(1100px, 92%); height:82%; border-radius:16px; animation:deck-pop-in var(--layer-ms) var(--deck-pop) both; }
+.portfolio-deck > .deck-popup.is-leaving { animation:deck-pop-out calc(var(--layer-ms) * .7) var(--deck-ease) both; pointer-events:none; }
+@keyframes deck-pop-in { from { opacity:0; transform:scale(.86) translateY(30px); } to { opacity:1; transform:none; } }
+@keyframes deck-pop-out { from { opacity:1; transform:none; } to { opacity:0; transform:scale(.92) translateY(16px); } }
+.portfolio-deck > .deck-scrim { position:fixed; inset:0; z-index:90; background:#00000080; -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); cursor:pointer; animation:deck-fade-plain 400ms var(--deck-ease) both; }
+.portfolio-deck > .deck-scrim.is-leaving { animation:deck-fade-out 330ms var(--deck-ease) both; pointer-events:none; }
+.deck-popup .deck-card-header { height:58px; }
+.deck-popup-tabs { display:flex; gap:4px; margin-right:auto; }
+.portfolio-deck .deck-popup-tabs button:not(.deck-embedded *) { height:36px; padding:0 14px; border-radius:999px; font-size:var(--deck-type-m); font-weight:600; background:transparent; }
+.portfolio-deck .deck-popup-tabs button[aria-current=page]:not(.deck-embedded *) { background:var(--project-ink); color:var(--project-color); }
 @keyframes deck-fade-plain { from { opacity:0; } }
-@keyframes deck-drawer-in { from { transform:translateX(100%); } }
-@keyframes deck-drawer-out { to { transform:translateX(100%); } }
-.deck-drawer .deck-card-header { height:58px; }
-.deck-drawer-tabs { display:flex; gap:4px; margin-right:auto; }
-.portfolio-deck .deck-drawer-tabs button:not(.deck-embedded *) { height:36px; padding:0 14px; border-radius:999px; font-size:var(--deck-type-m); font-weight:600; background:transparent; }
-.portfolio-deck .deck-drawer-tabs button[aria-current=page]:not(.deck-embedded *) { background:var(--project-ink); color:var(--project-color); }
-@media(max-width:760px) {
-  .portfolio-deck > .deck-drawer { top:7%; left:0; width:100%; border-width:1px 0 0; border-radius:16px 16px 0 0; }
-  @keyframes deck-drawer-in { from { transform:translateY(100%); } }
-  @keyframes deck-drawer-out { to { transform:translateY(100%); } }
-  .deck-drawer .deck-layer-exit span { display:none; }
-}
 
-/* 2. Back to project: the page slides on top of the project, and off again */
-.deck-layer.is-back { animation:deck-layer-in var(--layer-ms) var(--deck-ease) both; }
-.deck-layer.is-back.is-leaving { animation:deck-layer-out var(--layer-ms) var(--deck-ease) both; }
-@keyframes deck-layer-in { from { clip-path:inset(0 0 0 100%); translate:60px 0; } to { clip-path:inset(0); translate:0 0; } }
-@keyframes deck-layer-out { from { clip-path:inset(0); translate:0 0; } to { clip-path:inset(0 0 0 100%); translate:60px 0; } }
-.portfolio-deck .deck-pager-back { gap:9px; max-width:100%; font-size:var(--deck-type-m); font-weight:600; }
-.deck-pager-back svg { flex:none; } .deck-pager-back span { max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.deck-pager-side { min-width:0; }
+/* 8. Shuffle: the project swings out and tucks in behind, like the photos on the About page */
+.deck-window.under-shuffle { animation:deck-tuck var(--layer-ms) both; } .deck-window.back-shuffle { animation:deck-untuck var(--layer-ms) both; }
+@keyframes deck-tuck { 0% { z-index:53; translate:0 0; rotate:0deg; scale:1; animation-timing-function:cubic-bezier(.5,0,.5,1); } 49.9% { z-index:53; } 50% { z-index:49; translate:52% -2%; rotate:7deg; scale:.95; animation-timing-function:cubic-bezier(.5,0,.2,1); } 100% { z-index:49; translate:0 0; rotate:-1.8deg; scale:.985; } }
+@keyframes deck-untuck { 0% { z-index:49; translate:0 0; rotate:-1.8deg; scale:.985; animation-timing-function:cubic-bezier(.5,0,.5,1); } 49.9% { z-index:49; } 50% { z-index:53; translate:52% -2%; rotate:7deg; scale:.95; animation-timing-function:cubic-bezier(.5,0,.2,1); } 100% { z-index:53; translate:0 0; rotate:0deg; scale:1; } }
+.deck-layer.is-shuffle { transform-origin:center; animation:deck-settle var(--layer-ms) var(--deck-ease) both; }
+@keyframes deck-settle { from { transform:rotate(1.8deg) scale(.96); } 45% { transform:rotate(1.8deg) scale(.96); } to { transform:none; } }
+.deck-layer.is-shuffle.is-leaving-exit { animation:deck-unsettle var(--layer-ms) var(--deck-ease) both; }
+@keyframes deck-unsettle { to { transform:rotate(1.8deg) scale(.96); } }
 
-/* 3. Turn over: the project is one side of the card and About or Contact is the other */
-.deck-window:not(.deck-layer,.deck-drawer,.is-closing) { transition:transform calc(var(--layer-ms) / 2) cubic-bezier(.2,.6,.4,1) calc(var(--layer-ms) / 2),visibility 0s calc(var(--layer-ms) / 2); }
-.deck-stage[data-turning=true] .deck-window { transition:none; }
-.deck-window.is-turned:not(.is-closing) { transform:perspective(2200px) rotateY(90deg); visibility:hidden; transition:transform calc(var(--layer-ms) / 2) cubic-bezier(.6,0,.8,.4),visibility 0s calc(var(--layer-ms) / 2); }
-.deck-layer.is-flip { animation:deck-turn-in calc(var(--layer-ms) / 2) cubic-bezier(.2,.6,.4,1) calc(var(--layer-ms) / 2) both; }
-.deck-layer.is-flip.is-leaving { animation:deck-turn-out calc(var(--layer-ms) / 2) cubic-bezier(.6,0,.8,.4) both; }
-@keyframes deck-turn-in { from { transform:perspective(2200px) rotateY(-90deg); } to { transform:perspective(2200px) rotateY(0deg); } }
-@keyframes deck-turn-out { from { transform:perspective(2200px) rotateY(0deg); } to { transform:perspective(2200px) rotateY(-90deg); } }
+/* 9. Curtain: two halves in the project's colour close over it, and open on the other page */
+.deck-doors { position:absolute; z-index:54; left:0; top:var(--window-top); width:100%; height:var(--window-h); overflow:hidden; border-radius:8px; pointer-events:none; }
+.deck-doors i { position:absolute; top:0; bottom:0; width:50.2%; left:0; background:repeating-linear-gradient(90deg, #00000038 0 2px, transparent 26px 34px, #00000038 62px),var(--project-color); animation:deck-door-left var(--layer-ms) both; }
+.deck-doors i + i { left:auto; right:0; animation-name:deck-door-right; }
+@keyframes deck-door-left { 0% { transform:translateX(-101%); animation-timing-function:cubic-bezier(.5,0,.2,1); } 45%,55% { transform:none; animation-timing-function:cubic-bezier(.6,0,.3,1); } 100% { transform:translateX(-101%); } }
+@keyframes deck-door-right { 0% { transform:translateX(101%); animation-timing-function:cubic-bezier(.5,0,.2,1); } 45%,55% { transform:none; animation-timing-function:cubic-bezier(.6,0,.3,1); } 100% { transform:translateX(101%); } }
+.deck-layer.is-curtain { animation:deck-appear var(--layer-ms) both; } .deck-layer.is-curtain.is-leaving-exit { animation:deck-vanish var(--layer-ms) both; }
+@keyframes deck-appear { 0%,49.9% { visibility:hidden; } 50%,100% { visibility:visible; } }
+@keyframes deck-vanish { 0%,49.9% { visibility:visible; } 50%,100% { visibility:hidden; } }
+
+/* 10. Roll down */
+.deck-layer.is-roll { container-type:size; --roll-min:calc(var(--deck-bar-h) + 48px); animation:deck-roll-down var(--layer-ms) var(--deck-ease) both; }
+.deck-layer.is-roll.is-leaving { animation:deck-roll-up var(--layer-ms) var(--deck-ease) both; }
+@keyframes deck-roll-down { from { clip-path:inset(0 0 calc(100% - var(--roll-min)) 0 round 8px); } to { clip-path:inset(0 0 0 0 round 8px); } }
+@keyframes deck-roll-up { from { clip-path:inset(0 0 0 0 round 8px); } to { clip-path:inset(0 0 calc(100% - var(--roll-min)) 0 round 8px); } }
+.portfolio-deck .deck-roll-bar { flex:none; width:100%; height:48px; gap:8px; border-radius:0; background:linear-gradient(#ffffff30, transparent 35%, #00000040),var(--deck-page) !important; color:var(--deck-page-ink) !important; font-size:var(--deck-type-m); font-weight:600; animation:deck-bar-down var(--layer-ms) var(--deck-ease) both; }
+.deck-roll-bar svg { transition:translate 250ms var(--deck-ease); } .deck-roll-bar:hover svg { translate:0 -3px; }
+.is-leaving .deck-roll-bar { animation-name:deck-bar-up; }
+@keyframes deck-bar-down { from { transform:translateY(calc(-100cqh + var(--roll-min))); } to { transform:none; } }
+@keyframes deck-bar-up { from { transform:none; } to { transform:translateY(calc(-100cqh + var(--roll-min))); } }
+
+.portfolio-deck .deck-pager-back { gap:9px; font-size:var(--deck-type-m); font-weight:600; }
 
 /* The compare panel */
 .portfolio-deck > :is(.deck-options,.deck-options-open) { position:fixed; z-index:95; right:16px; bottom:16px; border:1px dashed var(--deck-muted); background:#000000e6; }
-.portfolio-deck > .deck-options { width:264px; padding:12px; border-radius:12px; display:grid; gap:3px; }
+.portfolio-deck > .deck-options { width:250px; padding:12px; border-radius:12px; display:grid; gap:3px; }
 .deck-options h2 { margin:6px 8px 4px; font-size:var(--deck-type-s); font-weight:600; color:var(--deck-muted); letter-spacing:0; }
-.portfolio-deck .deck-options button { justify-content:flex-start; height:34px; padding:0 8px; gap:10px; font-size:var(--deck-type-s); }
+.portfolio-deck .deck-options button { justify-content:flex-start; height:30px; padding:0 8px; gap:10px; font-size:var(--deck-type-s); }
 .portfolio-deck .deck-options button[aria-pressed=true] { background:var(--deck-text); color:#000; }
 .deck-options b { width:14px; text-align:center; }
 .portfolio-deck .deck-options .deck-options-hide { position:absolute; right:6px; top:8px; width:32px; justify-content:center; padding:0; }
 .portfolio-deck > .deck-options-open { height:40px; border-radius:999px; font-size:var(--deck-type-s); }
 
+.deck-options p { margin:6px 8px 0; font-size:var(--deck-type-s); line-height:1.4; color:var(--deck-text); }
+.portfolio-deck .deck-options b { width:20px; }
+
 @media(max-width:760px) {
   .portfolio-deck > .deck-options-open { bottom:auto; top:58%; right:8px; }
-  .portfolio-deck .deck-brand:has(.deck-links-top) { gap:10px 8px; }
-  .deck-brand .deck-links-top { margin-left:auto; gap:6px; } .portfolio-deck .deck-links-top a { height:36px; padding:0 10px; } .deck-links-top .deck-badge { display:none; }
-  .deck-brand .deck-me { margin-left:auto; }
-  .deck-brand .deck-link-label { flex:none; order:0; }
-  .deck-pager-back span { max-width:120px; }
+  .deck-layer-exit:not(.is-back) span { display:none; }
+  .deck-layer.is-strip { --strip:46px; } .deck-peek.is-strip { width:46px; }
+  .portfolio-deck > .deck-popup { width:94%; height:86%; }
+  .portfolio-deck .deck-card-header .deck-tab:not(.deck-embedded *) { padding:0 11px; } .deck-tabs.deck-card-header { padding:0 4px; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .deck-layer,.portfolio-deck > .deck-drawer,.portfolio-deck > .deck-scrim,.deck-me-card { animation:none !important; }
-  .deck-window,.deck-window.is-turned { transition:none !important; }
+  .deck-layer,.deck-window,.portfolio-deck > :is(.deck-popup,.deck-scrim),.deck-roll-bar,.deck-peek { animation:none !important; transition:none !important; }
+  .deck-doors { display:none; }
 }
