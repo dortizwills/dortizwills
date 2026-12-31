@@ -11,7 +11,7 @@ import {
 } from './deckModel';
 import { caseStudyContent, pageContent } from './deckContent';
 import { DeckWheel, type DeckWheelHandle } from './DeckWheel';
-import { cardPose, wheelCopies, type DeckMotion } from './deckWheel';
+import { cardPose, spacings, wheelCopies, type DeckMotion, type SpacingName } from './deckWheel';
 import { useDeckWheel } from './useDeckWheel';
 import { fanAngle, mix, PAGE_TURN } from './deckMotion';
 import { useDeckIntro } from './useDeckIntro';
@@ -120,7 +120,11 @@ export default function DeckHome() {
   // ---- Card moves: the wheel and the cards share one position, painted straight to the DOM on each frame.
   const wheelRef = useRef<DeckWheelHandle>(null);
   /** The wheel's places in order. A short filter goes round more than once, so the wheel is always full. */
-  const places = useMemo(() => Array.from({ length: wheelCopies(deckCards.length) }, (_, copy) => deckCards.map((card, index) => ({ card, index, key: `${card.path}#${copy}` }))).flat(), [deckCards]);
+  const [spacingName, setSpacingName] = useState<SpacingName>('closer');
+  const spacing = spacings[spacingName];
+  /** Review switch, only at /?compare, until Danny picks a spacing. */
+  const [comparing] = useState(() => new URLSearchParams(location.search).has('compare'));
+  const places = useMemo(() => Array.from({ length: wheelCopies(deckCards.length, spacing) }, (_, copy) => deckCards.map((card, index) => ({ card, index, key: `${card.path}#${copy}` }))).flat(), [deckCards, spacing]);
   const lastPaint = useRef<{ motion: DeckMotion; landed: boolean } | null>(null);
   /** How far the fan is open: 0 is a closed stack, 1 is the full wheel. */
   const fanOpen = useRef(1);
@@ -139,7 +143,7 @@ export default function DeckHome() {
     // Landing starts the View project button's jiggle, and lets cards pop up on hover again.
     stage.dataset.landed = String(landed);
     stage.querySelectorAll<HTMLElement>('.deck-ring .deck-card').forEach((element, slot) => {
-      const { angle, scale, layer, visible } = cardPose(slot, cards, places.length);
+      const { angle, scale, layer, visible } = cardPose(slot, cards, places.length, spacing);
       element.style.setProperty('--deck-angle', `${fanAngle(angle, fanOpen.current).toFixed(3)}deg`);
       element.style.setProperty('--deck-scale', scale.toFixed(4));
       element.style.zIndex = String(layer);
@@ -157,11 +161,14 @@ export default function DeckHome() {
   // ---- Loading: the wheel opens like a fan, then the nav arrives.
   const intro = useDeckIntro({ stageRef, plays: initialRoute.view === 'deck' && !reducedMotion(), onFan: setFan });
   const measurePage = usePageMove({
-    stageRef, path: selectedPath, expanded, closing, startsOpen: initialRoute.view !== 'deck', instant: reducedMotion,
+    stageRef, radius: spacing.radius, path: selectedPath, expanded, closing, startsOpen: initialRoute.view !== 'deck', instant: reducedMotion,
     onProgress: progress => setFan(mix(1, FAN_BEHIND_PAGE, progress)),
     onOpened: () => setOpening(false),
     onClosed: () => { setView('deck'); setSheets([]); setClosing(false); setOpening(false); },
   });
+  // A new spacing moves every card, so paint them again where they are.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => { if (lastPaint.current) paintDeck(lastPaint.current.motion, lastPaint.current.landed); }, [spacing]);
   /** Every way of opening a page from the deck starts here, while the deck is still on screen to measure. */
   const startOpening = (cardPath: string) => {
     if (closing) setClosing(false);
@@ -326,7 +333,7 @@ export default function DeckHome() {
   };
 
   /** Clicking anywhere outside the window, pager and navigation closes the window. */
-  const isOutside = (target: EventTarget | null) => target instanceof Element && !target.closest('.deck-window,.deck-pager,.deck-sidebar,.deck-brand a,.deck-brand button');
+  const isOutside = (target: EventTarget | null) => target instanceof Element && !target.closest('.deck-window,.deck-pager,.deck-sidebar,.deck-brand a,.deck-brand button,.spacing-compare');
   const onRootPointerDown = (event: MouseEvent) => { pointerDownOutside.current = event.button === 0 && isOutside(event.target); };
   const onRootClick = (event: MouseEvent) => {
     if (expanded && pointerDownOutside.current && isOutside(event.target)) close();
@@ -503,10 +510,10 @@ export default function DeckHome() {
   };
 
   return (
-    <main className="portfolio-deck" style={{ ...paletteVars(deckPalette), '--deck-zoom-ms': `${PAGE_TURN.ms}ms`, '--deck-move': `cubic-bezier(${PAGE_TURN.curve.join(',')})` } as CSSProperties}
+    <main className="portfolio-deck" style={{ ...paletteVars(deckPalette), '--deck-zoom-ms': `${PAGE_TURN.ms}ms`, '--ring-k': spacing.radius, '--card-size': spacing.size, '--deck-move': `cubic-bezier(${PAGE_TURN.curve.join(',')})` } as CSSProperties}
       data-intro={intro.phase} onMouseDown={onRootPointerDown} onClick={onRootClick}>
       <DeckBackdrop palette={deckPalette} moving={moving} />
-      <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span>
+      <header className="deck-brand"><Link to="/">Danny Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span>
         <Button variant="ghost" className="deck-motion" aria-label={moving ? 'Pause background motion' : 'Play background motion'} title={moving ? 'Pause background motion' : 'Play background motion'} onClick={toggleMotion}>{moving ? <Pause /> : <Play />}</Button>
       </header>
       <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''} ${shifting ? 'is-shifting' : ''} ${expanded && !closing ? 'has-page' : ''}`}>
@@ -557,7 +564,7 @@ export default function DeckHome() {
                           {card.image ? <img src={card.image} alt="" loading="lazy" decoding="async" /> : <Mail aria-hidden="true" />}
                           <p>{card.description}</p>
                         </div>
-                      : <img src={card.image} alt={card.title} loading={behind < 3 ? 'eager' : 'lazy'} decoding="async" draggable={false} />}
+                      : <img src={card.image} alt={card.title} loading={behind <= 3 ? 'eager' : 'lazy'} decoding="async" draggable={false} />}
                   </div>
                   <div className="deck-card-caption">
                     {isFront ? <h1>{card.title}</h1> : <h2>{card.title}</h2>}
@@ -599,6 +606,10 @@ export default function DeckHome() {
           </nav>}
         </section>
       </div>
+      {comparing && !expanded && <div className="spacing-compare" role="group" aria-label="Compare card spacing">
+        <Button variant="ghost" aria-pressed={spacingName === 'closer'} onClick={() => setSpacingName('closer')}>A. 30% closer</Button>
+        <Button variant="ghost" aria-pressed={spacingName === 'smaller'} onClick={() => setSpacingName('smaller')}>B. 30% closer, smaller cards</Button>
+      </div>}
     </main>
   );
 }

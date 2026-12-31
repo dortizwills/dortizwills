@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, cardAt, cardPose, catchTicks, hasLanded, isResting, nearestTurn, restAt, settleDrag, settlePull, settleScroll, wheelCopies, type DeckMotion } from './deckWheel';
+import { advance, cardAt, cardPose, catchTicks, hasLanded, isResting, nearestTurn, restAt, settleDrag, settlePull, settleScroll, spacings, wheelCopies, type DeckMotion } from './deckWheel';
 
 const run = (from: number, target: number, seconds: number, each?: (motion: DeckMotion) => void) => {
   let motion = restAt(from);
@@ -18,26 +18,26 @@ describe('wheel position', () => {
   });
 });
 
-describe('cards round the wheel', () => {
+describe.each(Object.entries(spacings))('cards round the wheel (%s)', (_, spacing) => {
   it('puts the chosen card upright at the top with its neighbours leaning away on both sides', () => {
-    const [left, top, right] = [16, 0, 1].map(slot => cardPose(slot, 0, 17));
+    const [left, top, right] = [16, 0, 1].map(slot => cardPose(slot, 0, 17, spacing));
     expect(top).toMatchObject({ angle: 0, scale: 1, visible: true });
     expect(left.angle).toBe(-right.angle);
     expect(top.layer).toBeGreaterThan(right.layer);
   });
   it('has no start or end: cards only swap sides out of sight, in small filters too', () => {
     for (const count of [1, 2, 5, 8, 17]) {
-      const total = count * wheelCopies(count);
+      const total = count * wheelCopies(count, spacing);
       for (let slot = 0; slot < total; slot++) {
-        let last = cardPose(slot, 0, total);
+        let last = cardPose(slot, 0, total, spacing);
         for (let position = 0.05; position < total; position += 0.05) {
-          const now = cardPose(slot, position, total);
+          const now = cardPose(slot, position, total, spacing);
           if (Math.abs(now.angle - last.angle) > 10) expect(now.visible || last.visible).toBe(false);
           last = now;
         }
       }
-      const shown = Array.from({ length: total }, (_, slot) => cardPose(slot, 0, total)).filter(pose => pose.visible);
-      expect(shown.length).toBe(7);
+      const shown = Array.from({ length: total }, (_, slot) => cardPose(slot, 0, total, spacing)).filter(pose => pose.visible);
+      expect(shown.length).toBe(2 * Math.floor(spacing.inView) + 1);
     }
   });
 });

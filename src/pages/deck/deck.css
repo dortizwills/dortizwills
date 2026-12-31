@@ -15,6 +15,8 @@
   --deck-type-l: calc(16px / var(--site-scale, .8));
   --deck-type-xl: calc(24px / var(--site-scale, .8));
   --deck-bar-h: 46px;
+  /* The nav and the open page share their corners. */
+  --deck-radius: 12px;
   --deck-shadow: 0 28px 65px #000000cc;
   /* Motion: slow, eased in and out. DeckHome.tsx mirrors these durations. */
   --deck-ease: cubic-bezier(.45,0,.25,1);
@@ -79,7 +81,7 @@
 .deck-filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
 .portfolio-deck .deck-filter { border:1px solid var(--deck-glass-edge); background:var(--deck-glass); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border-radius:6px; height:36px; padding:0 10px; font-size:var(--deck-type-s); }
 .portfolio-deck .deck-filter[aria-pressed=true] { background:var(--deck-text); color:var(--deck-bg); }
-.deck-nav { background:var(--deck-glass); border:1px solid var(--deck-glass-edge); border-radius:12px; padding:8px; box-shadow:var(--deck-shadow),inset 0 1px 0 var(--deck-glass-shine);
+.deck-nav { background:var(--deck-glass); border:1px solid var(--deck-glass-edge); border-radius:var(--deck-radius); padding:8px; box-shadow:var(--deck-shadow),inset 0 1px 0 var(--deck-glass-shine);
   -webkit-backdrop-filter:blur(34px); backdrop-filter:blur(34px);
   background-image:linear-gradient(160deg, var(--deck-glass-shine), transparent 45%); }
 .portfolio-deck .deck-collapse { width:100%; justify-content:flex-start; font-size:var(--deck-type-m); height:42px; padding:0 10px; }
@@ -156,11 +158,11 @@
   /* On tall screens the cards stop growing at --deck-cap and sit in the middle of the space. */
   --deck-cap:780px; --cards-h:min(100cqh, var(--deck-cap)); --cards-top:calc((100cqh + 50px - var(--cards-h)) / 2);
   --card-ratio:.68; --card-max:62cqw; --card-head:44px;
-  --card-w:min(var(--card-max), calc((var(--cards-h) - var(--wheel-room) - var(--card-head)) / var(--card-ratio)));
+  --card-w:calc(max(var(--smallest-card, 0), var(--card-size, 1)) * min(var(--card-max), calc((var(--cards-h) - var(--wheel-room) - var(--card-head)) / var(--card-ratio))));
   --card-h:calc(var(--card-w) * var(--card-ratio));
   --card-left:calc((100cqw - var(--card-w)) / 2);
   --card-top:calc(var(--cards-top) + var(--card-head) + (var(--cards-h) - var(--wheel-room) - var(--card-head) - var(--card-h)) * .25);
-  --ring-r:calc(var(--card-w) * 1.6); /* usePageMove.ts uses the same 1.6 */
+  --ring-r:calc(var(--card-w) * var(--ring-k, 1.6));
   --wheel-top:calc(var(--card-top) + var(--card-h) + 26px); --wheel-h:64px;
   position:relative; z-index:0; min-width:0; align-self:start; container-type:size; height:var(--stage-h);
   transition:--wheel-room var(--deck-zoom-ms) var(--deck-move),--window-top var(--deck-zoom-ms) var(--deck-move);
@@ -206,7 +208,7 @@
 .deck-view:hover svg { translate:3px 0; }
 .deck-stage[data-landed=true] .deck-view { animation:deck-jiggle 900ms ease-in-out 120ms; }
 @keyframes deck-jiggle { 0%,100% { transform:none; } 12% { transform:rotate(-5deg) scale(1.06); } 28% { transform:rotate(5deg) scale(1.08); } 44% { transform:rotate(-4deg) scale(1.06); } 60% { transform:rotate(3deg) scale(1.03); } 78% { transform:rotate(-1.5deg); } }
-.deck-card-caption h1,.deck-card-caption h2 { font-size:var(--card-title, clamp(var(--deck-type-l), 3.1cqw, var(--deck-type-xl))); line-height:1.2; font-weight:600; margin:0; letter-spacing:0; }
+.deck-card-caption h1,.deck-card-caption h2 { font-size:var(--card-title, clamp(var(--deck-type-l), 3.1cqw, calc(var(--deck-type-xl) * max(.8, var(--card-size, 1))))); line-height:1.2; font-weight:600; margin:0; letter-spacing:0; }
 .deck-open-preview { position:absolute; inset:var(--deck-bar-h) 0 0; }
 
 /* Description under the bar while the navigation is collapsed: it waits for the cards to settle, then takes 800ms to appear. */
@@ -233,7 +235,7 @@
 .deck-wheel[data-held=true] .deck-wheel-arrows { opacity:0; }
 
 /* Expanded window: grows out of the top card. */
-.deck-window { position:absolute; left:0; top:var(--window-top); width:100%; height:var(--window-h); z-index:50; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--deck-border); border-radius:8px; background:var(--deck-paper); box-shadow:var(--deck-shadow); transform-origin:center; }
+.deck-window { position:absolute; left:0; top:var(--window-top); width:100%; height:var(--window-h); z-index:50; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--deck-border); border-radius:var(--deck-radius); background:var(--deck-paper); box-shadow:var(--deck-shadow); transform-origin:center; }
 .deck-window.is-closing { pointer-events:none; }
 /* usePageMove's copy of the card face, carried between the card and the page. */
 .deck-ghost { z-index:51; margin:0; visibility:visible; pointer-events:none; }
@@ -286,7 +288,7 @@
 @media(max-width:760px) {
   .portfolio-deck { padding:20px; } .deck-brand { font-size:var(--deck-type-s); flex-wrap:wrap; gap:6px 16px; } .deck-brand span { order:3; flex:1 0 100%; margin:0; text-align:left; }
   .deck-layout { display:flex; flex-direction:column-reverse; align-items:stretch; margin-top:24px; gap:24px; min-height:0; }
-  .deck-stage { align-self:stretch; --window-top:0px; --cards-h:100cqh; --cards-top:0px; --card-max:76cqw; --card-ratio:1; --card-head:14px; --wheel-room:104px; height:min(500px, calc(76vw / var(--site-scale, .8) + 118px)); }
+  .deck-stage { align-self:stretch; --window-top:0px; --smallest-card:.88; --cards-h:100cqh; --cards-top:0px; --card-max:76cqw; --card-ratio:1; --card-head:14px; --wheel-room:104px; height:min(500px, calc(76vw / var(--site-scale, .8) + 118px)); }
   .is-collapsed .deck-stage:not([data-expanded=true]) { --wheel-room:240px; height:min(622px, calc(76vw / var(--site-scale, .8) + 238px)); }
   /* The cards going down either side fade out before they reach the navigation underneath. */
   .deck-ring { --fade:linear-gradient(#000 calc(var(--wheel-top) - 6px), transparent calc(var(--wheel-top) + 40px)); -webkit-mask-image:var(--fade); mask-image:var(--fade); inset:0 -20px; }
@@ -356,3 +358,8 @@
   [data-intro=nav] .deck-sidebar { animation:nav-rise 800ms var(--nav-out) both; }
   @keyframes nav-rise { from { opacity:0; translate:0 60px; } to { opacity:1; translate:0 0; } }
 }
+
+/* The spacing switch (?compare) */
+.portfolio-deck > .spacing-compare { position:fixed; z-index:80; right:20px; bottom:20px; display:flex; flex-wrap:wrap; gap:6px; padding:8px; border:1px solid var(--deck-border); border-radius:12px; background:color-mix(in srgb, var(--deck-surface) 94%, transparent); box-shadow:var(--deck-shadow); }
+.portfolio-deck .spacing-compare button { height:40px; padding:0 14px; border-radius:8px; font-size:var(--deck-type-m); }
+.portfolio-deck .spacing-compare button[aria-pressed=true] { background:var(--deck-text); color:var(--deck-bg); }

@@ -3,12 +3,24 @@
  * 1 the second, and it keeps counting as the wheel goes round, so 17 on a 17-card deck is the first card again.
  */
 
-/** Degrees round the wheel between one card and the next. */
-export const CARD_DEG = 30;
-/** Cards further round than this are off the screen. */
-const IN_VIEW = 3.2;
-/** Fewest cards that fill the wheel. A short filter repeats its cards round it, so the wheel never shows a gap or an end. */
-const FULL_WHEEL = 8;
+/** How the cards sit round the wheel. deck.css reads `radius` and `size` as --ring-k and --card-size. */
+export interface WheelSpacing {
+  /** Degrees between one card and the next. */
+  degrees: number;
+  /** The wheel's radius, in card widths. */
+  radius: number;
+  /** Card size, where 1 is as large as the page allows. */
+  size: number;
+  /** Cards further round than this are off the screen. */
+  inView: number;
+}
+export type SpacingName = 'closer' | 'smaller';
+export const spacings: Record<SpacingName, WheelSpacing> = {
+  /** 30% less space between cards than the first wheel, which had 30 degrees. */
+  closer: { degrees: 21, radius: 1.6, size: 1, inView: 4.6 },
+  /** Also 30% closer for their size, with smaller cards on a flatter wheel, so whole cards fit on both sides of the top one. */
+  smaller: { degrees: 13.5, radius: 2.6, size: 0.7, inView: 6.5 },
+};
 /** Cards on either side of the top one are this much smaller. */
 const SIDE_SHRINK = 0.2;
 /** Four tick marks between one project and the next on the bar, so five steps from project to project. */
@@ -31,8 +43,8 @@ export function nearestTurn(position: number, index: number, count: number): num
   return position + (ahead > count / 2 ? ahead - count : ahead);
 }
 
-/** How many times to repeat `count` cards so they go all the way round. */
-export const wheelCopies = (count: number) => (count ? Math.ceil(FULL_WHEEL / count) : 0);
+/** How many times to repeat `count` cards so a short filter still fills the wheel and never shows a gap or an end. */
+export const wheelCopies = (count: number, { inView }: WheelSpacing) => (count ? Math.ceil((2 * inView + 1) / count) : 0);
 
 export interface CardPose {
   /** Degrees round the wheel: 0 is the top, positive is to the right. */
@@ -44,10 +56,10 @@ export interface CardPose {
 }
 const smooth = (value: number) => { const x = Math.min(1, Math.max(0, value)); return x * x * (3 - 2 * x); };
 /** Where place `slot` of a wheel with `total` places sits, for a wheel position. */
-export function cardPose(slot: number, position: number, total: number): CardPose {
+export function cardPose(slot: number, position: number, total: number, { degrees, inView }: WheelSpacing): CardPose {
   const offset = mod(slot - position + total / 2, total) - total / 2;
   const away = Math.abs(offset);
-  return { angle: offset * CARD_DEG, scale: 1 - SIDE_SHRINK * smooth(away), layer: 30 - Math.round(away * 2), visible: away < IN_VIEW };
+  return { angle: offset * degrees, scale: 1 - SIDE_SHRINK * smooth(away), layer: 30 - Math.round(away * 2), visible: away < inView };
 }
 
 /** Critically damped spring: eases in and out, never overshoots, and takes a new target mid-move without a jolt. */

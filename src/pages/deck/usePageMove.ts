@@ -3,11 +3,11 @@ import { bezier, fitInto, mix, mixRect, PAGE_TURN, smoothBetween, type Rect } fr
 
 /** A slow frame (a case study mounting) holds the motion back instead of making it skip ahead. */
 const LONGEST_FRAME_MS = 34;
-/** The wheel's radius in card widths, as --ring-r in deck.css. */
-const RING_RADIUS = 1.6;
 
 interface Options {
   stageRef: RefObject<HTMLElement>;
+  /** The wheel's radius in card widths. */
+  radius: number;
   /** The card a page opens from and returns to. */
   path: string;
   expanded: boolean;
@@ -20,6 +20,9 @@ interface Options {
   onOpened: () => void;
   onClosed: () => void;
 }
+
+/** The open page's corners, as --deck-radius in deck.css. */
+const PAGE_RADIUS = 12;
 
 const zoomOf = (stage: HTMLElement) => stage.getBoundingClientRect().width / stage.offsetWidth || 1;
 /** Where the stage is in the browser window, in the same (zoomed) CSS px as everything inside it. */
@@ -55,14 +58,14 @@ function freeCards(stage: HTMLElement) {
  * Moves an open page to and from the deck. The layout changes once, up front, and only transforms and opacity change after
  * that, so nothing re-wraps along the way. It can turn round halfway: closing a page that is still opening starts from where it is.
  */
-export function usePageMove({ stageRef, path, expanded, closing, startsOpen, instant, onProgress, onOpened, onClosed }: Options) {
+export function usePageMove({ stageRef, radius, path, expanded, closing, startsOpen, instant, onProgress, onOpened, onClosed }: Options) {
   const progress = useRef(startsOpen ? 1 : 0);
   const goal = useRef(startsOpen ? 1 : 0);
   const frame = useRef(0);
   const rects = useRef<{ card: Rect | null; page: Rect | null; bar: { x: number; y: number } | null }>({ card: null, page: null, bar: null });
   const ghost = useRef<HTMLElement | null>(null);
-  const latest = useRef({ onProgress, onOpened, onClosed });
-  latest.current = { onProgress, onOpened, onClosed };
+  const latest = useRef({ radius, onProgress, onOpened, onClosed });
+  latest.current = { radius, onProgress, onOpened, onClosed };
 
   /** A copy of the card's face: the other side of the page as it turns over. */
   const takeGhost = (stage: HTMLElement, cardPath: string) => {
@@ -105,7 +108,7 @@ export function usePageMove({ stageRef, path, expanded, closing, startsOpen, ins
     const { card, bar: barAt } = rects.current;
     if (!ring || !card) return;
     const { x, y } = originOf(stage);
-    const values = [card.w, card.h, card.x - x, card.y - y, card.w * RING_RADIUS].map(value => `${value}px`);
+    const values = [card.w, card.h, card.x - x, card.y - y, card.w * latest.current.radius].map(value => `${value}px`);
     [...values, ghost.current?.querySelector<HTMLElement>('h1,h2')?.style.fontSize ?? ''].forEach((value, i) => ring.style.setProperty(HELD[i], value));
     const bar = stage.querySelector<HTMLElement>('.deck-wheel');
     if (bar && barAt) { bar.style.left = `${barAt.x - x}px`; bar.style.top = `${barAt.y - y}px`; }
@@ -119,7 +122,7 @@ export function usePageMove({ stageRef, path, expanded, closing, startsOpen, ins
     if (!stage || !page || !ring || !full || !card) return;
     const origin = originOf(stage);
     const rect = mixRect(card, full, p);
-    const radius = mix(10, 8, p);
+    const radius = mix(10, PAGE_RADIUS, p);
     const [left, top] = [`${rect.x - origin.x}px`, `${rect.y - origin.y}px`];
     /** Two sides of one card, turning about the upright line through its middle: the card's face, then the page. */
     const draw = (element: HTMLElement, width: number, height: number, degrees: number) => {
