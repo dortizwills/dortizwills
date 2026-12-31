@@ -26,7 +26,7 @@ const PAGE_RADIUS = 12;
 
 const zoomOf = (stage: HTMLElement) => stage.getBoundingClientRect().width / stage.offsetWidth || 1;
 /** Where the stage is in the browser window, in the same (zoomed) CSS px as everything inside it. */
-function originOf(stage: HTMLElement) {
+export function originOf(stage: HTMLElement) {
   const zoom = zoomOf(stage);
   const box = stage.getBoundingClientRect();
   return { x: box.left / zoom, y: box.top / zoom };
@@ -40,7 +40,7 @@ function cardRect(stage: HTMLElement, path: string): Rect | null {
   const { x, y } = originOf(stage);
   return { x: x + ring.offsetLeft + card.offsetLeft, y: y + ring.offsetTop + card.offsetTop, w: card.offsetWidth, h: card.offsetHeight };
 }
-function pageRect(stage: HTMLElement, page: HTMLElement): Rect {
+export function pageRect(stage: HTMLElement, page: HTMLElement): Rect {
   const { x, y } = originOf(stage);
   return { x: x + page.offsetLeft, y: y + page.offsetTop, w: page.offsetWidth, h: page.offsetHeight };
 }
