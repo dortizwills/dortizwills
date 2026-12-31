@@ -9,6 +9,7 @@ import {
   deckProjects, deckRouteFor, deckUrlFor, filterDeck, resolveDeckLink, stepDeck,
   type DeckFilter, type DeckRoute, type DeckPage, type DeckProject, type DeckView,
 } from './deckModel';
+import { useFilterRow } from './useFilterRow';
 import { caseStudyContent, pageContent } from './deckContent';
 import { DeckWheel, type DeckWheelHandle } from './DeckWheel';
 import { cardPose, spacings, wheelCopies, type DeckMotion, type SpacingName } from './deckWheel';
@@ -192,6 +193,8 @@ export default function DeckHome() {
     const gap = (from: number, to: number, low: number, high: number) => (from < low ? from - low : to > high ? to - high : 0) / scale;
     list.scrollBy({ left: gap(at.left, at.right, box.left, box.right), top: gap(at.top, at.bottom, box.top, box.bottom) });
   };
+
+  useFilterRow(filtersRef, filter);
 
   // ---- The open window lines up with the top of the nav, which sits below the filter row whenever that shows.
   useEffect(() => {
