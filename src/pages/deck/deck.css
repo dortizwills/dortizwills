@@ -72,8 +72,19 @@
 .portfolio-deck button:not(.deck-embedded *) { color:var(--deck-text); }
 .portfolio-deck button:not(.deck-embedded *):hover { background:var(--deck-hover); color:var(--deck-text); }
 .portfolio-deck button:not(.deck-embedded *):focus-visible { outline:2px solid var(--deck-text); outline-offset:3px; }
-.deck-filters { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
-.portfolio-deck .deck-filter { border:1px solid var(--deck-glass-edge); background:var(--deck-glass); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border-radius:6px; height:36px; padding:0 10px; font-size:var(--deck-type-s); }
+/* One row, always: the tags share out the nav's full width when they fit and scroll sideways when they don't.
+   data-more says which end has tags out of sight, and that end fades. */
+.deck-filters { display:flex; gap:6px; margin-bottom:16px; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none; --fade-l:0px; --fade-r:0px; }
+.deck-filters::-webkit-scrollbar { display:none; }
+.deck-filters[data-more=left],.deck-filters[data-more=both] { --fade-l:32px; }
+.deck-filters[data-more=right],.deck-filters[data-more=both] { --fade-r:32px; }
+.deck-filters[data-more] { --fade:linear-gradient(90deg, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent); -webkit-mask-image:var(--fade); mask-image:var(--fade); }
+/* The scrolling row would cut off a ring drawn outside the tag. */
+.portfolio-deck .deck-filter:focus-visible:not(.deck-embedded *) { outline-offset:-5px; }
+.portfolio-deck .deck-filter[aria-pressed=true]:focus-visible:not(.deck-embedded *) { outline-color:var(--deck-bg); }
+/* The chosen tag stays white under the pointer, so a click shows at once. */
+.portfolio-deck .deck-filter[aria-pressed=true]:hover { background:var(--deck-text); color:var(--deck-bg); }
+.portfolio-deck .deck-filter { border:1px solid var(--deck-glass-edge); background:var(--deck-glass); -webkit-backdrop-filter:blur(20px); backdrop-filter:blur(20px); border-radius:var(--deck-radius, 12px); flex:1 0 auto; height:36px; padding:0 10px; font-size:var(--deck-type-s); }
 .portfolio-deck .deck-filter[aria-pressed=true] { background:var(--deck-text); color:var(--deck-bg); }
 .deck-nav { background:var(--deck-glass); border:1px solid var(--deck-glass-edge); border-radius:12px; padding:8px; box-shadow:var(--deck-shadow),inset 0 1px 0 var(--deck-glass-shine);
   -webkit-backdrop-filter:blur(34px); backdrop-filter:blur(34px);
@@ -259,7 +270,9 @@
   .deck-ring { --fade:linear-gradient(#000 calc(var(--wheel-top) - 6px), transparent calc(var(--wheel-top) + 40px)); -webkit-mask-image:var(--fade); mask-image:var(--fade); inset:0 -20px; }
   .deck-card { left:calc(var(--card-left) + 20px); }
   .deck-card-caption { padding:12px 14px; flex-direction:column; align-items:flex-start; } .deck-card-caption h1,.deck-card-caption h2 { font-size:calc(20px / var(--site-scale, .8)); }
-  .deck-sidebar { position:static; height:auto; display:block; } .deck-project-list { --list-max:320px; max-height:calc(var(--list-max) + var(--hint)); } .deck-layout.is-collapsed { gap:20px; }
+  /* The tags run off the edge of the screen itself, past the page's 20px margin, so they need no fade. */
+  .deck-filters { margin-inline:-20px; padding-inline:20px; scroll-padding-inline:20px; } .deck-filters[data-more] { -webkit-mask-image:none; mask-image:none; }
+  .deck-sidebar { position:static; align-self:stretch; height:auto; display:block; } .deck-project-list { --list-max:320px; max-height:calc(var(--list-max) + var(--hint)); } .deck-layout.is-collapsed { gap:20px; }
   .is-collapsed .deck-sidebar { align-self:stretch; } .is-collapsed .deck-nav { display:flex; align-items:center; } .is-collapsed .deck-list-wrap { flex:1; min-width:0; display:flex; } .is-collapsed .deck-project-list { display:flex; flex:1; overflow-x:auto; } .is-collapsed .deck-nav-item { width:44px; flex:0 0 44px; } .is-collapsed .deck-collapse { width:36px; flex:0 0 36px; } .is-collapsed .deck-nav-footer { display:flex; margin:0; padding:0; border-top:0; border-left:1px solid var(--deck-border); } .is-collapsed .deck-nav-footer a { width:32px; }
   .deck-stage.is-expanded,.deck-stage[data-expanded=true] { height:max(520px, calc(100dvh / var(--site-scale, .8) - 200px)); }
   .portfolio-deck .deck-pager-step { height:44px; } .portfolio-deck .deck-pager-home { width:50px; height:50px; }
@@ -271,7 +284,7 @@
   .deck-layout,.deck-layout.is-collapsed { display:flex; flex-direction:column; align-items:stretch; gap:12px; margin:12px 0 0; width:100%; max-width:none; flex:1; min-height:0; }
   .deck-sidebar { position:static; align-self:stretch; height:auto; flex-direction:row; align-items:center; gap:10px; }
   .deck-sidebar .deck-nav,.deck-sidebar.hint-up .deck-nav,.is-collapsed .deck-sidebar.hint-up .deck-nav,.deck-sidebar.hint-up .deck-filters { margin:0; }
-  .deck-filters { margin:0; flex-wrap:nowrap; flex:0 0 auto; }
+  .deck-filters { margin:0; flex:0 0 auto; }
   .is-collapsed .deck-filters { display:none; }
   .deck-nav { flex:1; min-width:0; display:flex; align-items:center; padding:4px; }
   .portfolio-deck .deck-collapse { display:none; }
