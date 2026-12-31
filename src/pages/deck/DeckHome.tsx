@@ -11,7 +11,7 @@ import {
 } from './deckModel';
 import { caseStudyContent, pageContent } from './deckContent';
 import { DeckWheel, type DeckWheelHandle } from './DeckWheel';
-import { cardPose, type DeckMotion } from './deckWheel';
+import { cardPose, wheelCopies, type DeckMotion } from './deckWheel';
 import { useDeckWheel } from './useDeckWheel';
 import './deck.css';
 
@@ -33,7 +33,7 @@ const AIM_MS = 260;
 const PAGE_SCROLL_PX = 60;
 /** A touch counts as a swipe after moving this far sideways; this share of the cards' width then turns one card. */
 const SWIPE_PX = 10;
-const SWIPE_CARD = 0.4;
+const SWIPE_CARD = 0.6;
 /** Scrolling up this far past the top of an open case study (in a gesture that began at the top) returns to the deck. */
 const CLOSE_OVERSCROLL_PX = 160;
 
@@ -55,6 +55,7 @@ const targetKey = (target: WindowTarget) => (target.view === 'project' ? target.
 type DeckCard = (DeckProject & { page?: undefined }) | {
   page: DeckPage; category: 'page'; path: string; title: string; meta: string; description: string; image?: string;
 };
+const viewLabel = (card: DeckCard) => (card.page === 'about' ? 'Read more' : card.page === 'contact' ? 'Say hello' : 'View project');
 const pageCards: DeckCard[] = (['about', 'contact'] as const).map(page => {
   const { title, path, meta, description, image } = pageContent[page];
   return { page, category: 'page', path, title, meta, description, image };
@@ -108,14 +109,21 @@ export default function DeckHome() {
 
   // ---- Card moves: the wheel and the cards share one position, painted straight to the DOM on each frame.
   const wheelRef = useRef<DeckWheelHandle>(null);
-  const paintDeck = ({ wheel, cards, shown }: DeckMotion) => {
+  /** The wheel's places in order. A short filter goes round more than once, so the wheel is always full. */
+  const places = useMemo(() => Array.from({ length: wheelCopies(deckCards.length) }, (_, copy) => deckCards.map((card, index) => ({ card, index, key: `${card.path}#${copy}` }))).flat(), [deckCards]);
+  const paintDeck = ({ wheel, cards, shown }: DeckMotion, landed: boolean) => {
     wheelRef.current?.paint(wheel);
-    stageRef.current?.querySelectorAll<HTMLElement>(':scope > .deck-card').forEach((element, index) => {
-      const { slot, opacity } = cardPose(index, cards, deckCards.length);
-      element.style.setProperty('--deck-index', slot.toFixed(4));
-      element.style.setProperty('--deck-shown', (opacity * shown).toFixed(3));
-      element.style.zIndex = String(30 - Math.round(slot));
-      element.classList.toggle('is-hidden', opacity * shown < 0.02);
+    const stage = stageRef.current;
+    if (!stage) return;
+    stage.style.setProperty('--deck-shown', shown.toFixed(3));
+    // Landing starts the View project button's jiggle, and lets cards pop up on hover again.
+    stage.dataset.landed = String(landed);
+    stage.querySelectorAll<HTMLElement>('.deck-card').forEach((element, slot) => {
+      const { angle, scale, layer, visible } = cardPose(slot, cards, places.length);
+      element.style.setProperty('--deck-angle', `${angle.toFixed(3)}deg`);
+      element.style.setProperty('--deck-scale', scale.toFixed(4));
+      element.style.zIndex = String(layer);
+      element.style.visibility = visible ? 'visible' : 'hidden';
     });
   };
   const wheel = useDeckWheel({
@@ -477,28 +485,36 @@ export default function DeckHome() {
         </aside>
         <section ref={stageRef} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
           data-active-path={front?.path} data-selected-path={selectedPath} data-expanded={expanded} data-view={view}>
-          {/* Always in deck order; paintDeck places each card along the stack. */}
-          {deckCards.map((project, index) => {
+          {/* Always in deck order; paintDeck places each card round the wheel. */}
+          <div className="deck-ring">
+          {places.map(({ card, index, key }) => {
             const isFront = index === frontIndex;
-            const behind = (index - frontIndex + deckCards.length) % deckCards.length;
-            return <article key={project.path}
-              className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''}`} aria-hidden={!isFront || expanded} data-project-path={project.path}
-              onClick={!isFront && !expanded ? () => { if (!suppressClick.current) setSelectedPath(project.path); } : undefined}>
-              <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{project.meta}</span></div>
-              <div className="deck-card-body">
-                <div className={`deck-art ${project.page ? `deck-art-${project.page}` : ''}`}>
-                  {project.page
-                    ? <div className="deck-page-face">
-                        {project.image ? <img src={project.image} alt="" loading="lazy" decoding="async" /> : <Mail aria-hidden="true" />}
-                        <p>{project.description}</p>
-                      </div>
-                    : <img src={project.image} alt={project.title} loading={behind < 5 ? 'eager' : 'lazy'} decoding="async" />}
+            const behind = Math.min((index - frontIndex + deckCards.length) % deckCards.length, (frontIndex - index + deckCards.length) % deckCards.length);
+            return <article key={key}
+              className={`deck-card deck-${card.category} ${isFront ? 'is-front' : ''}`} aria-hidden={!isFront || expanded} data-project-path={card.path}
+              onClick={!isFront && !expanded ? () => { if (!suppressClick.current) setSelectedPath(card.path); } : undefined}>
+              <div className="deck-card-face">
+                <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{card.meta}</span></div>
+                <div className="deck-card-body">
+                  <div className={`deck-art ${card.page ? `deck-art-${card.page}` : ''}`}>
+                    {card.page
+                      ? <div className="deck-page-face">
+                          {card.image ? <img src={card.image} alt="" loading="lazy" decoding="async" /> : <Mail aria-hidden="true" />}
+                          <p>{card.description}</p>
+                        </div>
+                      : <img src={card.image} alt={card.title} loading={behind < 3 ? 'eager' : 'lazy'} decoding="async" draggable={false} />}
+                  </div>
+                  <div className="deck-card-caption">
+                    {isFront ? <h1>{card.title}</h1> : <h2>{card.title}</h2>}
+                    {!expanded && isFront && <Button variant="ghost" className="deck-view" aria-label={`${viewLabel(card)}: ${card.title}`} onClick={() => { if (!suppressClick.current) openCard(card); }}>{viewLabel(card)}<ArrowRight aria-hidden="true" /></Button>}
+                  </div>
                 </div>
-                <div className="deck-card-caption">{isFront ? <h1>{project.title}</h1> : <h2>{project.title}</h2>}</div>
+                {/* The whole card opens too; the View button is the one keyboards and screen readers use. */}
+                {!expanded && isFront && <div className="deck-open-preview" aria-hidden="true" onClick={() => { if (!suppressClick.current) openCard(card); }} />}
               </div>
-              {!expanded && isFront && <Button variant="ghost" className="deck-open-preview" aria-label={`Expand ${project.title}`} onClick={() => { if (!suppressClick.current) openCard(project); }} />}
             </article>;
           })}
+          </div>
           {collapsed && !expanded && front && <p className="deck-description" key={front.path}>{front.description}</p>}
           <DeckWheel ref={wheelRef} cards={deckCards} index={frontIndex} control={wheel} hidden={expanded} />
           {expanded && windowTarget && <article className={`deck-window ${page ? 'is-page' : `deck-${selected?.category ?? 'product'}`} ${closing ? 'is-closing' : ''}`} aria-label={windowTitle}>
