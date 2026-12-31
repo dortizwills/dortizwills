@@ -13,6 +13,10 @@ import { caseStudyContent, pageContent } from './deckContent';
 import { DeckWheel, type DeckWheelHandle } from './DeckWheel';
 import { cardPose, wheelCopies, type DeckMotion } from './deckWheel';
 import { useDeckWheel } from './useDeckWheel';
+import { fanAngle, mix, pageMoves, type NavEntrance, type PageMove } from './deckMotion';
+import { useDeckIntro } from './useDeckIntro';
+import { usePageMove } from './usePageMove';
+import { MotionCompare } from './MotionCompare';
 import './deck.css';
 
 const filters: { id: DeckFilter; label: string }[] = [
@@ -22,7 +26,6 @@ const filters: { id: DeckFilter; label: string }[] = [
 const projectPaths = deckProjects.map(project => project.path);
 
 /** Timings in ms; deck.css uses the same values. */
-const ZOOM_MS = 1100;
 const SLIDE_MS = 750;
 const HINT_MS = 900;
 /** A pause this long between wheel events starts a new gesture (trackpad momentum keeps one gesture going). */
@@ -34,6 +37,12 @@ const PAGE_SCROLL_PX = 60;
 /** A touch counts as a swipe after moving this far sideways; this share of the cards' width then turns one card. */
 const SWIPE_PX = 10;
 const SWIPE_CARD = 0.6;
+/** Space between the filter row and the nav, as in deck.css. */
+const FILTERS_GAP_PX = 16;
+/** How far the fan folds up behind an open page: 1 is not at all. */
+const FAN_BEHIND_PAGE = 0.45;
+/** The compare panel leaves a page open this long before it plays the way back. */
+const COMPARE_HOLD_MS = 1100;
 /** Scrolling up this far past the top of an open case study (in a gesture that began at the top) returns to the deck. */
 const CLOSE_OVERSCROLL_PX = 160;
 
@@ -73,6 +82,9 @@ export default function DeckHome() {
   const [selectedPath, setSelectedPath] = useState(initialRoute.view === 'project' ? initialRoute.path : deckProjects[0]?.path ?? '');
   const [view, setView] = useState<DeckView>(initialRoute.view);
   const [closing, setClosing] = useState(false);
+  /** A page is on its way open. While it opens or closes the layout has already changed, and only the page itself moves. */
+  const [opening, setOpening] = useState(false);
+  const shifting = opening || closing;
   const [collapsed, setCollapsed] = useState(initialRoute.view !== 'deck');
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [hint, setHint] = useState<'none' | 'down' | 'up'>('none');
@@ -112,16 +124,26 @@ export default function DeckHome() {
   const wheelRef = useRef<DeckWheelHandle>(null);
   /** The wheel's places in order. A short filter goes round more than once, so the wheel is always full. */
   const places = useMemo(() => Array.from({ length: wheelCopies(deckCards.length) }, (_, copy) => deckCards.map((card, index) => ({ card, index, key: `${card.path}#${copy}` }))).flat(), [deckCards]);
-  const paintDeck = ({ wheel, cards, shown }: DeckMotion, landed: boolean) => {
+  const lastPaint = useRef<{ motion: DeckMotion; landed: boolean } | null>(null);
+  /** How far the fan is open: 0 is a closed stack, 1 is the full wheel. */
+  const fanOpen = useRef(1);
+  const setFan = (open: number) => {
+    fanOpen.current = open;
+    if (lastPaint.current) paintDeck(lastPaint.current.motion, lastPaint.current.landed);
+  };
+  const paintDeck = (motion: DeckMotion, hasLanded: boolean) => {
+    lastPaint.current = { motion, landed: hasLanded };
+    const { wheel, cards, shown } = motion;
+    const landed = hasLanded && fanOpen.current >= 1;
     wheelRef.current?.paint(wheel);
     const stage = stageRef.current;
     if (!stage) return;
     stage.style.setProperty('--deck-shown', shown.toFixed(3));
     // Landing starts the View project button's jiggle, and lets cards pop up on hover again.
     stage.dataset.landed = String(landed);
-    stage.querySelectorAll<HTMLElement>('.deck-card').forEach((element, slot) => {
+    stage.querySelectorAll<HTMLElement>('.deck-ring .deck-card').forEach((element, slot) => {
       const { angle, scale, layer, visible } = cardPose(slot, cards, places.length);
-      element.style.setProperty('--deck-angle', `${angle.toFixed(3)}deg`);
+      element.style.setProperty('--deck-angle', `${fanAngle(angle, fanOpen.current).toFixed(3)}deg`);
       element.style.setProperty('--deck-scale', scale.toFixed(4));
       element.style.zIndex = String(layer);
       element.style.visibility = visible ? 'visible' : 'hidden';
@@ -135,6 +157,26 @@ export default function DeckHome() {
       revealInList(path);
     },
   });
+  // ---- Loading: the wheel opens like a fan, then the nav arrives. ?compare shows the options side by side.
+  const [comparing] = useState(() => new URLSearchParams(location.search).has('compare'));
+  const [entrance, setEntrance] = useState<NavEntrance>('unroll');
+  const [pageMove, setPageMove] = useState<PageMove>('turn');
+  const intro = useDeckIntro({ stageRef, entrance, plays: initialRoute.view === 'deck' && !reducedMotion(), onFan: setFan });
+  const measurePage = usePageMove({
+    stageRef, move: pageMove, path: selectedPath, expanded, closing, startsOpen: initialRoute.view !== 'deck', instant: reducedMotion,
+    onProgress: progress => setFan(mix(1, FAN_BEHIND_PAGE, progress)),
+    onOpened: () => setOpening(false),
+    onClosed: () => { setView('deck'); setSheets([]); setClosing(false); setOpening(false); },
+  });
+  /** Every way of opening a page from the deck starts here, while the deck is still on screen to measure. */
+  const startOpening = (cardPath: string) => {
+    if (closing) setClosing(false);
+    if (expanded) return;
+    intro.finish();
+    measurePage(cardPath);
+    setOpening(!reducedMotion());
+  };
+
   /** Scroll the nav list (only the list, never the page) so the card the wheel is on stays in view. */
   const revealInList = (path: string) => {
     const list = listRef.current;
@@ -152,7 +194,8 @@ export default function DeckHome() {
     const row = filtersRef.current;
     if (!row) return;
     const observer = new ResizeObserver(() => {
-      const height = row.offsetHeight ? row.offsetHeight + parseFloat(getComputedStyle(row).marginBottom) : 0;
+      // Its natural height, which stays the same while the row folds away.
+      const height = row.offsetParent ? row.scrollHeight + FILTERS_GAP_PX : 0;
       stageRef.current?.style.setProperty('--filters-h', `${height}px`);
     });
     observer.observe(row);
@@ -193,24 +236,24 @@ export default function DeckHome() {
   // ---- Actions
   const close = useCallback(() => {
     if (view === 'deck' || closing) return;
+    // About and Contact return to their own card, like every other page.
+    const cardPath = view === 'project' ? selectedPath : pageContent[view].path;
+    measurePage(cardPath);
+    setSelectedPath(cardPath);
     setCollapsed(false);
     if (reducedMotion()) { setView('deck'); setSheets([]); return; }
+    setOpening(false);
     setClosing(true);
-  }, [view, closing]);
-  useEffect(() => {
-    if (!closing) return;
-    const timer = window.setTimeout(() => { setView('deck'); setSheets([]); setClosing(false); }, ZOOM_MS);
-    return () => window.clearTimeout(timer);
-  }, [closing]);
-  const open = (path: string) => { setSelectedPath(path); setView('project'); setCollapsed(true); };
-  const openPage = (next: DeckPage) => { setView(next); setCollapsed(true); };
+  }, [view, closing, selectedPath, measurePage]);
+  const open = (path: string) => { startOpening(path); setSelectedPath(path); setView('project'); setCollapsed(true); };
+  const openPage = (next: DeckPage) => { startOpening(pageContent[next].path); if (!expanded) setSelectedPath(pageContent[next].path); setView(next); setCollapsed(true); };
   /** A card opens its project, or its page for the About/Contact cards. */
   const openCard = (card: DeckCard) => { if (card.page) openPage(card.page); else open(card.path); };
   /** Hovering or focusing About/Contact brings its card to the front of the deck. */
   const previewPage = (page: DeckPage) => { if (!expanded) setSelectedPath(pageContent[page].path); };
   const chooseFilter = (next: DeckFilter) => {
     const first = filterDeck(deckProjects, next)[0]?.path ?? '';
-    setFilter(next); setSelectedPath(first); close();
+    setFilter(next); close(); setSelectedPath(first);
   };
   const step = (delta: 1 | -1) => {
     const path = delta === 1 ? nextPath : prevPath;
@@ -242,11 +285,13 @@ export default function DeckHome() {
     // Forward from the deck lands on the entry above it, so closing can step back again.
     if (from === '/') pushedFromDeck.current = true;
     focusSheetNext.current = true;
+    startOpening(route.view === 'project' ? route.path : pageContent[route.view].path);
     setCollapsed(true);
     if (route.view === 'project') {
       if (!visibleProjects.some(project => project.path === route.path)) setFilter('all');
       setSelectedPath(route.path); setView('project');
     } else {
+      if (!expanded) setSelectedPath(pageContent[route.view].path);
       setView(route.view);
     }
     // Only a URL change moves the deck here; state changes move the URL in the effect above.
@@ -287,7 +332,7 @@ export default function DeckHome() {
   };
 
   /** Clicking anywhere outside the window, pager and navigation closes the window. */
-  const isOutside = (target: EventTarget | null) => target instanceof Element && !target.closest('.deck-window,.deck-pager,.deck-sidebar,.deck-brand a,.deck-brand button');
+  const isOutside = (target: EventTarget | null) => target instanceof Element && !target.closest('.deck-window,.deck-pager,.deck-sidebar,.deck-brand a,.deck-brand button,.motion-compare');
   const onRootPointerDown = (event: MouseEvent) => { pointerDownOutside.current = event.button === 0 && isOutside(event.target); };
   const onRootClick = (event: MouseEvent) => {
     if (expanded && pointerDownOutside.current && isOutside(event.target)) close();
@@ -455,6 +500,22 @@ export default function DeckHome() {
     hintArmed.current = { down: list.scrollTop <= 1, up: list.scrollTop + list.clientHeight >= list.scrollHeight - 1 };
   };
 
+  // ---- The compare panel plays each option as it is picked.
+  const compareTimer = useRef(0);
+  useEffect(() => () => window.clearTimeout(compareTimer.current), []);
+  const playEntrance = (next: NavEntrance) => { setEntrance(next); if (!expanded) intro.replay(); };
+  const playMove = (next: PageMove) => {
+    setPageMove(next);
+    if (expanded) { close(); return; }
+    if (front) { compareTimer.current = -1; openCard(front); }
+  };
+  useEffect(() => {
+    if (!comparing || !expanded || shifting) return;
+    if (!compareTimer.current) return;
+    compareTimer.current = window.setTimeout(() => { compareTimer.current = 0; close(); }, COMPARE_HOLD_MS);
+    return () => window.clearTimeout(compareTimer.current);
+  }, [comparing, expanded, shifting, close]);
+
   const page = windowTarget && windowTarget.view !== 'project' ? pageContent[windowTarget.view] : undefined;
   const windowTitle = page ? page.title : selected?.title ?? '';
   const renderSheetContent = (sheet: Sheet) => {
@@ -464,15 +525,18 @@ export default function DeckHome() {
   };
 
   return (
-    <main className="portfolio-deck" style={paletteVars(deckPalette) as CSSProperties} onMouseDown={onRootPointerDown} onClick={onRootClick}>
+    <main className="portfolio-deck" style={{ ...paletteVars(deckPalette), '--deck-zoom-ms': `${pageMoves[pageMove].ms}ms`, '--deck-move': `cubic-bezier(${pageMoves[pageMove].curve.join(',')})` } as CSSProperties}
+      data-intro={intro.phase} data-entrance={entrance} onMouseDown={onRootPointerDown} onClick={onRootClick}>
       <DeckBackdrop palette={deckPalette} moving={moving} />
       <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span>
         <Button variant="ghost" className="deck-motion" aria-label={moving ? 'Pause background motion' : 'Play background motion'} title={moving ? 'Pause background motion' : 'Play background motion'} onClick={toggleMotion}>{moving ? <Pause /> : <Play />}</Button>
       </header>
-      <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''}`}>
+      <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''} ${shifting ? 'is-shifting' : ''}`}>
         <aside className={`deck-sidebar hint-${hint}`}>
+          <div className="deck-filters-fold">
           <div className="deck-filters" ref={filtersRef} role="group" aria-label="Filter projects">
             {filters.map(item => <Button key={item.id} variant="ghost" className="deck-filter" aria-pressed={filter === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</Button>)}
+          </div>
           </div>
           <nav className="deck-nav" aria-label="Portfolio projects" ref={navRef} onPointerMove={onNavPointerMove}>
             <Button variant="ghost" className="deck-collapse" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} title={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={() => setCollapsed(value => !value)}>
@@ -480,7 +544,7 @@ export default function DeckHome() {
             </Button>
             <div className="deck-list-wrap">
             <div className="deck-project-list" ref={listRef} onScroll={onListScroll} onMouseLeave={() => setHintState('none')}>
-              {visibleProjects.map((project, index) => <Button key={project.path} variant="ghost" className={`deck-nav-item deck-${project.category}`} data-nav-path={project.path} aria-label={project.title} aria-current={selectedPath === project.path ? 'true' : undefined} title={collapsed ? `${project.title} — ${project.meta}` : undefined}
+              {visibleProjects.map((project, index) => <Button key={project.path} variant="ghost" style={{ '--row': index } as CSSProperties} className={`deck-nav-item deck-${project.category}`} data-nav-path={project.path} aria-label={project.title} aria-current={selectedPath === project.path ? 'true' : undefined} title={collapsed ? `${project.title} — ${project.meta}` : undefined}
                 onMouseEnter={event => { const item = event.currentTarget; whenAimed(() => selectFromNav(item, project.path)); }}
                 onMouseLeave={cancelAim}
                 onFocus={() => { if (!expanded) setSelectedPath(project.path); }}
@@ -496,7 +560,7 @@ export default function DeckHome() {
             </div>
           </nav>
         </aside>
-        <section ref={stageRef} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
+        <section ref={stageRef} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''} ${shifting ? 'is-shifting' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
           data-active-path={front?.path} data-selected-path={selectedPath} data-expanded={expanded} data-view={view}>
           {/* Always in deck order; paintDeck places each card round the wheel. */}
           <div className="deck-ring">
@@ -519,7 +583,7 @@ export default function DeckHome() {
                   </div>
                   <div className="deck-card-caption">
                     {isFront ? <h1>{card.title}</h1> : <h2>{card.title}</h2>}
-                    {!expanded && isFront && <Button variant="ghost" className="deck-view" aria-label={`${viewLabel(card)}: ${card.title}`} onClick={() => { if (!suppressClick.current) openCard(card); }}>{viewLabel(card)}<ArrowRight aria-hidden="true" /></Button>}
+                    {isFront && <Button variant="ghost" className="deck-view" tabIndex={expanded ? -1 : undefined} aria-label={`${viewLabel(card)}: ${card.title}`} onClick={() => { if (!suppressClick.current) openCard(card); }}>{viewLabel(card)}<ArrowRight aria-hidden="true" /></Button>}
                   </div>
                 </div>
                 {/* The whole card opens too; the View button is the one keyboards and screen readers use. */}
@@ -529,7 +593,7 @@ export default function DeckHome() {
           })}
           </div>
           {collapsed && !expanded && front && <p className="deck-description" key={front.path}>{front.description}</p>}
-          <DeckWheel ref={wheelRef} cards={deckCards} index={frontIndex} control={wheel} hidden={expanded} />
+          <DeckWheel ref={wheelRef} cards={deckCards} index={frontIndex} control={wheel} hidden={expanded && !closing} />
           {expanded && windowTarget && <article className={`deck-window ${page ? 'is-page' : `deck-${selected?.category ?? 'product'}`} ${closing ? 'is-closing' : ''}`} aria-label={windowTitle}>
             <div className="deck-card-header">
               <span className="deck-window-dots"><Button variant="ghost" className="deck-exit" aria-label="Return to project deck" title="Return to project deck" onClick={close} /><i /><i /></span>
@@ -557,6 +621,7 @@ export default function DeckHome() {
           </nav>}
         </section>
       </div>
+      {comparing && <MotionCompare entrance={entrance} move={pageMove} busy={shifting || (intro.phase !== 'done')} onEntrance={playEntrance} onMove={playMove} onReplay={() => playEntrance(entrance)} />}
     </main>
   );
 }
