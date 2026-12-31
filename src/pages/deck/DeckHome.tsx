@@ -473,11 +473,11 @@ export default function DeckHome() {
         <Button variant="ghost" className="deck-motion" aria-label={moving ? 'Pause background motion' : 'Play background motion'} title={moving ? 'Pause background motion' : 'Play background motion'} onClick={toggleMotion}>{moving ? <Pause /> : <Play />}</Button>
       </header>
       <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''}`}>
-        <aside className={`deck-sidebar hint-${hint}`}>
+        <aside className={`deck-sidebar hint-${hint}`} ref={navRef} onPointerMove={onNavPointerMove}>
           <div className="deck-filters" ref={filtersRef} role="group" aria-label="Filter projects">
             {filters.map(item => <Button key={item.id} variant="ghost" className="deck-filter" aria-pressed={filter === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</Button>)}
           </div>
-          <nav className="deck-nav" aria-label="Portfolio projects" ref={navRef} onPointerMove={onNavPointerMove}>
+          <nav className="deck-nav" aria-label="Portfolio projects">
             <Button variant="ghost" className="deck-collapse" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} title={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={() => setCollapsed(value => !value)}>
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}<span className="deck-collapse-label">Collapse navigation</span>
             </Button>
@@ -493,10 +493,11 @@ export default function DeckHome() {
               </Button>)}
             </div>
             </div>
-            <div className="deck-nav-footer">
-              <Button asChild variant="ghost"><Link to="/about" title="About me" data-nav-view="about" aria-current={view === 'about' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('about'))} onMouseLeave={cancelAim} onFocus={() => previewPage('about')} onClick={event => onPageLink(event, 'about')}><User /><span className="deck-link-label">About me</span></Link></Button>
-              <Button asChild variant="ghost"><Link to="/contact" title="Contact me" data-nav-view="contact" aria-current={view === 'contact' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('contact'))} onMouseLeave={cancelAim} onFocus={() => previewPage('contact')} onClick={event => onPageLink(event, 'contact')}><Mail /><span className="deck-link-label">Contact me</span></Link></Button>
-            </div>
+          </nav>
+          {/* Apart from the projects, in a panel of its own. */}
+          <nav className="deck-pages-nav" aria-label="About and contact">
+            <Button asChild variant="ghost"><Link to="/about" title="About me" data-nav-view="about" aria-current={view === 'about' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('about'))} onMouseLeave={cancelAim} onFocus={() => previewPage('about')} onClick={event => onPageLink(event, 'about')}><span className="deck-badge deck-page" aria-hidden="true"><User /></span><span className="deck-link-label">About me</span></Link></Button>
+            <Button asChild variant="ghost"><Link to="/contact" title="Contact me" data-nav-view="contact" aria-current={view === 'contact' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('contact'))} onMouseLeave={cancelAim} onFocus={() => previewPage('contact')} onClick={event => onPageLink(event, 'contact')}><span className="deck-badge deck-page" aria-hidden="true"><Mail /></span><span className="deck-link-label">Contact me</span></Link></Button>
           </nav>
         </aside>
         <section ref={stageRef} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
