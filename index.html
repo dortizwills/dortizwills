@@ -24,8 +24,23 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Figtree:wght@300;400;500;600;700&family=Caveat:wght@500;600&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Figtree:wght@300;400;500;600;700&family=Caveat:wght@500;600&display=swap"></noscript>
+    <!-- The homepage and its pages load on black behind a small fan until React is ready (useDeckIntro.ts hides it). -->
+    <script>
+      if (/^\/(deck|about|contact|mobile-apps|(product|graphic)-designs\/.+|ai-projects\/half-marathon-case-study)?\/?$/.test(location.pathname)) document.documentElement.setAttribute('data-boot', '');
+    </script>
+    <style>
+      #boot { display: none; }
+      [data-boot] body { background: #000; }
+      [data-boot] #boot { display: block; position: fixed; inset: 0; z-index: 100; pointer-events: none; transition: opacity .35s, visibility 0s .35s; animation: boot-give-up 0s 12s forwards; }
+      [data-booted] #boot { opacity: 0; visibility: hidden; }
+      #boot i { position: absolute; left: 50%; top: 50%; width: 46px; height: 64px; margin: -40px 0 0 -23px; border-radius: 7px; background: var(--c); box-shadow: 0 0 0 1px #ffffff40; transform-origin: 50% 130%; animation: boot-fan 1.5s cubic-bezier(.6,0,.2,1) infinite alternate; }
+      @keyframes boot-fan { 0%, 12% { transform: none; } 88%, 100% { transform: rotate(var(--a)); } }
+      @keyframes boot-give-up { to { visibility: hidden; } }
+      @media (prefers-reduced-motion: reduce) { #boot i { animation: none; transform: rotate(var(--a)); } }
+    </style>
   </head>
   <body>
+    <div id="boot" role="status" aria-label="Loading"><i style="--c:#8A6200;--a:-56deg"></i><i style="--c:#B83280;--a:-28deg"></i><i style="--c:#8B3FD1;--a:0deg"></i><i style="--c:#2E62D9;--a:28deg"></i><i style="--c:#17181b;--a:56deg"></i></div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

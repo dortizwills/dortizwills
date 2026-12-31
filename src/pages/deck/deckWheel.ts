@@ -3,24 +3,35 @@
  * 1 the second, and it keeps counting as the wheel goes round, so 17 on a 17-card deck is the first card again.
  */
 
-/** Degrees round the wheel between one card and the next. */
-export const CARD_DEG = 30;
-/** Cards further round than this are off the screen. */
-const IN_VIEW = 3.2;
-/** Fewest cards that fill the wheel. A short filter repeats its cards round it, so the wheel never shows a gap or an end. */
-const FULL_WHEEL = 8;
-/** Cards on either side of the top one are this much smaller. */
-const SIDE_SHRINK = 0.2;
+/** How the cards sit round the wheel: a large top card, with the rest a little over half its size and tucked in behind it. */
+export const WHEEL = {
+  /** Degrees between one card and the next. */
+  degrees: 15,
+  /** The wheel's radius, in card widths. */
+  radius: 1.6,
+  /** Cards further round than this are off the screen. */
+  inView: 5.6,
+  /** Size of the other cards next to the top one, which is 1. */
+  others: 0.58,
+  /** Extra degrees between the top card and the cards on either side of it, so it doesn't hide them. */
+  room: 8,
+};
 /** Four tick marks between one project and the next on the bar, so five steps from project to project. */
 export const TICKS = 5;
 /** Tick marks drawn either side of the centre of the bar: enough to fill it. */
 export const TICK_REACH = 7;
 /** Seconds the wheel and cards take to ease most of the way to a new spot. */
-export const EASE_S = 0.2;
+export const EASE_S = 0.36;
+/** The same while a finger or pointer is holding them, so they keep up with the hand. */
+export const HELD_EASE_S = 0.2;
+/** A card this close to the top is in the main slot, and starts to grow. */
+const IN_SLOT = 0.12;
+/** Seconds a card takes to grow most of the way in the slot, or to shrink once it leaves. */
+const GROW_S = 0.28;
 /** A jump longer than this many cards fades across instead of leafing through every card in between. */
 const LEAP = 2.5;
-const FADE_OUT_S = 0.16;
-const FADE_IN_S = 0.32;
+const FADE_OUT_S = 0.24;
+const FADE_IN_S = 0.5;
 
 export const mod = (value: number, count: number) => ((value % count) + count) % count;
 /** Which card a position rests on. */
@@ -31,23 +42,27 @@ export function nearestTurn(position: number, index: number, count: number): num
   return position + (ahead > count / 2 ? ahead - count : ahead);
 }
 
-/** How many times to repeat `count` cards so they go all the way round. */
-export const wheelCopies = (count: number) => (count ? Math.ceil(FULL_WHEEL / count) : 0);
+/** How many times to repeat `count` cards so a short filter still fills the wheel and never shows a gap or an end. */
+export const wheelCopies = (count: number) => (count ? Math.ceil((2 * WHEEL.inView + 1) / count) : 0);
 
 export interface CardPose {
   /** Degrees round the wheel: 0 is the top, positive is to the right. */
   angle: number;
   scale: number;
+  /** 0 is as small as the rest, 1 is full size in the main slot. */
+  size: number;
   /** Stacking order: the nearer the top of the wheel, the further forward. */
   layer: number;
   visible: boolean;
 }
 const smooth = (value: number) => { const x = Math.min(1, Math.max(0, value)); return x * x * (3 - 2 * x); };
-/** Where place `slot` of a wheel with `total` places sits, for a wheel position. */
-export function cardPose(slot: number, position: number, total: number): CardPose {
+/** Where place `slot` of a wheel with `total` places sits, for a wheel position. Cards stay small on the wheel; `grown` lists those in or leaving the main slot. */
+export function cardPose(slot: number, position: number, total: number, grown: Grown[]): CardPose {
+  const { degrees, inView, others, room } = WHEEL;
   const offset = mod(slot - position + total / 2, total) - total / 2;
   const away = Math.abs(offset);
-  return { angle: offset * CARD_DEG, scale: 1 - SIDE_SHRINK * smooth(away), layer: 30 - Math.round(away * 2), visible: away < IN_VIEW };
+  const size = grown.find(card => Math.abs(card.at - position - offset) < 0.01)?.size ?? 0;
+  return { angle: offset * degrees + Math.sign(offset) * room * smooth(away), scale: others + (1 - others) * size, size, layer: 30 - Math.round(away * 2), visible: away < inView };
 }
 
 /** Critically damped spring: eases in and out, never overshoots, and takes a new target mid-move without a jolt. */
@@ -59,6 +74,9 @@ export function ease(value: number, target: number, velocity: number, dt: number
   return [target + (offset + carry) * decay, (velocity - omega * carry) * decay];
 }
 
+/** A card larger than the rest: `at` is its whole-number place on the endless wheel, `size` 0 is small and 1 is full size. */
+export interface Grown { at: number; size: number; speed: number }
+
 export interface DeckMotion {
   /** Where the wheel is, and its speed in cards per second. */
   wheel: number; wheelSpeed: number;
@@ -66,28 +84,47 @@ export interface DeckMotion {
   cards: number; cardSpeed: number;
   /** 1 is fully shown; dips to 0 to hide the skip. */
   shown: number;
+  grown: Grown[];
 }
-export const restAt = (position: number): DeckMotion => ({ wheel: position, wheelSpeed: 0, cards: position, cardSpeed: 0, shown: 1 });
+/** The card in the main slot, if the wheel has brought one there and is not on its way past. */
+const inSlot = (cards: number, target: number) => {
+  const at = Math.round(target);
+  return Math.abs(cards - at) < IN_SLOT && Math.abs(target - at) < IN_SLOT ? at : null;
+};
+const fullAt = (at: number | null): Grown[] => (at === null ? [] : [{ at, size: 1, speed: 0 }]);
+export const restAt = (position: number): DeckMotion => ({ wheel: position, wheelSpeed: 0, cards: position, cardSpeed: 0, shown: 1, grown: fullAt(inSlot(position, position)) });
+function grow(grown: Grown[], slot: number | null, dt: number): Grown[] {
+  const all = slot === null || grown.some(card => card.at === slot) ? grown : [...grown, { at: slot, size: 0, speed: 0 }];
+  return all.map(({ at, size, speed }) => {
+    const [next, nextSpeed] = ease(size, at === slot ? 1 : 0, speed, dt, GROW_S);
+    return { at, size: next, speed: nextSpeed };
+  }).filter(card => card.at === slot || card.size > 0.001);
+}
+const isGrown = (motion: DeckMotion, target: number, within: number) => {
+  const slot = inSlot(motion.cards, target);
+  return motion.grown.every(card => Math.abs(card.size - (card.at === slot ? 1 : 0)) < within) && (slot === null || motion.grown.some(card => card.at === slot));
+};
 export const isResting = (motion: DeckMotion, target: number) =>
-  motion.shown === 1 && [motion.wheel - target, motion.cards - target].every(gap => Math.abs(gap) < 0.002)
+  motion.shown === 1 && isGrown(motion, target, 0.002) && [motion.wheel - target, motion.cards - target].every(gap => Math.abs(gap) < 0.002)
   && Math.abs(motion.wheelSpeed) < 0.02 && Math.abs(motion.cardSpeed) < 0.02;
 
-/** True once a card has visibly come to a stop at the top. */
+/** True once a card has visibly come to a stop at the top, at full size. */
 export const hasLanded = (motion: DeckMotion, target: number) =>
-  motion.shown === 1 && Math.abs(motion.cards - target) < 0.03 && Math.abs(target - Math.round(target)) < 0.03;
+  motion.shown === 1 && isGrown(motion, target, 0.03) && Math.abs(motion.cards - target) < 0.03 && Math.abs(target - Math.round(target)) < 0.03;
 
 /** Move the wheel and cards `dt` seconds toward `target`. */
-export function advance(motion: DeckMotion, target: number, dt: number): DeckMotion {
-  const [wheel, wheelSpeed] = ease(motion.wheel, target, motion.wheelSpeed, dt);
+export function advance(motion: DeckMotion, target: number, dt: number, time = EASE_S): DeckMotion {
+  const [wheel, wheelSpeed] = ease(motion.wheel, target, motion.wheelSpeed, dt, time);
+  const grown = grow(motion.grown, inSlot(motion.cards, target), dt);
   const gap = target - motion.cards;
   if (Math.abs(gap) > LEAP) {
     const shown = Math.max(0, motion.shown - dt / FADE_OUT_S);
-    if (shown > 0) return { ...motion, wheel, wheelSpeed, shown };
+    if (shown > 0) return { ...motion, wheel, wheelSpeed, shown, grown };
     // Out of sight: pick up one card short of the target and ease in from there.
-    return { wheel, wheelSpeed, cards: target - Math.sign(gap), cardSpeed: 0, shown };
+    return { wheel, wheelSpeed, cards: target - Math.sign(gap), cardSpeed: 0, shown, grown: [] };
   }
-  const [cards, cardSpeed] = ease(motion.cards, target, motion.cardSpeed, dt);
-  return { wheel, wheelSpeed, cards, cardSpeed, shown: Math.min(1, motion.shown + dt / FADE_IN_S) };
+  const [cards, cardSpeed] = ease(motion.cards, target, motion.cardSpeed, dt, time);
+  return { wheel, wheelSpeed, cards, cardSpeed, shown: Math.min(1, motion.shown + dt / FADE_IN_S), grown };
 }
 
 /** Where a free scroll settles: past a quarter of a card it goes on to the next one, so it never drops back against the scroll. Less than that is a nudge. */
