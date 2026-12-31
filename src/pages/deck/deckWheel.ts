@@ -28,10 +28,11 @@ export const HELD_EASE_S = 0.2;
 const IN_SLOT = 0.12;
 /** Seconds a card takes to grow most of the way in the slot, or to shrink once it leaves. */
 const GROW_S = 0.28;
-/** A jump longer than this many cards fades across instead of leafing through every card in between. */
-const LEAP = 2.5;
-const FADE_OUT_S = 0.24;
+/** A project chosen from further off than this many cards spins into place instead of springing. */
+const FAR = 2.5;
 const FADE_IN_S = 0.5;
+/** Seconds a spin takes: far more cards a second than a short move, with a slower start and stop. */
+const spinTime = (cards: number) => Math.min(1.6, 1.05 + 0.08 * (cards - FAR));
 
 export const mod = (value: number, count: number) => ((value % count) + count) % count;
 /** Which card a position rests on. */
@@ -79,22 +80,24 @@ export function ease(value: number, target: number, velocity: number, dt: number
 /** A card larger than the rest: `at` is its whole-number place on the endless wheel, `size` 0 is small and 1 is full size. */
 export interface Grown { at: number; size: number; speed: number }
 
+interface Spin { from: number; to: number; speed: number; at: number; time: number }
+
 export interface DeckMotion {
-  /** Where the wheel is, and its speed in cards per second. */
-  wheel: number; wheelSpeed: number;
-  /** Where the cards are. They only part from the wheel to skip over a long jump. */
-  cards: number; cardSpeed: number;
-  /** 1 is fully shown; dips to 0 to hide the skip. */
+  /** Where the wheel and its cards are, and their speed in cards per second. */
+  position: number; speed: number;
+  /** The long turn it is on, if any. */
+  spin?: Spin;
+  /** 1 is fully shown. A new set of cards fades in from 0. */
   shown: number;
   grown: Grown[];
 }
 /** The card in the main slot, if the wheel has brought one there and is not on its way past. */
-const inSlot = (cards: number, target: number) => {
+const inSlot = (position: number, target: number) => {
   const at = Math.round(target);
-  return Math.abs(cards - at) < IN_SLOT && Math.abs(target - at) < IN_SLOT ? at : null;
+  return Math.abs(position - at) < IN_SLOT && Math.abs(target - at) < IN_SLOT ? at : null;
 };
 const fullAt = (at: number | null): Grown[] => (at === null ? [] : [{ at, size: 1, speed: 0 }]);
-export const restAt = (position: number): DeckMotion => ({ wheel: position, wheelSpeed: 0, cards: position, cardSpeed: 0, shown: 1, grown: fullAt(inSlot(position, position)) });
+export const restAt = (position: number): DeckMotion => ({ position, speed: 0, shown: 1, grown: fullAt(inSlot(position, position)) });
 function grow(grown: Grown[], slot: number | null, dt: number): Grown[] {
   const all = slot === null || grown.some(card => card.at === slot) ? grown : [...grown, { at: slot, size: 0, speed: 0 }];
   return all.map(({ at, size, speed }) => {
@@ -103,30 +106,42 @@ function grow(grown: Grown[], slot: number | null, dt: number): Grown[] {
   }).filter(card => card.at === slot || card.size > 0.001);
 }
 const isGrown = (motion: DeckMotion, target: number, within: number) => {
-  const slot = inSlot(motion.cards, target);
+  const slot = inSlot(motion.position, target);
   return motion.grown.every(card => Math.abs(card.size - (card.at === slot ? 1 : 0)) < within) && (slot === null || motion.grown.some(card => card.at === slot));
 };
 export const isResting = (motion: DeckMotion, target: number) =>
-  motion.shown === 1 && isGrown(motion, target, 0.002) && [motion.wheel - target, motion.cards - target].every(gap => Math.abs(gap) < 0.002)
-  && Math.abs(motion.wheelSpeed) < 0.02 && Math.abs(motion.cardSpeed) < 0.02;
+  motion.shown === 1 && isGrown(motion, target, 0.002) && Math.abs(motion.position - target) < 0.002 && Math.abs(motion.speed) < 0.02;
 
 /** True once a card has visibly come to a stop at the top, at full size. */
 export const hasLanded = (motion: DeckMotion, target: number) =>
-  motion.shown === 1 && isGrown(motion, target, 0.03) && Math.abs(motion.cards - target) < 0.03 && Math.abs(target - Math.round(target)) < 0.03;
+  motion.shown === 1 && isGrown(motion, target, 0.03) && Math.abs(motion.position - target) < 0.03 && Math.abs(target - Math.round(target)) < 0.03;
 
-/** Move the wheel and cards `dt` seconds toward `target`. */
+/** Set off for a chosen card. A far one gets a spin: a long ease in, a fast middle and a long ease out. */
+export function headFor(motion: DeckMotion, target: number): DeckMotion {
+  const cards = Math.abs(target - motion.position);
+  return { ...motion, spin: cards > FAR ? { from: motion.position, to: target, speed: motion.speed, at: 0, time: spinTime(cards) } : undefined };
+}
+/** The smoothest path from one place and speed to a stop at another (minimum jerk). */
+function spinAt({ from, to, speed, time }: Spin, at: number): [position: number, speed: number] {
+  const t = Math.min(1, at / time);
+  const gap = to - from;
+  const v = speed * time;
+  const position = from + v * t + (10 * gap - 6 * v) * t ** 3 + (8 * v - 15 * gap) * t ** 4 + (6 * gap - 3 * v) * t ** 5;
+  const rate = v + 3 * (10 * gap - 6 * v) * t ** 2 + 4 * (8 * v - 15 * gap) * t ** 3 + 5 * (6 * gap - 3 * v) * t ** 4;
+  return [position, rate / time];
+}
+
+/** Move the wheel `dt` seconds toward `target`. A new target ends a spin, and the wheel carries on from the speed it had. */
 export function advance(motion: DeckMotion, target: number, dt: number, time = EASE_S): DeckMotion {
-  const [wheel, wheelSpeed] = ease(motion.wheel, target, motion.wheelSpeed, dt, time);
-  const grown = grow(motion.grown, inSlot(motion.cards, target), dt);
-  const gap = target - motion.cards;
-  if (Math.abs(gap) > LEAP) {
-    const shown = Math.max(0, motion.shown - dt / FADE_OUT_S);
-    if (shown > 0) return { ...motion, wheel, wheelSpeed, shown, grown };
-    // Out of sight: pick up one card short of the target and ease in from there.
-    return { wheel, wheelSpeed, cards: target - Math.sign(gap), cardSpeed: 0, shown, grown: [] };
+  const grown = grow(motion.grown, inSlot(motion.position, target), dt);
+  const shown = Math.min(1, motion.shown + dt / FADE_IN_S);
+  if (motion.spin && motion.spin.to === target) {
+    const spin = { ...motion.spin, at: motion.spin.at + dt };
+    const [position, speed] = spinAt(spin, spin.at);
+    return { position, speed, shown, grown, spin: spin.at < spin.time ? spin : undefined };
   }
-  const [cards, cardSpeed] = ease(motion.cards, target, motion.cardSpeed, dt, time);
-  return { wheel, wheelSpeed, cards, cardSpeed, shown: Math.min(1, motion.shown + dt / FADE_IN_S), grown };
+  const [position, speed] = ease(motion.position, target, motion.speed, dt, time);
+  return { position, speed, shown, grown };
 }
 
 /** Where a free scroll settles: past a quarter of a card it goes on to the next one, so it never drops back against the scroll. Less than that is a nudge. */

@@ -92,8 +92,9 @@
 .portfolio-deck .deck-collapse { width:100%; justify-content:flex-start; font-size:var(--deck-type-m); height:42px; padding:0 10px; }
 .deck-project-list { max-height:max(120px, min(680px, var(--nav-avail))); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:var(--deck-border) transparent; }
 .deck-list-wrap { position:relative; }
-/* See more: floats over the last project in sight while there are others below it, over a fade that sets it off from the list. */
-.deck-list-wrap::after { content:''; position:absolute; inset:auto 0 0; height:72px; pointer-events:none; background:linear-gradient(transparent, var(--deck-surface) 85%); opacity:0; transition:opacity 350ms var(--deck-ease); }
+/* See more: floats over the last project in sight until the list is scrolled, over a fade that sets it off from the list and
+   runs to the nav's own edges (past its 8px padding). */
+.deck-list-wrap::after { content:''; position:absolute; inset:auto -8px -8px; height:88px; border-radius:0 0 calc(var(--deck-radius) - 1px) calc(var(--deck-radius) - 1px); pointer-events:none; background:linear-gradient(transparent, var(--deck-surface) 85%); opacity:0; transition:opacity 350ms var(--deck-ease); }
 .deck-list-wrap:has(.deck-see-more[data-shown=true])::after { opacity:.9; }
 .portfolio-deck .deck-see-more:not(.deck-embedded *) { position:absolute; z-index:1; left:50%; bottom:8px; translate:-50% 0; height:34px; padding:0 14px 0 10px; gap:0; border:1px solid var(--deck-text); border-radius:999px; background:var(--deck-text); color:var(--deck-bg); font-size:var(--deck-type-s); font-weight:600; box-shadow:0 6px 18px #00000099; transition:opacity 350ms var(--deck-ease),translate 350ms var(--deck-ease),visibility 0s,padding var(--deck-zoom-ms) var(--deck-move); }
 .portfolio-deck .deck-see-more:not(.deck-embedded *):hover { background:var(--deck-muted); color:var(--deck-bg); }
