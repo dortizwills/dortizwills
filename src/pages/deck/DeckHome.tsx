@@ -23,7 +23,7 @@ const filters: { id: DeckFilter; label: string }[] = [
   { id: 'personal', label: 'Personal / AI' }, { id: 'visual', label: 'Visual / Graphic' },
 ];
 /** The review switch at /?compare. */
-const spacingChoices: [SpacingName, string][] = [['closer', 'A. Closer'], ['smaller', 'B. Smaller cards'], ['tucked', 'C. Large top, tucked'], ['clear', 'D. Large top, clear']];
+const spacingChoices: [SpacingName, string][] = [['closer', 'A. Closer'], ['smaller', 'B. Smaller cards'], ['tucked', 'C. Large top, tucked'], ['clear', 'D. Largest top, small row']];
 const projectPaths = deckProjects.map(project => project.path);
 
 /** Timings in ms; deck.css uses the same values. */

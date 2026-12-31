@@ -26,8 +26,8 @@ export const spacings: Record<SpacingName, WheelSpacing> = {
   smaller: { degrees: 13.5, radius: 2.6, size: 0.7, inView: 6.5, others: 0.8, room: 0 },
   /** A large top card, with the rest a little over half its size and tucked in behind it. */
   tucked: { degrees: 15, radius: 1.6, size: 1, inView: 5.6, others: 0.58, room: 8 },
-  /** The top card stands on its own, twice the size of the rest, which run as a row of small whole cards on either side. */
-  clear: { degrees: 9, radius: 2.8, size: 0.8, inView: 9.4, others: 0.5, room: 6 },
+  /** The top card stands on its own, over two and a half times the size of the rest, which run as a row of small whole cards on either side. */
+  clear: { degrees: 8.6, radius: 2.3, size: 1, inView: 9.4, others: 0.38, room: 9.4 },
 };
 /** Four tick marks between one project and the next on the bar, so five steps from project to project. */
 export const TICKS = 5;
