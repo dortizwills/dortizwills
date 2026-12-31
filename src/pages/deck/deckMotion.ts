@@ -54,6 +54,6 @@ export function fitInto(rect: Rect, width: number, height: number) {
 }
 
 /** A page turning over from its card, or back into it. */
-export const PAGE_TURN = { ms: 1100, curve: [0.6, 0, 0.2, 1] as const };
+export const PAGE_TURN = { ms: 1700, curve: [0.6, 0, 0.2, 1] as const };
 /** The nav unrolling onto the page at the end of the loading sequence. deck.css holds the motion. */
 export const NAV_UNROLL_MS = 1300;

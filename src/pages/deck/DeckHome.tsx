@@ -22,6 +22,8 @@ const filters: { id: DeckFilter; label: string }[] = [
   { id: 'all', label: 'All' }, { id: 'product', label: 'Product Design' },
   { id: 'personal', label: 'Personal / AI' }, { id: 'visual', label: 'Visual / Graphic' },
 ];
+/** The review switch at /?compare. */
+const spacingChoices: [SpacingName, string][] = [['closer', 'A. Closer'], ['smaller', 'B. Smaller cards'], ['tucked', 'C. Large top, tucked'], ['clear', 'D. Large top, clear']];
 const projectPaths = deckProjects.map(project => project.path);
 
 /** Timings in ms; deck.css uses the same values. */
@@ -510,7 +512,7 @@ export default function DeckHome() {
   };
 
   return (
-    <main className="portfolio-deck" style={{ ...paletteVars(deckPalette), '--deck-zoom-ms': `${PAGE_TURN.ms}ms`, '--ring-k': spacing.radius, '--card-size': spacing.size, '--deck-move': `cubic-bezier(${PAGE_TURN.curve.join(',')})` } as CSSProperties}
+    <main className="portfolio-deck" style={{ ...paletteVars(deckPalette), '--deck-zoom-ms': `${PAGE_TURN.ms}ms`, '--ring-k': spacing.radius, '--card-size': spacing.size, '--others': spacing.others, '--deck-move': `cubic-bezier(${PAGE_TURN.curve.join(',')})` } as CSSProperties}
       data-intro={intro.phase} onMouseDown={onRootPointerDown} onClick={onRootClick}>
       <DeckBackdrop palette={deckPalette} moving={moving} />
       <header className="deck-brand"><Link to="/">Danny Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span>
@@ -607,8 +609,7 @@ export default function DeckHome() {
         </section>
       </div>
       {comparing && !expanded && <div className="spacing-compare" role="group" aria-label="Compare card spacing">
-        <Button variant="ghost" aria-pressed={spacingName === 'closer'} onClick={() => setSpacingName('closer')}>A. 30% closer</Button>
-        <Button variant="ghost" aria-pressed={spacingName === 'smaller'} onClick={() => setSpacingName('smaller')}>B. 30% closer, smaller cards</Button>
+        {spacingChoices.map(([name, label]) => <Button key={name} variant="ghost" aria-pressed={spacingName === name} onClick={() => setSpacingName(name)}>{label}</Button>)}
       </div>}
     </main>
   );

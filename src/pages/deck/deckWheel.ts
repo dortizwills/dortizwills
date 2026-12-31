@@ -13,26 +13,34 @@ export interface WheelSpacing {
   size: number;
   /** Cards further round than this are off the screen. */
   inView: number;
+  /** Size of the other cards next to the top one, which is 1. */
+  others: number;
+  /** Extra degrees between the top card and the cards on either side of it, so a larger top card doesn't hide them. */
+  room: number;
 }
-export type SpacingName = 'closer' | 'smaller';
+export type SpacingName = 'closer' | 'smaller' | 'tucked' | 'clear';
 export const spacings: Record<SpacingName, WheelSpacing> = {
   /** 30% less space between cards than the first wheel, which had 30 degrees. */
-  closer: { degrees: 21, radius: 1.6, size: 1, inView: 4.6 },
+  closer: { degrees: 21, radius: 1.6, size: 1, inView: 4.6, others: 0.8, room: 0 },
   /** Also 30% closer for their size, with smaller cards on a flatter wheel, so whole cards fit on both sides of the top one. */
-  smaller: { degrees: 13.5, radius: 2.6, size: 0.7, inView: 6.5 },
+  smaller: { degrees: 13.5, radius: 2.6, size: 0.7, inView: 6.5, others: 0.8, room: 0 },
+  /** A large top card, with the rest a little over half its size and tucked in behind it. */
+  tucked: { degrees: 15, radius: 1.6, size: 1, inView: 5.6, others: 0.58, room: 8 },
+  /** The top card stands on its own, twice the size of the rest, which run as a row of small whole cards on either side. */
+  clear: { degrees: 9, radius: 2.8, size: 0.8, inView: 9.4, others: 0.5, room: 6 },
 };
-/** Cards on either side of the top one are this much smaller. */
-const SIDE_SHRINK = 0.2;
 /** Four tick marks between one project and the next on the bar, so five steps from project to project. */
 export const TICKS = 5;
 /** Tick marks drawn either side of the centre of the bar: enough to fill it. */
 export const TICK_REACH = 7;
 /** Seconds the wheel and cards take to ease most of the way to a new spot. */
-export const EASE_S = 0.2;
+export const EASE_S = 0.36;
+/** The same while a finger or pointer is holding them, so they keep up with the hand. */
+export const HELD_EASE_S = 0.2;
 /** A jump longer than this many cards fades across instead of leafing through every card in between. */
 const LEAP = 2.5;
-const FADE_OUT_S = 0.16;
-const FADE_IN_S = 0.32;
+const FADE_OUT_S = 0.24;
+const FADE_IN_S = 0.5;
 
 export const mod = (value: number, count: number) => ((value % count) + count) % count;
 /** Which card a position rests on. */
@@ -56,10 +64,11 @@ export interface CardPose {
 }
 const smooth = (value: number) => { const x = Math.min(1, Math.max(0, value)); return x * x * (3 - 2 * x); };
 /** Where place `slot` of a wheel with `total` places sits, for a wheel position. */
-export function cardPose(slot: number, position: number, total: number, { degrees, inView }: WheelSpacing): CardPose {
+export function cardPose(slot: number, position: number, total: number, { degrees, inView, others, room }: WheelSpacing): CardPose {
   const offset = mod(slot - position + total / 2, total) - total / 2;
   const away = Math.abs(offset);
-  return { angle: offset * degrees, scale: 1 - SIDE_SHRINK * smooth(away), layer: 30 - Math.round(away * 2), visible: away < inView };
+  const leaving = smooth(away);
+  return { angle: offset * degrees + Math.sign(offset) * room * leaving, scale: 1 - (1 - others) * leaving, layer: 30 - Math.round(away * 2), visible: away < inView };
 }
 
 /** Critically damped spring: eases in and out, never overshoots, and takes a new target mid-move without a jolt. */
@@ -89,8 +98,8 @@ export const hasLanded = (motion: DeckMotion, target: number) =>
   motion.shown === 1 && Math.abs(motion.cards - target) < 0.03 && Math.abs(target - Math.round(target)) < 0.03;
 
 /** Move the wheel and cards `dt` seconds toward `target`. */
-export function advance(motion: DeckMotion, target: number, dt: number): DeckMotion {
-  const [wheel, wheelSpeed] = ease(motion.wheel, target, motion.wheelSpeed, dt);
+export function advance(motion: DeckMotion, target: number, dt: number, time = EASE_S): DeckMotion {
+  const [wheel, wheelSpeed] = ease(motion.wheel, target, motion.wheelSpeed, dt, time);
   const gap = target - motion.cards;
   if (Math.abs(gap) > LEAP) {
     const shown = Math.max(0, motion.shown - dt / FADE_OUT_S);
@@ -98,7 +107,7 @@ export function advance(motion: DeckMotion, target: number, dt: number): DeckMot
     // Out of sight: pick up one card short of the target and ease in from there.
     return { wheel, wheelSpeed, cards: target - Math.sign(gap), cardSpeed: 0, shown };
   }
-  const [cards, cardSpeed] = ease(motion.cards, target, motion.cardSpeed, dt);
+  const [cards, cardSpeed] = ease(motion.cards, target, motion.cardSpeed, dt, time);
   return { wheel, wheelSpeed, cards, cardSpeed, shown: Math.min(1, motion.shown + dt / FADE_IN_S) };
 }
 

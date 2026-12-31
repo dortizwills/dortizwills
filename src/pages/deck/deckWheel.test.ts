@@ -23,6 +23,7 @@ describe.each(Object.entries(spacings))('cards round the wheel (%s)', (_, spacin
     const [left, top, right] = [16, 0, 1].map(slot => cardPose(slot, 0, 17, spacing));
     expect(top).toMatchObject({ angle: 0, scale: 1, visible: true });
     expect(left.angle).toBe(-right.angle);
+    expect(left.scale).toBeCloseTo(spacing.others);
     expect(top.layer).toBeGreaterThan(right.layer);
   });
   it('has no start or end: cards only swap sides out of sight, in small filters too', () => {

@@ -128,7 +128,7 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
     const draw = (element: HTMLElement, width: number, height: number, degrees: number) => {
       const { scale, right, bottom } = fitInto(rect, width, height);
       // The card keeps its shadow; the page is trimmed to the shape it moves through.
-      const spare = element === page ? 0 : -90;
+      const spare = element === page ? 0 : -150;
       Object.assign(element.style, {
         left, top, width: `${width}px`, height: `${height}px`, transformOrigin: '0 0', backfaceVisibility: 'hidden', willChange: 'transform',
         transform: `translate(${rect.w / 2}px,${rect.h / 2}px) perspective(${full.w * 1.6}px) rotateY(${degrees}deg) translate(${-rect.w / 2}px,${-rect.h / 2}px) scale(${scale})`,

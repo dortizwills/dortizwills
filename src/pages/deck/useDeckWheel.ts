@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { advance, cardAt, catchTicks, hasLanded, isResting, nearestTurn, restAt, settleDrag, settlePull, settleScroll, type DeckMotion } from './deckWheel';
+import { advance, cardAt, catchTicks, EASE_S, hasLanded, HELD_EASE_S, isResting, nearestTurn, restAt, settleDrag, settlePull, settleScroll, type DeckMotion } from './deckWheel';
 
 /** Scroll distance for one card. A mouse wheel notch (about 100px) settles on the next card. */
 const SCROLL_PX = 180;
@@ -57,7 +57,7 @@ export function useDeckWheel({ deckKey, count, index, onIndex, instant, paint }:
     const tick = (now: number) => {
       const dt = Math.min(0.1, Math.max(0, now - last) / 1000);
       last = now;
-      motion.current = advance(motion.current, target.current, dt);
+      motion.current = advance(motion.current, target.current, dt, drag.current ? HELD_EASE_S : EASE_S);
       const done = isResting(motion.current, target.current);
       if (done) motion.current = restAt(target.current);
       draw();
