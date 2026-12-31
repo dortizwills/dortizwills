@@ -13,10 +13,9 @@ import { caseStudyContent, pageContent } from './deckContent';
 import { DeckWheel, type DeckWheelHandle } from './DeckWheel';
 import { cardPose, wheelCopies, type DeckMotion } from './deckWheel';
 import { useDeckWheel } from './useDeckWheel';
-import { fanAngle, mix, pageMoves, type NavEntrance, type PageMove } from './deckMotion';
+import { fanAngle, mix, PAGE_TURN } from './deckMotion';
 import { useDeckIntro } from './useDeckIntro';
 import { usePageMove } from './usePageMove';
-import { MotionCompare } from './MotionCompare';
 import './deck.css';
 
 const filters: { id: DeckFilter; label: string }[] = [
@@ -41,8 +40,6 @@ const SWIPE_CARD = 0.6;
 const FILTERS_GAP_PX = 16;
 /** How far the fan folds up behind an open page: 1 is not at all. */
 const FAN_BEHIND_PAGE = 0.45;
-/** The compare panel leaves a page open this long before it plays the way back. */
-const COMPARE_HOLD_MS = 1100;
 /** Scrolling up this far past the top of an open case study (in a gesture that began at the top) returns to the deck. */
 const CLOSE_OVERSCROLL_PX = 160;
 
@@ -157,13 +154,10 @@ export default function DeckHome() {
       revealInList(path);
     },
   });
-  // ---- Loading: the wheel opens like a fan, then the nav arrives. ?compare shows the options side by side.
-  const [comparing] = useState(() => new URLSearchParams(location.search).has('compare'));
-  const [entrance, setEntrance] = useState<NavEntrance>('unroll');
-  const [pageMove, setPageMove] = useState<PageMove>('turn');
-  const intro = useDeckIntro({ stageRef, entrance, plays: initialRoute.view === 'deck' && !reducedMotion(), onFan: setFan });
+  // ---- Loading: the wheel opens like a fan, then the nav arrives.
+  const intro = useDeckIntro({ stageRef, plays: initialRoute.view === 'deck' && !reducedMotion(), onFan: setFan });
   const measurePage = usePageMove({
-    stageRef, move: pageMove, path: selectedPath, expanded, closing, startsOpen: initialRoute.view !== 'deck', instant: reducedMotion,
+    stageRef, path: selectedPath, expanded, closing, startsOpen: initialRoute.view !== 'deck', instant: reducedMotion,
     onProgress: progress => setFan(mix(1, FAN_BEHIND_PAGE, progress)),
     onOpened: () => setOpening(false),
     onClosed: () => { setView('deck'); setSheets([]); setClosing(false); setOpening(false); },
@@ -332,7 +326,7 @@ export default function DeckHome() {
   };
 
   /** Clicking anywhere outside the window, pager and navigation closes the window. */
-  const isOutside = (target: EventTarget | null) => target instanceof Element && !target.closest('.deck-window,.deck-pager,.deck-sidebar,.deck-brand a,.deck-brand button,.motion-compare');
+  const isOutside = (target: EventTarget | null) => target instanceof Element && !target.closest('.deck-window,.deck-pager,.deck-sidebar,.deck-brand a,.deck-brand button');
   const onRootPointerDown = (event: MouseEvent) => { pointerDownOutside.current = event.button === 0 && isOutside(event.target); };
   const onRootClick = (event: MouseEvent) => {
     if (expanded && pointerDownOutside.current && isOutside(event.target)) close();
@@ -500,22 +494,6 @@ export default function DeckHome() {
     hintArmed.current = { down: list.scrollTop <= 1, up: list.scrollTop + list.clientHeight >= list.scrollHeight - 1 };
   };
 
-  // ---- The compare panel plays each option as it is picked.
-  const compareTimer = useRef(0);
-  useEffect(() => () => window.clearTimeout(compareTimer.current), []);
-  const playEntrance = (next: NavEntrance) => { setEntrance(next); if (!expanded) intro.replay(); };
-  const playMove = (next: PageMove) => {
-    setPageMove(next);
-    if (expanded) { close(); return; }
-    if (front) { compareTimer.current = -1; openCard(front); }
-  };
-  useEffect(() => {
-    if (!comparing || !expanded || shifting) return;
-    if (!compareTimer.current) return;
-    compareTimer.current = window.setTimeout(() => { compareTimer.current = 0; close(); }, COMPARE_HOLD_MS);
-    return () => window.clearTimeout(compareTimer.current);
-  }, [comparing, expanded, shifting, close]);
-
   const page = windowTarget && windowTarget.view !== 'project' ? pageContent[windowTarget.view] : undefined;
   const windowTitle = page ? page.title : selected?.title ?? '';
   const renderSheetContent = (sheet: Sheet) => {
@@ -525,13 +503,13 @@ export default function DeckHome() {
   };
 
   return (
-    <main className="portfolio-deck" style={{ ...paletteVars(deckPalette), '--deck-zoom-ms': `${pageMoves[pageMove].ms}ms`, '--deck-move': `cubic-bezier(${pageMoves[pageMove].curve.join(',')})` } as CSSProperties}
-      data-intro={intro.phase} data-entrance={entrance} onMouseDown={onRootPointerDown} onClick={onRootClick}>
+    <main className="portfolio-deck" style={{ ...paletteVars(deckPalette), '--deck-zoom-ms': `${PAGE_TURN.ms}ms`, '--deck-move': `cubic-bezier(${PAGE_TURN.curve.join(',')})` } as CSSProperties}
+      data-intro={intro.phase} onMouseDown={onRootPointerDown} onClick={onRootClick}>
       <DeckBackdrop palette={deckPalette} moving={moving} />
       <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span>
         <Button variant="ghost" className="deck-motion" aria-label={moving ? 'Pause background motion' : 'Play background motion'} title={moving ? 'Pause background motion' : 'Play background motion'} onClick={toggleMotion}>{moving ? <Pause /> : <Play />}</Button>
       </header>
-      <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''} ${shifting ? 'is-shifting' : ''}`}>
+      <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''} ${shifting ? 'is-shifting' : ''} ${expanded && !closing ? 'has-page' : ''}`}>
         <aside className={`deck-sidebar hint-${hint}`}>
           <div className="deck-filters-fold">
           <div className="deck-filters" ref={filtersRef} role="group" aria-label="Filter projects">
@@ -544,7 +522,7 @@ export default function DeckHome() {
             </Button>
             <div className="deck-list-wrap">
             <div className="deck-project-list" ref={listRef} onScroll={onListScroll} onMouseLeave={() => setHintState('none')}>
-              {visibleProjects.map((project, index) => <Button key={project.path} variant="ghost" style={{ '--row': index } as CSSProperties} className={`deck-nav-item deck-${project.category}`} data-nav-path={project.path} aria-label={project.title} aria-current={selectedPath === project.path ? 'true' : undefined} title={collapsed ? `${project.title} — ${project.meta}` : undefined}
+              {visibleProjects.map((project, index) => <Button key={project.path} variant="ghost" className={`deck-nav-item deck-${project.category}`} data-nav-path={project.path} aria-label={project.title} aria-current={selectedPath === project.path ? 'true' : undefined} title={collapsed ? `${project.title} — ${project.meta}` : undefined}
                 onMouseEnter={event => { const item = event.currentTarget; whenAimed(() => selectFromNav(item, project.path)); }}
                 onMouseLeave={cancelAim}
                 onFocus={() => { if (!expanded) setSelectedPath(project.path); }}
@@ -621,7 +599,6 @@ export default function DeckHome() {
           </nav>}
         </section>
       </div>
-      {comparing && <MotionCompare entrance={entrance} move={pageMove} busy={shifting || (intro.phase !== 'done')} onEntrance={playEntrance} onMove={playMove} onReplay={() => playEntrance(entrance)} />}
     </main>
   );
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
-import { navEntranceMs, type NavEntrance } from './deckMotion';
+import { NAV_UNROLL_MS } from './deckMotion';
 
 /** wait: a closed stack while the first images load. fan: the cards open. nav: the left nav and the bar arrive. */
 export type IntroPhase = 'wait' | 'fan' | 'nav' | 'done';
@@ -15,7 +15,6 @@ const hideLoader = () => document.documentElement.setAttribute('data-booted', 't
 
 interface Options {
   stageRef: RefObject<HTMLElement>;
-  entrance: NavEntrance;
   /** False when a page is open from the start, or the visitor asked for less motion. */
   plays: boolean;
   /** How far the fan is open, 0 to 1. */
@@ -23,11 +22,11 @@ interface Options {
 }
 
 /** The homepage's loading sequence: closed stack, fan, then the nav. */
-export function useDeckIntro({ stageRef, entrance, plays, onFan }: Options) {
+export function useDeckIntro({ stageRef, plays, onFan }: Options) {
   const [phase, setPhase] = useState<IntroPhase>(plays ? 'wait' : 'done');
   const [run, setRun] = useState(0);
-  const latest = useRef({ entrance, onFan });
-  latest.current = { entrance, onFan };
+  const latest = useRef({ onFan });
+  latest.current = { onFan };
   const skip = useRef(!plays);
 
   useEffect(() => {
@@ -53,7 +52,7 @@ export function useDeckIntro({ stageRef, entrance, plays, onFan }: Options) {
         if (!navStarted && at >= NAV_AT) {
           navStarted = true;
           setPhase('nav');
-          timer = window.setTimeout(() => setPhase('done'), navEntranceMs[latest.current.entrance]);
+          timer = window.setTimeout(() => setPhase('done'), NAV_UNROLL_MS);
         }
         if (at < 1) frame = requestAnimationFrame(tick);
       };
@@ -73,10 +72,5 @@ export function useDeckIntro({ stageRef, entrance, plays, onFan }: Options) {
     setRun(value => value + 1);
     latest.current.onFan(1);
   }, []);
-  const replay = useCallback(() => {
-    skip.current = false;
-    setPhase('wait');
-    setRun(value => value + 1);
-  }, []);
-  return { phase, finish, replay };
+  return { phase, finish };
 }

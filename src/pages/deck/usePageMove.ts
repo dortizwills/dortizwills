@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
-import { bezier, fanClip, fitInto, mix, mixRect, pageMoves, smoothBetween, type PageMove, type Rect } from './deckMotion';
+import { bezier, fitInto, mix, mixRect, PAGE_TURN, smoothBetween, type Rect } from './deckMotion';
 
 /** A slow frame (a case study mounting) holds the motion back instead of making it skip ahead. */
 const LONGEST_FRAME_MS = 34;
@@ -8,7 +8,6 @@ const RING_RADIUS = 1.6;
 
 interface Options {
   stageRef: RefObject<HTMLElement>;
-  move: PageMove;
   /** The card a page opens from and returns to. */
   path: string;
   expanded: boolean;
@@ -56,16 +55,16 @@ function freeCards(stage: HTMLElement) {
  * Moves an open page to and from the deck. The layout changes once, up front, and only transforms and opacity change after
  * that, so nothing re-wraps along the way. It can turn round halfway: closing a page that is still opening starts from where it is.
  */
-export function usePageMove({ stageRef, move, path, expanded, closing, startsOpen, instant, onProgress, onOpened, onClosed }: Options) {
+export function usePageMove({ stageRef, path, expanded, closing, startsOpen, instant, onProgress, onOpened, onClosed }: Options) {
   const progress = useRef(startsOpen ? 1 : 0);
   const goal = useRef(startsOpen ? 1 : 0);
   const frame = useRef(0);
   const rects = useRef<{ card: Rect | null; page: Rect | null; bar: { x: number; y: number } | null }>({ card: null, page: null, bar: null });
   const ghost = useRef<HTMLElement | null>(null);
-  const latest = useRef({ move, onProgress, onOpened, onClosed });
-  latest.current = { move, onProgress, onOpened, onClosed };
+  const latest = useRef({ onProgress, onOpened, onClosed });
+  latest.current = { onProgress, onOpened, onClosed };
 
-  /** A copy of the card's face. It fades into the page on the way out and back over it on the way home. */
+  /** A copy of the card's face: the other side of the page as it turns over. */
   const takeGhost = (stage: HTMLElement, cardPath: string) => {
     ghost.current?.remove();
     ghost.current = null;
@@ -117,68 +116,32 @@ export function usePageMove({ stageRef, move, path, expanded, closing, startsOpe
     const page = stage?.querySelector<HTMLElement>('.deck-window');
     const ring = stage?.querySelector<HTMLElement>('.deck-ring');
     const { card, page: full } = rects.current;
-    if (!stage || !page || !ring || !full) return;
+    if (!stage || !page || !ring || !full || !card) return;
     const origin = originOf(stage);
-    const kind = card ? latest.current.move : 'depth';
-    stage.dataset.turning = String(kind === 'turn');
+    const rect = mixRect(card, full, p);
+    const radius = mix(10, 8, p);
+    const [left, top] = [`${rect.x - origin.x}px`, `${rect.y - origin.y}px`];
+    /** Two sides of one card, turning about the upright line through its middle: the card's face, then the page. */
+    const draw = (element: HTMLElement, width: number, height: number, degrees: number) => {
+      const { scale, right, bottom } = fitInto(rect, width, height);
+      // The card keeps its shadow; the page is trimmed to the shape it moves through.
+      const spare = element === page ? 0 : -90;
+      Object.assign(element.style, {
+        left, top, width: `${width}px`, height: `${height}px`, transformOrigin: '0 0', backfaceVisibility: 'hidden', willChange: 'transform',
+        transform: `translate(${rect.w / 2}px,${rect.h / 2}px) perspective(${full.w * 1.6}px) rotateY(${degrees}deg) translate(${-rect.w / 2}px,${-rect.h / 2}px) scale(${scale})`,
+        clipPath: `inset(${spare}px ${right > 0.5 ? right : spare}px ${bottom > 0.5 ? bottom : spare}px ${spare}px round ${radius / scale}px)`,
+      });
+    };
+    stage.dataset.turning = 'true';
     page.style.visibility = '';
-    page.style.willChange = 'transform, opacity, clip-path';
-    Object.assign(page.style, { left: `${full.x - origin.x}px`, top: `${full.y - origin.y}px`, width: `${full.w}px`, height: `${full.h}px` });
-    // The fan folds up behind the moves that belong to it, and stays open behind the rest.
-    latest.current.onProgress(kind === 'card' || kind === 'turn' || kind === 'fan' ? p : 0);
-    if ((kind === 'card' || kind === 'turn') && card) {
-      const rect = mixRect(card, full, p);
-      const radius = mix(10, 8, p);
-      /** Two sides of one card, turning about the upright line through its middle: the card's face, then the page. */
-      const turn = (element: HTMLElement, { w, h }: Rect, scale: number, degrees: number) => {
-        element.style.backfaceVisibility = 'hidden';
-        element.style.transform = `translate(${w / 2}px,${h / 2}px) perspective(${full.w * 1.6}px) rotateY(${degrees}deg) translate(${-w / 2}px,${-h / 2}px) scale(${scale})`;
-      };
-      const draw = (element: HTMLElement, width: number, height: number) => {
-        const { scale, right, bottom } = fitInto(rect, width, height);
-        element.style.transformOrigin = '0 0';
-        element.style.transform = `scale(${scale})`;
-        if (kind === 'turn') turn(element, rect, scale, element === page ? p * 180 - 180 : p * 180);
-        // A card turning over keeps its shadow; everything else is trimmed to the shape it moves through.
-        const spare = kind === 'turn' && element !== page ? -90 : 0;
-        element.style.clipPath = `inset(${spare}px ${right > 0.5 ? right : spare}px ${bottom > 0.5 ? bottom : spare}px ${spare}px round ${radius / scale}px)`;
-      };
-      page.style.left = `${rect.x - origin.x}px`;
-      page.style.top = `${rect.y - origin.y}px`;
-      draw(page, full.w, full.h);
-      const copy = ghost.current;
-      if (copy) {
-        if (!copy.isConnected) stage.append(copy);
-        copy.style.left = page.style.left;
-        copy.style.top = page.style.top;
-        draw(copy, card.w, card.h);
-        copy.style.opacity = kind === 'turn' ? '1' : String(1 - smoothBetween(0.08, 0.6, p));
-      }
-      ring.style.opacity = String(1 - smoothBetween(0.1, 0.9, p));
-    } else if (kind === 'fan') {
-      page.style.clipPath = fanClip(p, full.w, full.h);
-      page.style.opacity = String(Math.min(1, p * 25));
-      ring.style.opacity = String(1 - smoothBetween(0.35, 0.95, p));
-    } else if (kind === 'iris' && card) {
-      const x = card.x + card.w / 2 - full.x;
-      const y = card.y + card.h / 2 - full.y;
-      const reach = Math.hypot(Math.max(x, full.w - x), Math.max(y, full.h - y));
-      page.style.clipPath = `circle(${(p * reach).toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`;
-      page.style.transformOrigin = `${x}px ${y}px`;
-      page.style.transform = `scale(${mix(0.9, 1, p)})`;
-      ring.style.opacity = String(1 - smoothBetween(0.45, 1, p));
-      ring.style.transform = `scale(${mix(1, 1.04, p)})`;
-    } else if (kind === 'sheet') {
-      const drop = window.innerHeight / zoomOf(stage) - full.y + 40;
-      page.style.transform = `translateY(${(1 - p) * drop}px)`;
-      ring.style.opacity = String(1 - smoothBetween(0.3, 1, p));
-      ring.style.transform = `scale(${mix(1, 0.93, p)})`;
-    } else {
-      page.style.opacity = String(smoothBetween(0.05, 0.75, p));
-      page.style.transform = `scale(${mix(0.94, 1, p)})`;
-      ring.style.opacity = String(1 - smoothBetween(0.35, 0.95, p));
-      ring.style.transform = `scale(${mix(1, 1.07, p)})`;
+    draw(page, full.w, full.h, p * 180 - 180);
+    if (ghost.current) {
+      if (!ghost.current.isConnected) stage.append(ghost.current);
+      draw(ghost.current, card.w, card.h, p * 180);
     }
+    ring.style.opacity = String(1 - smoothBetween(0.1, 0.9, p));
+    // The fan folds up behind the page and opens again under it.
+    latest.current.onProgress(p);
   };
 
   const settle = useCallback((open: boolean) => {
@@ -191,7 +154,7 @@ export function usePageMove({ stageRef, move, path, expanded, closing, startsOpe
     if (open) page?.removeAttribute('style'); else if (page) page.style.visibility = 'hidden';
     const ring = stage?.querySelector<HTMLElement>('.deck-ring');
     if (stage) freeCards(stage);
-    if (ring) { ring.style.opacity = ''; ring.style.transform = ''; }
+    if (ring) ring.style.opacity = '';
     latest.current.onProgress(open ? 1 : 0);
     if (open) latest.current.onOpened(); else latest.current.onClosed();
   }, [stageRef]);
@@ -212,7 +175,7 @@ export function usePageMove({ stageRef, move, path, expanded, closing, startsOpe
       rects.current.card = cardRect(stage, path) ?? rects.current.card;
     }
     if (target === 1) holdCards(stage); else freeCards(stage);
-    const { ms, curve } = pageMoves[latest.current.move];
+    const { ms, curve } = PAGE_TURN;
     const ease = bezier(...curve);
     const from = progress.current;
     // Turning round partway takes less time, but never so little that it snaps.

@@ -48,31 +48,7 @@ export function fitInto(rect: Rect, width: number, height: number) {
   return { scale, right: width - rect.w / scale, bottom: height - rect.h / scale };
 }
 
-/** A fan-shaped window onto a `width` by `height` page, hinged below its bottom edge. 0 is shut, 1 shows the whole page. */
-export function fanClip(open: number, width: number, height: number): string {
-  const hinge = { x: width / 2, y: height * 1.25 };
-  const widest = Math.atan2(width / 2, hinge.y - height) + 0.02;
-  // Past every corner, even where the straight edges between points cut inside the arc.
-  const reach = Math.hypot(width / 2, hinge.y) * 1.1;
-  const steps = 12;
-  const rim = Array.from({ length: steps + 1 }, (_, i) => {
-    const angle = widest * open * ((2 * i) / steps - 1);
-    return `${(hinge.x + Math.sin(angle) * reach).toFixed(1)}px ${(hinge.y - Math.cos(angle) * reach).toFixed(1)}px`;
-  });
-  return `polygon(${[`${hinge.x.toFixed(1)}px ${hinge.y.toFixed(1)}px`, ...rim].join(',')})`;
-}
-
-/** How the left nav arrives after the fan opens. deck.css holds the motion for each. */
-export type NavEntrance = 'unroll' | 'unfold' | 'swing';
-/** How a page opens from the deck and returns to it. */
-export type PageMove = 'turn' | 'card' | 'fan' | 'iris' | 'depth' | 'sheet';
-
-export const pageMoves: Record<PageMove, { ms: number; curve: [number, number, number, number] }> = {
-  turn: { ms: 1100, curve: [0.6, 0, 0.2, 1] },
-  card: { ms: 850, curve: [0.6, 0, 0.16, 1] },
-  fan: { ms: 950, curve: [0.55, 0, 0.2, 1] },
-  iris: { ms: 850, curve: [0.6, 0, 0.2, 1] },
-  depth: { ms: 620, curve: [0.4, 0, 0.2, 1] },
-  sheet: { ms: 800, curve: [0.5, 0, 0.1, 1] },
-};
-export const navEntranceMs: Record<NavEntrance, number> = { unroll: 1300, unfold: 1250, swing: 1000 };
+/** A page turning over from its card, or back into it. */
+export const PAGE_TURN = { ms: 1100, curve: [0.6, 0, 0.2, 1] as const };
+/** The nav unrolling onto the page at the end of the loading sequence. deck.css holds the motion. */
+export const NAV_UNROLL_MS = 1300;
