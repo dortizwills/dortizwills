@@ -19,3 +19,4 @@
 - Deck colour comes only from src/pages/deck/deckPalettes.ts over black: card bars, captions, nav numbers and the WebGL background all read the same four swatches, and a test holds each to WCAG AA.
 - Text is 12px to 44px as it appears on screen. The root zoom shrinks everything, so divide by --site-scale (Tailwind's fontSize scale and the --deck-type-* tokens already do).
 - Endless background motion needs a pause control (WCAG 2.2.2) and starts paused for reduced-motion visitors.
+- The homepage cards sit round one endless wheel (src/pages/deck/deckWheel.ts maths, useDeckWheel.ts driver, painted to the DOM each frame), so scroll, swipe, keys, nav hover and the bar under the top card all turn the same thing. Cards run behind the nav and off the page and never fly in from elsewhere; short filters repeat their cards so the wheel has no gap.
