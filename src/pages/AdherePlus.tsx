@@ -64,19 +64,19 @@ const AdherePlus = () => {
               
               <div className="space-y-4 mb-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-designer-red text-white rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
                     <span className="font-unbounded text-lg font-semibold">1</span>
                   </div>
                   <p className="text-gray-700">Medical Practitioners desire to monitor patients and assess provider performance.</p>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-designer-red text-white rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
                     <span className="font-unbounded text-lg font-semibold">2</span>
                   </div>
                   <p className="text-gray-700">Patients require assistance to stay consistent with medication schedules and treatment plans.</p>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-designer-red text-white rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
                     <span className="font-unbounded text-lg font-semibold">3</span>
                   </div>
                   <p className="text-gray-700">Executives desire reducing cost from expensive treatments from disconnections between Patients and Practitioners.</p>
@@ -102,19 +102,19 @@ const AdherePlus = () => {
             
             <div className="space-y-4 mb-6">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-designer-red text-white rounded-full flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="font-unbounded text-lg font-semibold">1</span>
                 </div>
                 <p className="text-gray-700">Increase demo bookings for their mobile platform.</p>
               </div>
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-designer-red text-white rounded-full flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="font-unbounded text-lg font-semibold">2</span>
                 </div>
                 <p className="text-gray-700">Patients require assistance to stay consistent with medication schedules and treatment plans.</p>
               </div>
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-designer-red text-white rounded-full flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="font-unbounded text-lg font-semibold">3</span>
                 </div>
                 <p className="text-gray-700">Create a consistent visual style for web and social channels.</p>

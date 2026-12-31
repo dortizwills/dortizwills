@@ -254,7 +254,7 @@ const GourmetRecipes = () => {
                 href="https://www.figma.com/proto/IdHbqz9qHvX4DQTi0Q279G/Side-Projects?page-id=461%3A210&node-id=525-1027&viewport=2573%2C-4462%2C0.38&t=6T33Qa1oKuBrMMot-1&scaling=min-zoom&starting-point-node-id=525%3A1027&show-proto-sidebar=1" 
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block bg-designer-red text-white px-4 py-2 rounded hover:bg-red-700 transition-colors"
+                className="inline-block bg-editorial-fg text-white px-4 py-2 rounded hover:bg-editorial-fg/90 transition-colors"
               >
                 Guided Filters Prototype Testing 1
               </a>
@@ -271,7 +271,7 @@ const GourmetRecipes = () => {
                 href="https://www.figma.com/proto/IdHbqz9qHvX4DQTi0Q279G/Side-Projects?page-id=461%3A210&node-id=621-10070&viewport=2573%2C-4462%2C0.38&t=6T33Qa1oKuBrMMot-1&scaling=min-zoom&starting-point-node-id=621%3A10070&show-proto-sidebar=1" 
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block bg-designer-red text-white px-4 py-2 rounded hover:bg-red-700 transition-colors"
+                className="inline-block bg-editorial-fg text-white px-4 py-2 rounded hover:bg-editorial-fg/90 transition-colors"
               >
                 Smart Search Prototype
               </a>

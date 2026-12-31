@@ -73,7 +73,7 @@ const ProductDesigns = () => {
                   {project.status && (
                     <span className={`inline-block text-xs px-2 py-1 rounded ${
                       project.status === 'NEW' 
-                        ? 'bg-green-500 text-white' 
+                        ? 'bg-green-700 text-white' 
                         : 'text-gray-600'
                     }`} style={project.status === 'WIP' ? { backgroundColor: '#DAE4E9' } : {}}>
                       {project.status}

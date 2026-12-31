@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
-import { DeckBackdrop } from './DeckBackdrop';
+import { DeckBackdrop, prefersStillBackdrop } from './DeckBackdrop';
+import { deckPalettes, paletteFromSearch, paletteVars } from './deckPalettes';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, Pause, Play, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmbeddedContext } from '@/components/case-study/EmbeddedContext';
 import {
@@ -40,6 +41,11 @@ const canHover = () => typeof window !== 'undefined' && window.matchMedia('(hove
 /** Plain left click without modifiers, so new-tab and download gestures keep their usual behavior. */
 const isPlainClick = (event: MouseEvent) => event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
+const MOTION_KEY = 'deck-background-motion';
+/** Storage can be blocked (private windows), in which case the choice lasts for the visit. */
+const readMotionChoice = () => { try { const saved = localStorage.getItem(MOTION_KEY); return saved === null ? null : saved === 'on'; } catch { return null; } };
+const saveMotionChoice = (on: boolean) => { try { localStorage.setItem(MOTION_KEY, on ? 'on' : 'off'); } catch { /* lasts for the visit */ } };
+
 type WindowTarget = { view: Exclude<DeckView, 'deck'>; path: string };
 type Sheet = WindowTarget & { id: number; motion: 'still' | 'leave' | 'enter' };
 const targetKey = (target: WindowTarget) => (target.view === 'project' ? target.path : target.view);
@@ -58,6 +64,12 @@ export default function DeckHome() {
   const navigate = useNavigate();
   /** The URL the page loaded at decides what opens first: a shared case-study link opens that case study in the window. */
   const [initialRoute] = useState<DeckRoute>(() => deckRouteFor(location.pathname, projectPaths) ?? { view: 'deck' });
+  /** ?palette=... previews a palette and shows the switcher; visitors never see it. */
+  const [palette, setPalette] = useState(() => paletteFromSearch(location.search));
+  const [choosingPalette] = useState(() => new URLSearchParams(location.search).has('palette'));
+  /** WCAG 2.2.2: background motion that keeps going needs a way to stop it. The choice is remembered. */
+  const [moving, setMoving] = useState(() => readMotionChoice() ?? !prefersStillBackdrop());
+  const toggleMotion = () => { saveMotionChoice(!moving); setMoving(!moving); };
   const [filter, setFilter] = useState<DeckFilter>('all');
   const [selectedPath, setSelectedPath] = useState(initialRoute.view === 'project' ? initialRoute.path : deckProjects[0]?.path ?? '');
   const [displayedPath, setDisplayedPath] = useState(selectedPath);
@@ -286,7 +298,7 @@ export default function DeckHome() {
   };
 
   /** Clicking anywhere outside the window, pager and navigation closes the window. */
-  const isOutside = (target: EventTarget | null) => target instanceof Element && !target.closest('.deck-window,.deck-pager,.deck-sidebar,.deck-brand a');
+  const isOutside = (target: EventTarget | null) => target instanceof Element && !target.closest('.deck-window,.deck-pager,.deck-sidebar,.deck-brand a,.deck-brand button,.deck-palettes');
   const onRootPointerDown = (event: MouseEvent) => { pointerDownOutside.current = event.button === 0 && isOutside(event.target); };
   const onRootClick = (event: MouseEvent) => {
     if (expanded && pointerDownOutside.current && isOutside(event.target)) close();
@@ -473,9 +485,16 @@ export default function DeckHome() {
   };
 
   return (
-    <main className="portfolio-deck" onMouseDown={onRootPointerDown} onClick={onRootClick}>
-      <DeckBackdrop />
-      <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span></header>
+    <main className="portfolio-deck" style={paletteVars(palette) as CSSProperties} onMouseDown={onRootPointerDown} onClick={onRootClick}>
+      <DeckBackdrop palette={palette} moving={moving} />
+      <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span>
+        <Button variant="ghost" className="deck-motion" aria-label={moving ? 'Pause background motion' : 'Play background motion'} title={moving ? 'Pause background motion' : 'Play background motion'} onClick={toggleMotion}>{moving ? <Pause /> : <Play />}</Button>
+      </header>
+      {choosingPalette && <div className="deck-palettes" role="group" aria-label="Preview a palette">
+        {deckPalettes.map(item => <button key={item.id} type="button" aria-pressed={item.id === palette.id} onClick={() => setPalette(item)}>
+          <span className="deck-palette-dots" aria-hidden="true">{Object.entries(item.swatches).map(([slot, { fill }]) => <i key={slot} style={{ background: fill }} />)}</span>{item.name}
+        </button>)}
+      </div>}
       <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''}`}>
         <aside className={`deck-sidebar hint-${hint}`}>
           <div className="deck-filters" role="group" aria-label="Filter projects">
