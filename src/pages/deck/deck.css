@@ -183,15 +183,6 @@
 @keyframes deck-sheet-enter { from { transform:translateX(-106%); } to { transform:none; } }
 .deck-window-fallback { padding:40px 28px; font-size:var(--deck-type-xl); }
 
-/* Palette preview bar: only with ?palette= in the URL. */
-.portfolio-deck > .deck-palettes { position:fixed; right:16px; bottom:14px; z-index:90; display:grid; grid-template-columns:repeat(5,auto); gap:4px; max-width:calc(100% - 32px); overflow-x:auto; padding:6px; border:1px solid var(--deck-border); border-radius:14px; background:var(--deck-surface); box-shadow:var(--deck-shadow); }
-.deck-palettes button { flex:0 0 auto; display:flex; align-items:center; gap:8px; height:36px; padding:0 12px; border-radius:9px; font-size:var(--deck-type-s); font-weight:600; white-space:nowrap; }
-.portfolio-deck .deck-palettes button[aria-pressed=true] { background:var(--deck-text); color:var(--deck-bg); }
-.deck-palettes.is-compact .deck-palette-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-@media(max-width:760px) { .deck-palettes .deck-palette-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .deck-palettes button { padding:0 8px; } }
-.deck-palette-dots { display:flex; }
-.deck-palette-dots i { width:16px; height:16px; border-radius:50%; margin-left:-5px; border:1.5px solid var(--deck-surface); }
-
 /* Previous / Home / Next under the window. Home sits in the centre column, so it never moves. */
 .deck-pager { position:absolute; left:0; right:0; bottom:8px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; z-index:60; pointer-events:none; animation:deck-fade-in 600ms var(--deck-ease) both; animation-delay:calc(var(--deck-zoom-ms) * .5); }
 .deck-pager.is-closing { opacity:0; transition:opacity 400ms var(--deck-ease); }
