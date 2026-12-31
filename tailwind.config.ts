@@ -25,6 +25,12 @@ export default {
 			screens: {
 				'custom': '680px',
 			},
+			// Sizes as they appear on screen: the root --site-scale zoom shrinks everything, so each is divided by it.
+			// 12px is the smallest text on the site and 44px the largest.
+			fontSize: Object.fromEntries(([
+				['xs', 12, 1.4], ['sm', 13, 1.45], ['base', 14, 1.55], ['lg', 16, 1.6], ['xl', 18, 1.5], ['2xl', 21, 1.35],
+				['3xl', 26, 1.25], ['4xl', 32, 1.2], ['5xl', 40, 1.1], ['6xl', 44, 1.08], ['7xl', 44, 1.05],
+			] as const).map(([name, px, lineHeight]) => [name, [`calc(${px}px / var(--site-scale, 1))`, String(lineHeight)]])),
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -73,8 +79,8 @@ export default {
 					media: 'hsl(var(--editorial-media))',
 					bg: '#F4F5F2',
 					fg: '#17211B',
-					muted: '#6B7870',
-					accent: '#6E856F',
+					muted: '#535F58',
+					accent: '#4A614C',
 					line: '#D9DDD5',
 					soft: '#E8EBE5',
 					card: '#FAFBF9',

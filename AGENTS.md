@@ -16,3 +16,6 @@
 - The deck (src/pages/deck) is the homepage at / (since 2026-12-11; /deck redirects there, the previous homepage lives unlinked at /classic). Keep it outside the standard site shell and derive its category-filtered, cyclic card order from shared Work data, so it never duplicates portfolio records.
 - Show deck case studies, About and Contact inside the /deck window through a path-keyed registry of the existing page components, with internal links intercepted in place, so in-window content never duplicates the standalone pages or their routes.
 - Deck projects, About and Contact have shareable URLs (their case-study paths, /about, /contact) that render the deck with that page open in the window; the address bar follows the window, so links shared on social land in the deck. Their standalone route entries stay for the registry test but are no longer reached.
+- Deck colour comes only from src/pages/deck/deckPalettes.ts over black: card bars, captions, nav numbers and the WebGL background all read the same four swatches, and a test holds each to WCAG AA.
+- Text is 12px to 44px as it appears on screen. The root zoom shrinks everything, so divide by --site-scale (Tailwind's fontSize scale and the --deck-type-* tokens already do).
+- Endless background motion needs a pause control (WCAG 2.2.2) and starts paused for reduced-motion visitors.

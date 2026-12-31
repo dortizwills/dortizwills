@@ -81,7 +81,7 @@ const ProjectDetailLayout: React.FC<ProjectDetailLayoutProps> = ({
                   <span 
                     className={`px-3 py-1 rounded text-sm font-medium ${
                       tagType === 'NEW' 
-                        ? 'bg-green-500 text-white' 
+                        ? 'bg-green-700 text-white' 
                         : 'text-gray-600'
                     }`}
                     style={tagType === 'WIP' ? { backgroundColor: '#DAE4E9' } : {}}

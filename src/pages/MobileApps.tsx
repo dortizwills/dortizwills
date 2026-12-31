@@ -92,13 +92,13 @@ const MobileApps = () => {
           >
             <ToggleGroupItem 
               value="app1" 
-              className="px-6 py-2 bg-white border border-gray-200 hover:bg-gray-50 data-[state=on]:bg-designer-red data-[state=on]:text-white w-full"
+              className="px-6 py-2 bg-white border border-gray-200 hover:bg-gray-50 data-[state=on]:bg-editorial-fg data-[state=on]:text-white w-full"
             >
               App 1: School Safety
             </ToggleGroupItem>
             <ToggleGroupItem 
               value="app2" 
-              className="px-6 py-2 bg-white border border-gray-200 hover:bg-gray-50 data-[state=on]:bg-designer-red data-[state=on]:text-white w-full"
+              className="px-6 py-2 bg-white border border-gray-200 hover:bg-gray-50 data-[state=on]:bg-editorial-fg data-[state=on]:text-white w-full"
             >
               App 2: Pickle Planner
             </ToggleGroupItem>
