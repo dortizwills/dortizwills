@@ -49,7 +49,7 @@
 .deck-brand { max-width:1600px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:20px; color:var(--deck-muted); font-size:var(--deck-type-m); }
 .deck-brand span { margin-left:auto; text-align:right; }
 .portfolio-deck .deck-motion { width:36px; height:36px; padding:0; flex:0 0 auto; border:1px solid var(--deck-glass-edge); border-radius:50%; }
-.deck-motion { display:inline-grid; place-items:center; }
+.portfolio-deck .deck-motion { display:inline-grid; place-items:center; }
 .deck-motion svg { grid-area:1/1; opacity:0; scale:.5; transition:opacity 350ms var(--deck-ease),scale 350ms var(--deck-ease); }
 .deck-motion svg[data-shown=true] { opacity:1; scale:1; }
 .deck-brand a { color:var(--deck-text); font-weight:600; }
