@@ -4,6 +4,9 @@ import { bezier, fitInto, mix, mixRect, PAGE_TURN, smoothBetween, type Rect } fr
 /** A slow frame (a case study mounting) holds the motion back instead of making it skip ahead. */
 const LONGEST_FRAME_MS = 34;
 
+/** A card taking the place of another as it opens. */
+const SWAP_MS = 350;
+
 interface Options {
   stageRef: RefObject<HTMLElement>;
   /** The wheel's radius in card widths. */
@@ -40,6 +43,21 @@ function cardRect(stage: HTMLElement, path: string): Rect | null {
   const { x, y } = originOf(stage);
   return { x: x + ring.offsetLeft + card.offsetLeft, y: y + ring.offsetTop + card.offsetTop, w: card.offsetWidth, h: card.offsetHeight };
 }
+/** Cards turned further than this, in degrees, are not in the main slot yet. */
+const IN_SLOT_DEG = 12;
+/** The top card as it looks right now, hover lift and all, so a page opens from exactly what was clicked. Null if it isn't at the top. */
+function cardAsSeen(stage: HTMLElement, path: string): (Rect & { tilt: number }) | null {
+  const card = cardFor(stage, path);
+  const face = card?.querySelector<HTMLElement>('.deck-card-face');
+  if (!card || !face || !card.classList.contains('is-front')) return null;
+  const tilt = parseFloat(card.style.getPropertyValue('--deck-angle')) || 0;
+  if (Math.abs(tilt) > IN_SLOT_DEG) return null;
+  const zoom = zoomOf(stage);
+  const box = face.getBoundingClientRect();
+  const size = (parseFloat(card.style.getPropertyValue('--deck-scale')) || 1) * (parseFloat(getComputedStyle(face).scale) || 1);
+  const [w, h] = [card.offsetWidth * size, card.offsetHeight * size];
+  return { x: (box.left + box.width / 2) / zoom - w / 2, y: (box.top + box.height / 2) / zoom - h / 2, w, h, tilt };
+}
 export function pageRect(stage: HTMLElement, page: HTMLElement): Rect {
   const { x, y } = originOf(stage);
   return { x: x + page.offsetLeft, y: y + page.offsetTop, w: page.offsetWidth, h: page.offsetHeight };
@@ -64,6 +82,11 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
   const frame = useRef(0);
   const rects = useRef<{ card: Rect | null; page: Rect | null; bar: { x: number; y: number } | null }>({ card: null, page: null, bar: null });
   const ghost = useRef<HTMLElement | null>(null);
+  /** How the card looked when it was opened, and how much of that still counts: 1 while opening, down to 0 as it goes back to its place. */
+  const seen = useRef<ReturnType<typeof cardAsSeen>>(null);
+  const lift = useRef(0);
+  /** Another card is on top (About opened from the nav, say), so the card fades in over it. */
+  const overAnother = useRef(false);
   const latest = useRef({ radius, onProgress, onOpened, onClosed });
   latest.current = { radius, onProgress, onOpened, onClosed };
 
@@ -79,6 +102,7 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
     copy.setAttribute('aria-hidden', 'true');
     copy.style.width = `${card.offsetWidth}px`;
     copy.style.height = `${card.offsetHeight}px`;
+    copy.style.setProperty('--deck-grown', card.style.getPropertyValue('--deck-grown') || '1');
     copy.append(face.cloneNode(true));
     // The caption is sized from the stage, which is about to change width.
     const title = face.querySelector('h1,h2');
@@ -100,6 +124,9 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
       const { x, y } = originOf(stage);
       rects.current.bar = bar && { x: x + bar.offsetLeft, y: y + bar.offsetTop };
       takeGhost(stage, cardPath);
+      seen.current = cardAsSeen(stage, cardPath);
+      lift.current = seen.current ? 1 : 0;
+      overAnother.current = !seen.current;
     }
   }, [stageRef]);
 
@@ -121,7 +148,9 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
     const { card, page: full } = rects.current;
     if (!stage || !page || !ring || !full || !card) return;
     const origin = originOf(stage);
-    const rect = mixRect(card, full, p);
+    const start = seen.current ? mixRect(card, seen.current, lift.current) : card;
+    const tilt = (seen.current?.tilt ?? 0) * lift.current * (1 - p);
+    const rect = mixRect(start, full, p);
     const radius = mix(10, PAGE_RADIUS, p);
     const [left, top] = [`${rect.x - origin.x}px`, `${rect.y - origin.y}px`];
     /** Two sides of one card, turning about the upright line through its middle: the card's face, then the page. */
@@ -131,7 +160,7 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
       const spare = element === page ? 0 : -150;
       Object.assign(element.style, {
         left, top, width: `${width}px`, height: `${height}px`, transformOrigin: '0 0', backfaceVisibility: 'hidden', willChange: 'transform',
-        transform: `translate(${rect.w / 2}px,${rect.h / 2}px) perspective(${full.w * 1.6}px) rotateY(${degrees}deg) translate(${-rect.w / 2}px,${-rect.h / 2}px) scale(${scale})`,
+        transform: `translate(${rect.w / 2}px,${rect.h / 2}px) rotate(${tilt}deg) perspective(${full.w * 1.6}px) rotateY(${degrees}deg) translate(${-rect.w / 2}px,${-rect.h / 2}px) scale(${scale})`,
         clipPath: `inset(${spare}px ${right > 0.5 ? right : spare}px ${bottom > 0.5 ? bottom : spare}px ${spare}px round ${radius / scale}px)`,
       });
     };
@@ -139,7 +168,11 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
     page.style.visibility = '';
     draw(page, full.w, full.h, p * 180 - 180);
     if (ghost.current) {
-      if (!ghost.current.isConnected) stage.append(ghost.current);
+      if (!ghost.current.isConnected) {
+        stage.append(ghost.current);
+        if (overAnother.current) ghost.current.animate([{ opacity: 0 }, { opacity: 1 }], { duration: SWAP_MS, easing: 'ease-in-out' });
+        overAnother.current = false;
+      }
       draw(ghost.current, card.w, card.h, p * 180);
     }
     ring.style.opacity = String(1 - smoothBetween(0.1, 0.9, p));
@@ -173,14 +206,17 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
     // The new layout is in place: measure the end that was not on screen before.
     if (!frame.current) {
       if (target === 1) rects.current.page = pageRect(stage, page);
-      else { rects.current.card = cardRect(stage, path); takeGhost(stage, path); }
+      else { rects.current.card = cardRect(stage, path); takeGhost(stage, path); lift.current = 0; }
     } else if (target === 0) {
+      // Let the cards go first, or this would measure where they were held for the wider stage.
+      freeCards(stage);
       rects.current.card = cardRect(stage, path) ?? rects.current.card;
     }
     if (target === 1) holdCards(stage); else freeCards(stage);
     const { ms, curve } = PAGE_TURN;
     const ease = bezier(...curve);
     const from = progress.current;
+    const lifted = lift.current;
     // Turning round partway takes less time, but never so little that it snaps.
     const length = ms * Math.max(0.5, Math.abs(target - from));
     let elapsed = 0;
@@ -191,6 +227,8 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
       elapsed += last ? Math.min(LONGEST_FRAME_MS, now - last) : 0;
       last = now;
       progress.current = mix(from, target, ease(Math.min(1, elapsed / length)));
+      // Closing again partway, the card settles back to its own size and place on the way.
+      if (target === 0 && from > 0) lift.current = lifted * progress.current / from;
       if (elapsed >= length) { progress.current = target; frame.current = 0; settle(target === 1); return; }
       pose(progress.current);
       frame.current = requestAnimationFrame(tick);

@@ -33,8 +33,6 @@ const LAYER_MS = 750;
 const LAYER_FADE_MS = 300;
 /** A pause this long between wheel events starts a new gesture (trackpad momentum keeps one gesture going). */
 const WHEEL_GAP_MS = 220;
-/** Moving from the nav toward the cards: items crossed on the way wait this long before they take over the deck. */
-const AIM_MS = 260;
 /** A page taller than the window by more than this really scrolls, so up/down scrolling over the cards stays with it. */
 const PAGE_SCROLL_PX = 60;
 /** A touch counts as a swipe after moving this far sideways; this share of the cards' width then turns one card. */
@@ -102,9 +100,6 @@ export default function DeckHome() {
   const wheelGesture = useRef({ travel: 0, last: 0, atTop: false });
   /** A swipe ends with a click on the card under the finger; this swallows it. */
   const suppressClick = useRef(false);
-  const pointerTrail = useRef<{ x: number; y: number; t: number }[]>([]);
-  const aimTimer = useRef(0);
-  const aimAction = useRef<(() => void) | null>(null);
   const expanded = view !== 'deck';
   /**
    * About or Contact opened from a project: a layer in front of it. The project stays mounted underneath, so leaving the layer
@@ -158,16 +153,16 @@ export default function DeckHome() {
   };
   const paintDeck = (motion: DeckMotion, hasLanded: boolean) => {
     lastPaint.current = { motion, landed: hasLanded };
-    const { wheel, cards, shown, grown } = motion;
+    const { position, shown, grown } = motion;
     const landed = hasLanded && fanOpen.current >= 1;
-    wheelRef.current?.paint(wheel);
+    wheelRef.current?.paint(position);
     const stage = stageRef.current;
     if (!stage) return;
     stage.style.setProperty('--deck-shown', shown.toFixed(3));
     // Landing starts the View project button's jiggle, and lets cards pop up on hover again.
     stage.dataset.landed = String(landed);
     stage.querySelectorAll<HTMLElement>('.deck-ring .deck-card').forEach((element, slot) => {
-      const { angle, scale, size, layer, visible } = cardPose(slot, cards, places.length, grown);
+      const { angle, scale, size, layer, visible } = cardPose(slot, position, places.length, grown);
       element.style.setProperty('--deck-angle', `${fanAngle(angle, fanOpen.current).toFixed(3)}deg`);
       element.style.setProperty('--deck-scale', scale.toFixed(4));
       element.style.setProperty('--deck-grown', size.toFixed(3));
@@ -176,7 +171,7 @@ export default function DeckHome() {
     });
   };
   const wheel = useDeckWheel({
-    deckKey, count: deckCards.length, index: frontIndex, instant: () => expanded || reducedMotion(), paint: paintDeck,
+    deckKey, count: deckCards.length, index: frontIndex, instant: () => (expanded && !opening) || reducedMotion(), paint: paintDeck,
     onIndex: index => {
       const { path } = deckCards[index];
       setSelectedPath(path);
@@ -296,10 +291,14 @@ export default function DeckHome() {
     if (!expanded) setSelectedPath(pageContent[next].path);
     setView(next); setCollapsed(true);
   };
+  /** The nav turns the wheel to a project. Clicking the one already on top, or any while a page is open, opens it. */
+  const chooseFromNav = (path: string) => {
+    if (!expanded && path !== selectedPath) { setSelectedPath(path); return; }
+    slideDirection.current = null;
+    open(path);
+  };
   /** A card opens its project, or its page for the About/Contact cards. */
   const openCard = (card: DeckCard) => { if (card.page) openPage(card.page); else open(card.path); };
-  /** Hovering or focusing About/Contact brings its card to the front of the deck. */
-  const previewPage = (page: DeckPage) => { if (!expanded) setSelectedPath(pageContent[page].path); };
   const chooseFilter = (next: DeckFilter) => {
     const first = filterDeck(deckProjects, next)[0]?.path ?? '';
     setFilter(next); leaveLayer('home'); close(); setSelectedPath(first);
@@ -480,51 +479,6 @@ export default function DeckHome() {
     };
   }, [expanded, closing, over, exit, wheel]);
 
-  // ---- Pointer aim: crossing other projects on the way from the nav to the cards does not change the deck.
-  const onNavPointerMove = (event: ReactPointerEvent) => {
-    const trail = pointerTrail.current;
-    trail.push({ x: event.clientX, y: event.clientY, t: event.timeStamp });
-    while (trail.length > 1 && event.timeStamp - trail[0].t > 100) trail.shift();
-    // A pending hover waits while the pointer keeps heading for the cards, and applies as soon as it stops or turns.
-    const action = aimAction.current;
-    if (!action) return;
-    window.clearTimeout(aimTimer.current);
-    if (headingToCards()) aimTimer.current = window.setTimeout(runAim, AIM_MS);
-    else runAim();
-  };
-  const runAim = () => {
-    const action = aimAction.current;
-    aimAction.current = null;
-    action?.();
-  };
-  /** True while the pointer is heading right, into the cone from where it was toward the left edge of the cards. */
-  const headingToCards = () => {
-    const stage = stageRef.current?.getBoundingClientRect();
-    const trail = pointerTrail.current;
-    if (!stage || trail.length < 2) return false;
-    const from = trail[0];
-    const to = trail[trail.length - 1];
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    if (dx < 3 || stage.left <= from.x) return false;
-    const slope = dy / dx;
-    return slope >= (stage.top - from.y) / (stage.left - from.x) && slope <= (stage.bottom - from.y) / (stage.left - from.x);
-  };
-  const selectFromNav = (path: string) => {
-    window.clearTimeout(aimTimer.current);
-    if (!expanded) setSelectedPath(path);
-  };
-  /** Run a hover action now, or, while the pointer is on its way to the cards, only if it rests here a moment. */
-  const whenAimed = (action: () => void) => {
-    window.clearTimeout(aimTimer.current);
-    aimAction.current = null;
-    if (!expanded && headingToCards()) { aimAction.current = action; aimTimer.current = window.setTimeout(runAim, AIM_MS); }
-    else action();
-  };
-  const cancelAim = () => { window.clearTimeout(aimTimer.current); aimAction.current = null; };
-  useEffect(() => () => window.clearTimeout(aimTimer.current), []);
-
-
   const page = windowTarget && windowTarget.view !== 'project' ? pageContent[windowTarget.view] : undefined;
   /** About or Contact, wherever it is open. Its button in the nav becomes its close button. */
   const currentPage = over ?? (view === 'about' || view === 'contact' ? view : undefined);
@@ -548,7 +502,7 @@ export default function DeckHome() {
         <Button variant="ghost" className="deck-motion" aria-label={moving ? 'Pause background motion' : 'Play background motion'} title={moving ? 'Pause background motion' : 'Play background motion'} onClick={toggleMotion}><Pause data-shown={moving} /><Play data-shown={!moving} /></Button>
       </header>
       <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''} ${shifting ? 'is-shifting' : ''} ${expanded && !closing ? 'has-page' : ''}`}>
-        <aside className="deck-sidebar" ref={navRef} onPointerMove={onNavPointerMove}>
+        <aside className="deck-sidebar" ref={navRef}>
           <div className="deck-filters-fold">
           <div className="deck-filters" ref={filtersRef} role="group" aria-label="Filter projects">
             {filters.map(item => <Button key={item.id} variant="ghost" className="deck-filter" aria-pressed={filter === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</Button>)}
@@ -561,10 +515,7 @@ export default function DeckHome() {
             <div className="deck-list-wrap">
             <div className="deck-project-list" ref={listRef}>
               {visibleProjects.map((project, index) => <Button key={project.path} variant="ghost" className={`deck-nav-item deck-${project.category}`} data-nav-path={project.path} aria-label={project.title} aria-current={selectedPath === project.path ? 'true' : undefined} title={collapsed ? `${project.title} — ${project.meta}` : undefined}
-                onMouseEnter={() => whenAimed(() => selectFromNav(project.path))}
-                onMouseLeave={cancelAim}
-                onFocus={() => { if (!expanded) setSelectedPath(project.path); }}
-                onClick={() => { if (expanded) slideDirection.current = null; open(project.path); }}>
+                onClick={() => chooseFromNav(project.path)}>
                 <span className="deck-badge" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
                 <span className="deck-nav-label"><strong>{project.title}</strong><small>{project.meta}</small></span>
               </Button>)}
@@ -578,7 +529,6 @@ export default function DeckHome() {
               const closes = currentPage === item && !closing;
               const label = closes ? `Close ${pageContent[item].title}` : pageContent[item].title;
               return <Button key={item} asChild variant="ghost"><Link to={`/${item}`} title={label} aria-label={label} data-nav-view={item} data-closes={closes} aria-current={closes ? 'page' : undefined}
-                onMouseEnter={() => whenAimed(() => previewPage(item))} onMouseLeave={cancelAim} onFocus={() => previewPage(item)}
                 onClick={event => { if (closes && isPlainClick(event)) { event.preventDefault(); exit(); } else onPageLink(event, item); }}>
                 <span className="deck-badge deck-page" aria-hidden="true">{closes ? <X /> : item === 'about' ? <User /> : <Mail />}</span><span className="deck-link-label">{closes ? 'Close' : pageContent[item].title}</span>
               </Link></Button>;
@@ -604,7 +554,7 @@ export default function DeckHome() {
                           {card.image ? <img src={card.image} alt="" loading="lazy" decoding="async" /> : <Mail aria-hidden="true" />}
                           <p>{card.description}</p>
                         </div>
-                      : <img src={card.image} alt={card.title} loading={behind <= 3 ? 'eager' : 'lazy'} decoding="async" draggable={false} />}
+                      : <img src={card.image} alt={card.title} loading={behind <= 3 || intro.phase === 'done' ? 'eager' : 'lazy'} decoding="async" draggable={false} />}
                   </div>
                   <div className="deck-card-caption">
                     {isFront ? <h1>{card.title}</h1> : <h2>{card.title}</h2>}

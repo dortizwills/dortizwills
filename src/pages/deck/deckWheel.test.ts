@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { advance, cardAt, cardPose, catchTicks, hasLanded, isResting, nearestTurn, restAt, settleDrag, settlePull, settleScroll, WHEEL, wheelCopies, type DeckMotion } from './deckWheel';
+import { advance, cardAt, cardPose, catchTicks, hasLanded, headFor, isResting, nearestTurn, restAt, settleDrag, settlePull, settleScroll, WHEEL, wheelCopies, type DeckMotion } from './deckWheel';
 
 const run = (from: number, target: number, seconds: number, each?: (motion: DeckMotion) => void) => {
   let motion = restAt(from);
@@ -49,7 +49,7 @@ describe('the main slot', () => {
     const seen: number[] = [];
     const end = run(0, 1, 3, motion => {
       const size = motion.grown.find(card => card.at === 1)?.size ?? 0;
-      if (size > 0.01) seen.push(1 - motion.cards);
+      if (size > 0.01) seen.push(1 - motion.position);
       expect(Math.abs(size - last)).toBeLessThan(0.06);
       last = size;
     });
@@ -76,17 +76,33 @@ describe('motion', () => {
   it('eases in and out and never overshoots', () => {
     const steps: number[] = [];
     let last = 0;
-    const end = run(0, 1, 2, motion => { steps.push(motion.cards - last); last = motion.cards; expect(motion.cards).toBeLessThanOrEqual(1.0001); });
+    const end = run(0, 1, 2, motion => { steps.push(motion.position - last); last = motion.position; expect(motion.position).toBeLessThanOrEqual(1.0001); });
     expect(steps[0]).toBeLessThan(Math.max(...steps) / 2);
     expect(isResting(end, 1)).toBe(true);
   });
-  it('fades across a long jump without leafing through the cards between', () => {
-    const seen: number[] = [];
-    const end = run(0, 8, 3, motion => { if (motion.shown > 0) seen.push(motion.cards); });
-    expect(seen.some(position => position > 0.5 && position < 6.9)).toBe(false);
-    expect(isResting(end, 8)).toBe(true);
-    expect(hasLanded(end, 8)).toBe(true);
-    expect(hasLanded(end, 8.4)).toBe(false);
+  it('spins to a far card without hiding, faster than a near one but with a gentler start and stop, and never overshoots', () => {
+    let motion = headFor(restAt(0), 8);
+    const speeds: number[] = [];
+    for (let i = 0; i < 180; i++) {
+      motion = advance(motion, 8, 1 / 60);
+      speeds.push(motion.speed);
+      expect(motion.shown).toBe(1);
+      expect(motion.position).toBeLessThanOrEqual(8.0001);
+    }
+    const near: number[] = [];
+    run(0, 1, 2, step => { near.push(step.speed); });
+    expect(Math.max(...speeds)).toBeGreaterThan(3 * Math.max(...near));
+    expect(speeds[5] / Math.max(...speeds)).toBeLessThan(near[5] / Math.max(...near) / 2);
+    expect(isResting(motion, 8)).toBe(true);
+    expect(hasLanded(motion, 8)).toBe(true);
+    expect(hasLanded(motion, 8.4)).toBe(false);
+  });
+  it('takes a new target partway through a spin without a jolt', () => {
+    let motion = headFor(restAt(0), 8);
+    for (let i = 0; i < 40; i++) motion = advance(motion, 8, 1 / 60);
+    const before = motion.speed;
+    motion = advance(headFor(motion, 2), 2, 1 / 60);
+    expect(Math.abs(motion.speed - before)).toBeLessThan(before / 3);
   });
 });
 

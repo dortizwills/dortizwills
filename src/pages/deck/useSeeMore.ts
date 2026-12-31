@@ -17,13 +17,16 @@ export function seeMoreTop(middles: number[], top: number, height: number, total
   return Math.min(end, middle - height);
 }
 
-/** The nav's "See more" button: `more` is true while projects are out of sight below, and `seeMore` eases down to them. */
+/** Scrolled this far, in px, the list counts as on its way down. */
+const AT_TOP = 2;
+
+/** The nav's "See more" button: `more` is true while the list is at its top with projects out of sight below, and `seeMore` eases down to them. */
 export function useSeeMore(listRef: RefObject<HTMLElement>, listKey: string, instant: () => boolean) {
   const [more, setMore] = useState(false);
   const frame = useRef(0);
   const check = useCallback(() => {
     const list = listRef.current;
-    if (list) setMore(list.scrollTop + list.clientHeight < list.scrollHeight - 4);
+    if (list) setMore(list.scrollTop <= AT_TOP && list.clientHeight < list.scrollHeight - 4);
   }, [listRef]);
   useEffect(() => {
     const list = listRef.current;
