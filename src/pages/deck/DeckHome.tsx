@@ -6,10 +6,13 @@ import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, Pause
 import { Button } from '@/components/ui/button';
 import { EmbeddedContext } from '@/components/case-study/EmbeddedContext';
 import {
-  DECK_TIMING, deckProjects, deckRouteFor, deckUrlFor, filterDeck, planDeckMove, resolveDeckLink, restingPositions, rotateDeck, stepDeck,
-  type CardPositions, type DeckFilter, type DeckRoute, type DeckPage, type DeckProject, type DeckView,
+  deckProjects, deckRouteFor, deckUrlFor, filterDeck, resolveDeckLink, stepDeck,
+  type DeckFilter, type DeckRoute, type DeckPage, type DeckProject, type DeckView,
 } from './deckModel';
 import { caseStudyContent, pageContent } from './deckContent';
+import { DeckWheel, type DeckWheelHandle } from './DeckWheel';
+import { cardPose, type DeckMotion } from './deckWheel';
+import { useDeckWheel } from './useDeckWheel';
 import './deck.css';
 
 const filters: { id: DeckFilter; label: string }[] = [
@@ -22,17 +25,15 @@ const projectPaths = deckProjects.map(project => project.path);
 const ZOOM_MS = 1100;
 const SLIDE_MS = 750;
 const HINT_MS = 900;
-/** Sideways scroll over the cards: a soft scroll (this much travel) moves one card... */
-const WHEEL_STEP_PX = 60;
-/** ...and each further stretch of this much travel in the same gesture moves one more, so a strong scroll keeps going. */
-const WHEEL_MORE_PX = 260;
 /** A pause this long between wheel events starts a new gesture (trackpad momentum keeps one gesture going). */
 const WHEEL_GAP_MS = 220;
 /** Moving from the nav toward the cards: items crossed on the way wait this long before they take over the deck. */
 const AIM_MS = 260;
-/** A touch swipe this long moves one card; each further stretch of SWIPE_MORE_PX moves one more. */
-const SWIPE_PX = 40;
-const SWIPE_MORE_PX = 140;
+/** A page taller than the window by more than this really scrolls, so up/down scrolling over the cards stays with it. */
+const PAGE_SCROLL_PX = 60;
+/** A touch counts as a swipe after moving this far sideways; this share of the cards' width then turns one card. */
+const SWIPE_PX = 10;
+const SWIPE_CARD = 0.4;
 /** Scrolling up this far past the top of an open case study (in a gesture that began at the top) returns to the deck. */
 const CLOSE_OVERSCROLL_PX = 160;
 
@@ -69,7 +70,6 @@ export default function DeckHome() {
   const toggleMotion = () => { saveMotionChoice(!moving); setMoving(!moving); };
   const [filter, setFilter] = useState<DeckFilter>('all');
   const [selectedPath, setSelectedPath] = useState(initialRoute.view === 'project' ? initialRoute.path : deckProjects[0]?.path ?? '');
-  const [displayedPath, setDisplayedPath] = useState(selectedPath);
   const [view, setView] = useState<DeckView>(initialRoute.view);
   const [closing, setClosing] = useState(false);
   const [collapsed, setCollapsed] = useState(initialRoute.view !== 'deck');
@@ -87,8 +87,7 @@ export default function DeckHome() {
   const hintChangedAt = useRef(0);
   const listBaseHeight = useRef(0);
   const stageRef = useRef<HTMLElement>(null);
-  const wheelGesture = useRef({ travel: 0, steps: 0, last: 0, atTop: false });
-  const wheelPath = useRef('');
+  const wheelGesture = useRef({ travel: 0, last: 0, atTop: false });
   /** A swipe ends with a click on the card under the finger; this swallows it. */
   const suppressClick = useRef(false);
   const pointerTrail = useRef<{ x: number; y: number; t: number }[]>([]);
@@ -97,75 +96,47 @@ export default function DeckHome() {
   const expanded = view !== 'deck';
 
   const visibleProjects = useMemo(() => filterDeck(deckProjects, filter), [filter]);
-  // The deck shows displayedPath, which walks one card at a time toward selectedPath.
   const deckCards = useMemo<DeckCard[]>(() => [...visibleProjects, ...pageCards], [visibleProjects]);
-  const orderedProjects = useMemo(() => rotateDeck(deckCards, displayedPath), [deckCards, displayedPath]);
-  const front = orderedProjects[0];
+  const deckKey = deckCards.map(card => card.path).join('|');
+  const frontIndex = Math.max(0, deckCards.findIndex(card => card.path === selectedPath));
+  const front = deckCards[frontIndex];
   /** The project the window and pager use. With a page card in front it falls back to the first project. */
   const selected = visibleProjects.find(project => project.path === selectedPath) ?? visibleProjects[0];
   const titleFor = (path: string | undefined) => deckProjects.find(project => project.path === path)?.title ?? '';
   const prevPath = selected ? stepDeck(visibleProjects, selected.path, -1) : undefined;
   const nextPath = selected ? stepDeck(visibleProjects, selected.path, 1) : undefined;
 
-  // ---- Card moves: every new selection starts its move at once, from wherever the cards are.
-  const busyUntil = useRef(0);
-  const planId = useRef(0);
-  /** The collapsed-nav description waits for the current card move to finish, then 700ms more. */
-  const [descriptionDelay, setDescriptionDelay] = useState(700);
-  const moveDirection = useRef<1 | -1>(1);
-  /** Set by sideways scroll, which wraps around the deck: past the last card it keeps moving forward, never restacks. */
-  const forcedDirection = useRef<1 | -1 | null>(null);
-  useEffect(() => {
-    if (displayedPath === selectedPath) return;
-    const advance = () => {
-      const from = deckCards.findIndex(card => card.path === displayedPath);
-      const to = deckCards.findIndex(card => card.path === selectedPath);
-      moveDirection.current = forcedDirection.current ?? (to < from ? -1 : 1);
-      forcedDirection.current = null;
-      setDisplayedPath(selectedPath);
-    };
-    advance();
-  }, [displayedPath, selectedPath, deckCards]);
-
-  const orderKey = orderedProjects.map(project => project.path).join('|');
-  const [positions, setPositions] = useState<CardPositions>(() => restingPositions(orderedProjects.map(project => project.path)));
-  const previousOrder = useRef(orderKey);
-  const motionTimers = useRef<number[]>([]);
-  useLayoutEffect(() => {
-    const before = previousOrder.current.split('|');
-    const after = orderKey.split('|');
-    previousOrder.current = orderKey;
-    motionTimers.current.forEach(timer => window.clearTimeout(timer));
-    motionTimers.current = [];
-    const id = ++planId.current;
-    if (reducedMotion() || expanded) {
-      setPositions(restingPositions(after)); busyUntil.current = 0; setDescriptionDelay(700);
-      return;
-    }
-    const plan = planDeckMove(before, after, moveDirection.current, DECK_TIMING);
-    busyUntil.current = Date.now() + plan.duration;
-    setDescriptionDelay(plan.duration + 700);
-    // A card already sliding off the bottom keeps going and is parked out of sight later, rather than drifting
-    // back up behind the stack when a new hover interrupts its move.
-    const start = { ...plan.start };
-    const parked: CardPositions = {};
-    Object.entries(plan.start).forEach(([path, target]) => {
-      const now = positions[path];
-      if (now?.shift === 'bottom' && target.shift === 'none' && target.index > 4) {
-        start[path] = now;
-        parked[path] = { ...target, delay: 0, duration: 0 };
-      }
+  // ---- Card moves: the wheel and the cards share one position, painted straight to the DOM on each frame.
+  const wheelRef = useRef<DeckWheelHandle>(null);
+  const paintDeck = ({ wheel, cards, shown }: DeckMotion) => {
+    wheelRef.current?.paint(wheel);
+    stageRef.current?.querySelectorAll<HTMLElement>(':scope > .deck-card').forEach((element, index) => {
+      const { slot, opacity } = cardPose(index, cards, deckCards.length);
+      element.style.setProperty('--deck-index', slot.toFixed(4));
+      element.style.setProperty('--deck-shown', (opacity * shown).toFixed(3));
+      element.style.zIndex = String(30 - Math.round(slot));
+      element.classList.toggle('is-hidden', opacity * shown < 0.02);
     });
-    setPositions(start);
-    const { next } = plan;
-    const settle = plan.settle || Object.keys(parked).length ? { ...plan.settle, ...parked } : undefined;
-    // A newer move cancels this one's follow-up steps.
-    if (next) requestAnimationFrame(() => requestAnimationFrame(() => { if (planId.current === id) setPositions(current => ({ ...current, ...next })); }));
-    if (settle) motionTimers.current.push(window.setTimeout(() => setPositions(current => ({ ...current, ...settle })), plan.duration));
-    // expanded is read for the current move only
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orderKey]);
-  useEffect(() => () => motionTimers.current.forEach(timer => window.clearTimeout(timer)), []);
+  };
+  const wheel = useDeckWheel({
+    deckKey, count: deckCards.length, index: frontIndex, instant: () => expanded || reducedMotion(), paint: paintDeck,
+    onIndex: index => {
+      const { path } = deckCards[index];
+      setSelectedPath(path);
+      revealInList(path);
+    },
+  });
+  /** Scroll the nav list (only the list, never the page) so the card the wheel is on stays in view. */
+  const revealInList = (path: string) => {
+    const list = listRef.current;
+    const item = list?.querySelector<HTMLElement>(`[data-nav-path="${path}"]`);
+    if (!list || !item) return;
+    const box = list.getBoundingClientRect();
+    const at = item.getBoundingClientRect();
+    const scale = box.width / list.offsetWidth || 1;
+    const gap = (from: number, to: number, low: number, high: number) => (from < low ? from - low : to > high ? to - high : 0) / scale;
+    list.scrollBy({ left: gap(at.left, at.right, box.left, box.right), top: gap(at.top, at.bottom, box.top, box.bottom) });
+  };
 
   // ---- Window sheets: next slides the current page away, previous slides the earlier page back on top.
   const windowTarget: WindowTarget | undefined = view === 'deck' ? undefined : { view, path: selectedPath };
@@ -218,7 +189,7 @@ export default function DeckHome() {
   const previewPage = (page: DeckPage) => { if (!expanded) setSelectedPath(pageContent[page].path); };
   const chooseFilter = (next: DeckFilter) => {
     const first = filterDeck(deckProjects, next)[0]?.path ?? '';
-    setFilter(next); setSelectedPath(first); setDisplayedPath(first); close();
+    setFilter(next); setSelectedPath(first); close();
   };
   const step = (delta: 1 | -1) => {
     const path = delta === 1 ? nextPath : prevPath;
@@ -325,18 +296,7 @@ export default function DeckHome() {
     sheetRef.current?.focus({ preventScroll: true });
   }, [finalSheet?.id]);
 
-  useEffect(() => { wheelPath.current = selectedPath; }, [selectedPath]);
-  /** Step the deck by count cards in one direction, wrapping around (sideways scroll and touch swipes). */
-  const stepCards = (delta: 1 | -1, count: number) => {
-    let path = wheelPath.current;
-    for (let i = 0; i < count; i++) path = stepDeck(deckCards, path, delta) ?? path;
-    if (!path || path === wheelPath.current) return;
-    wheelPath.current = path;
-    forcedDirection.current = delta;
-    setSelectedPath(path);
-    listRef.current?.querySelector<HTMLElement>(`[data-nav-path="${path}"]`)?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  };
-  // ---- Sideways scroll over the cards steps through the deck: one card for a soft scroll, more as it keeps going.
+  // ---- Scrolling or swiping over the cards turns the wheel; past the top of an open page it returns to the deck.
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -355,50 +315,52 @@ export default function DeckHome() {
         if (gesture.travel >= CLOSE_OVERSCROLL_PX) { gesture.travel = 0; gesture.atTop = false; close(); }
         return;
       }
-      // Vertical scroll over the deck is left to the page; cards open only by click or tap.
-      if (vertical) return;
+      // Leave pinch zoom to the browser, and up/down scrolling too where the page itself scrolls (phones, small windows).
+      const page = document.documentElement;
+      const onWheelBand = event.target instanceof Element && !!event.target.closest('.deck-wheel');
+      if (event.ctrlKey || (vertical && !onWheelBand && page.scrollHeight > page.clientHeight + PAGE_SCROLL_PX)) return;
       event.preventDefault();
-      // A pause, or a change of direction, starts a new gesture.
-      if (now - gesture.last > WHEEL_GAP_MS || Math.sign(event.deltaX) !== Math.sign(gesture.travel || event.deltaX)) { gesture.travel = 0; gesture.steps = 0; }
-      gesture.last = now;
-      gesture.travel += event.deltaX;
-      const distance = Math.abs(gesture.travel);
-      const due = distance < WHEEL_STEP_PX ? 0 : 1 + Math.floor((distance - WHEEL_STEP_PX) / WHEEL_MORE_PX);
-      if (due <= gesture.steps) return;
-      const delta = gesture.travel > 0 ? 1 : -1;
-      gesture.steps += 1;
-      stepCards(delta, 1);
+      const unit = event.deltaMode === 1 ? 34 : event.deltaMode === 2 ? 180 : 1;
+      wheel.scroll((vertical ? event.deltaY : event.deltaX) * unit);
     };
-    // Touch: swipe left for the next card, right for the previous; a longer swipe moves more cards.
-    let swipe: { id: number; x: number; y: number } | null = null;
+    // Touch: the cards follow the finger, left for the next card and right for the previous.
+    let swipe: { id: number; x: number; y: number; width: number; on: boolean } | null = null;
     const onPointerDown = (event: PointerEvent) => {
-      if (event.pointerType === 'mouse' || expanded) return;
-      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      if (event.pointerType === 'mouse' || expanded || swipe || (event.target instanceof Element && event.target.closest('.deck-wheel'))) return;
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY, width: stage.getBoundingClientRect().width * SWIPE_CARD, on: false };
+    };
+    const onPointerMove = (event: PointerEvent) => {
+      if (!swipe || swipe.id !== event.pointerId) return;
+      const dx = event.clientX - swipe.x;
+      if (!swipe.on) {
+        if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(event.clientY - swipe.y)) return;
+        swipe.on = true;
+        wheel.dragStart();
+      }
+      wheel.dragTo(-dx / swipe.width);
     };
     const onPointerUp = (event: PointerEvent) => {
       if (!swipe || swipe.id !== event.pointerId) return;
-      const dx = event.clientX - swipe.x;
-      const dy = event.clientY - swipe.y;
+      const { on } = swipe;
       swipe = null;
-      if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+      if (!on) return;
       suppressClick.current = true;
       window.setTimeout(() => { suppressClick.current = false; }, 400);
-      stepCards(dx < 0 ? 1 : -1, 1 + Math.floor((Math.abs(dx) - SWIPE_PX) / SWIPE_MORE_PX));
+      wheel.dragEnd();
     };
-    const onPointerCancel = () => { swipe = null; };
     stage.addEventListener('wheel', onWheel, { passive: false });
     stage.addEventListener('pointerdown', onPointerDown);
+    stage.addEventListener('pointermove', onPointerMove);
     stage.addEventListener('pointerup', onPointerUp);
-    stage.addEventListener('pointercancel', onPointerCancel);
+    stage.addEventListener('pointercancel', onPointerUp);
     return () => {
       stage.removeEventListener('wheel', onWheel);
       stage.removeEventListener('pointerdown', onPointerDown);
+      stage.removeEventListener('pointermove', onPointerMove);
       stage.removeEventListener('pointerup', onPointerUp);
-      stage.removeEventListener('pointercancel', onPointerCancel);
+      stage.removeEventListener('pointercancel', onPointerUp);
     };
-  // close and stepCards read current state; the listener is rebuilt whenever that state changes.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [expanded, closing, deckCards, front]);
+  }, [expanded, closing, close, wheel]);
 
   // ---- Pointer aim: crossing other projects on the way from the nav to the cards does not change the deck.
   const onNavPointerMove = (event: ReactPointerEvent) => {
@@ -432,7 +394,6 @@ export default function DeckHome() {
   };
   const selectFromNav = (item: HTMLElement, path: string) => {
     window.clearTimeout(aimTimer.current);
-    forcedDirection.current = null;
     onItemHover(item);
     if (!expanded) setSelectedPath(path);
   };
@@ -493,7 +454,7 @@ export default function DeckHome() {
             {filters.map(item => <Button key={item.id} variant="ghost" className="deck-filter" aria-pressed={filter === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</Button>)}
           </div>
           <nav className="deck-nav" aria-label="Portfolio projects" ref={navRef} onPointerMove={onNavPointerMove}>
-            <Button variant="ghost" className="deck-collapse" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} title={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={() => { setDescriptionDelay(Math.max(0, busyUntil.current - Date.now()) + 700); setCollapsed(value => !value); }}>
+            <Button variant="ghost" className="deck-collapse" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} title={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={() => setCollapsed(value => !value)}>
               {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}<span className="deck-collapse-label">Collapse navigation</span>
             </Button>
             <div className="deck-list-wrap">
@@ -516,14 +477,12 @@ export default function DeckHome() {
         </aside>
         <section ref={stageRef} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
           data-active-path={front?.path} data-selected-path={selectedPath} data-expanded={expanded} data-view={view}>
-          {/* Rendered in canonical order: reordering DOM nodes would cancel their CSS transitions. */}
-          {deckCards.map(project => {
-            const order = orderedProjects.indexOf(project);
-            const position = positions[project.path] ?? { index: order, shift: 'none', delay: 0, duration: 0 };
-            const isFront = order === 0;
+          {/* Always in deck order; paintDeck places each card along the stack. */}
+          {deckCards.map((project, index) => {
+            const isFront = index === frontIndex;
+            const behind = (index - frontIndex + deckCards.length) % deckCards.length;
             return <article key={project.path}
-              className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''} ${position.index > 4 ? 'is-hidden' : ''} ${position.shift !== 'none' ? `is-shift-${position.shift}` : ''} ${position.duration === 0 ? 'is-instant' : ''}`}
-              style={{ '--deck-index': position.index, '--deck-delay': `${position.delay}ms`, '--deck-duration': `${position.duration}ms` } as CSSProperties} aria-hidden={!isFront || expanded} data-project-path={project.path}
+              className={`deck-card deck-${project.category} ${isFront ? 'is-front' : ''}`} aria-hidden={!isFront || expanded} data-project-path={project.path}
               onClick={!isFront && !expanded ? () => { if (!suppressClick.current) setSelectedPath(project.path); } : undefined}>
               <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{project.meta}</span></div>
               <div className="deck-card-body">
@@ -533,14 +492,15 @@ export default function DeckHome() {
                         {project.image ? <img src={project.image} alt="" loading="lazy" decoding="async" /> : <Mail aria-hidden="true" />}
                         <p>{project.description}</p>
                       </div>
-                    : <img src={project.image} alt={project.title} loading={order < 5 ? 'eager' : 'lazy'} decoding="async" />}
+                    : <img src={project.image} alt={project.title} loading={behind < 5 ? 'eager' : 'lazy'} decoding="async" />}
                 </div>
                 <div className="deck-card-caption">{isFront ? <h1>{project.title}</h1> : <h2>{project.title}</h2>}</div>
               </div>
               {!expanded && isFront && <Button variant="ghost" className="deck-open-preview" aria-label={`Expand ${project.title}`} onClick={() => { if (!suppressClick.current) openCard(project); }} />}
             </article>;
           })}
-          {collapsed && !expanded && front && <p className="deck-description" key={front.path} aria-live="polite" style={{ animationDelay: `${descriptionDelay}ms` }}>{front.description}</p>}
+          {collapsed && !expanded && front && <p className="deck-description" key={front.path}>{front.description}</p>}
+          <DeckWheel ref={wheelRef} cards={deckCards} index={frontIndex} control={wheel} hidden={expanded} />
           {expanded && windowTarget && <article className={`deck-window ${page ? 'is-page' : `deck-${selected?.category ?? 'product'}`} ${closing ? 'is-closing' : ''}`} aria-label={windowTitle}>
             <div className="deck-card-header">
               <span className="deck-window-dots"><Button variant="ghost" className="deck-exit" aria-label="Return to project deck" title="Return to project deck" onClick={close} /><i /><i /></span>
