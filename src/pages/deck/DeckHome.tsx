@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { DeckBackdrop, prefersStillBackdrop } from './DeckBackdrop';
 import { deckPalette, paletteVars } from './deckPalettes';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, Pause, Play, User } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, Pause, Play, User, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmbeddedContext } from '@/components/case-study/EmbeddedContext';
 import {
@@ -73,6 +73,8 @@ export default function DeckHome() {
   const [selectedPath, setSelectedPath] = useState(initialRoute.view === 'project' ? initialRoute.path : deckProjects[0]?.path ?? '');
   const [view, setView] = useState<DeckView>(initialRoute.view);
   const [closing, setClosing] = useState(false);
+  /** About/Contact was opened over a case study, so its exit goes back there. selectedPath keeps that case study meanwhile. */
+  const [pageOverProject, setPageOverProject] = useState(false);
   const [collapsed, setCollapsed] = useState(initialRoute.view !== 'deck');
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [hint, setHint] = useState<'none' | 'down' | 'up'>('none');
@@ -197,13 +199,26 @@ export default function DeckHome() {
     if (reducedMotion()) { setView('deck'); setSheets([]); return; }
     setClosing(true);
   }, [view, closing]);
+  const returnsToProject = (view === 'about' || view === 'contact') && pageOverProject;
+  /** Leave the window one step: About/Contact go back to the case study they were opened from, anything else to the deck. */
+  const exit = useCallback(() => {
+    if (!returnsToProject || closing) { close(); return; }
+    focusSheetNext.current = true;
+    setView('project');
+  }, [returnsToProject, closing, close]);
   useEffect(() => {
     if (!closing) return;
     const timer = window.setTimeout(() => { setView('deck'); setSheets([]); setClosing(false); }, ZOOM_MS);
     return () => window.clearTimeout(timer);
   }, [closing]);
   const open = (path: string) => { setSelectedPath(path); setView('project'); setCollapsed(true); };
-  const openPage = (next: DeckPage) => { setView(next); setCollapsed(true); };
+  /** Going between About and Contact keeps the case study they were opened from. */
+  const showPage = (next: DeckPage) => {
+    if (view === 'project') setPageOverProject(true);
+    else if (view === 'deck') setPageOverProject(false);
+    setView(next);
+  };
+  const openPage = (next: DeckPage) => { showPage(next); setCollapsed(true); };
   /** A card opens its project, or its page for the About/Contact cards. */
   const openCard = (card: DeckCard) => { if (card.page) openPage(card.page); else open(card.path); };
   /** Hovering or focusing About/Contact brings its card to the front of the deck. */
@@ -247,7 +262,7 @@ export default function DeckHome() {
       if (!visibleProjects.some(project => project.path === route.path)) setFilter('all');
       setSelectedPath(route.path); setView('project');
     } else {
-      setView(route.view);
+      showPage(route.view);
     }
     // Only a URL change moves the deck here; state changes move the URL in the effect above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -280,7 +295,7 @@ export default function DeckHome() {
       if (!visibleProjects.some(project => project.path === intent.path)) setFilter('all');
       setSelectedPath(intent.path); setView('project');
     } else if (intent.kind === 'page') {
-      setView(intent.page);
+      showPage(intent.page);
     } else {
       chooseFilter(intent.filter);
     }
@@ -295,10 +310,10 @@ export default function DeckHome() {
   };
 
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') close(); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') exit(); };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [close]);
+  }, [exit]);
 
   // ---- Focus: into the window when it opens, back to the matching control after it closes.
   useEffect(() => {
@@ -456,6 +471,7 @@ export default function DeckHome() {
   };
 
   const page = windowTarget && windowTarget.view !== 'project' ? pageContent[windowTarget.view] : undefined;
+  const exitLabel = returnsToProject ? `Exit: back to ${titleFor(selectedPath)}` : 'Return to project deck';
   const windowTitle = page ? page.title : selected?.title ?? '';
   const renderSheetContent = (sheet: Sheet) => {
     if (sheet.view !== 'project') { const Page = pageContent[sheet.view].Component; return <Page />; }
@@ -532,7 +548,7 @@ export default function DeckHome() {
           <DeckWheel ref={wheelRef} cards={deckCards} index={frontIndex} control={wheel} hidden={expanded} />
           {expanded && windowTarget && <article className={`deck-window ${page ? 'is-page' : `deck-${selected?.category ?? 'product'}`} ${closing ? 'is-closing' : ''}`} aria-label={windowTitle}>
             <div className="deck-card-header">
-              <span className="deck-window-dots"><Button variant="ghost" className="deck-exit" aria-label="Return to project deck" title="Return to project deck" onClick={close} /><i /><i /></span>
+              <span className="deck-window-dots"><Button variant="ghost" className="deck-exit" aria-label={exitLabel} title={exitLabel} onClick={exit} /><i /><i /></span>
               <span className="deck-window-title">{page ? page.title : selected?.meta}</span>
             </div>
             <div className="deck-sheets">
@@ -546,13 +562,14 @@ export default function DeckHome() {
               })}
             </div>
           </article>}
-          {expanded && <nav className={`deck-pager ${closing ? 'is-closing' : ''}`} aria-label="Project pager">
+          {expanded && <nav className={`deck-pager ${closing ? 'is-closing' : ''}`} aria-label={page ? 'Page controls' : 'Project pager'}>
             <div className="deck-pager-side is-prev">
-              <Button variant="ghost" className="deck-pager-step" aria-label={`Previous project: ${titleFor(prevPath)}`} title={titleFor(prevPath)} onClick={() => step(-1)}><ArrowLeft className="deck-pager-arrow" /><span className="deck-pager-label" aria-hidden="true">Previous</span></Button>
+              {returnsToProject && <Button variant="ghost" className="deck-pager-step deck-pager-exit" aria-label={exitLabel} title={exitLabel} onClick={exit}><X /><span className="deck-pager-label" aria-hidden="true">Exit</span></Button>}
+              {!page && <Button variant="ghost" className="deck-pager-step" aria-label={`Previous project: ${titleFor(prevPath)}`} title={titleFor(prevPath)} onClick={() => step(-1)}><ArrowLeft className="deck-pager-arrow" /><span className="deck-pager-label" aria-hidden="true">Previous</span></Button>}
             </div>
             <Button variant="ghost" className="deck-pager-home" aria-label="Home: return to project deck" title="Return to project deck" onClick={close}><Home /></Button>
             <div className="deck-pager-side is-next">
-              <Button variant="ghost" className="deck-pager-step" aria-label={`Next project: ${titleFor(nextPath)}`} title={titleFor(nextPath)} onClick={() => step(1)}><span className="deck-pager-label" aria-hidden="true">Next</span><ArrowRight className="deck-pager-arrow" /></Button>
+              {!page && <Button variant="ghost" className="deck-pager-step" aria-label={`Next project: ${titleFor(nextPath)}`} title={titleFor(nextPath)} onClick={() => step(1)}><span className="deck-pager-label" aria-hidden="true">Next</span><ArrowRight className="deck-pager-arrow" /></Button>}
             </div>
           </nav>}
         </section>

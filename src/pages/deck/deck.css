@@ -245,6 +245,7 @@
 .is-next .deck-pager-step:hover .deck-pager-label,.is-next .deck-pager-step:focus-visible .deck-pager-label { margin-right:8px; }
 .is-prev .deck-pager-step:hover .deck-pager-arrow,.is-prev .deck-pager-step:focus-visible .deck-pager-arrow { transform:translateX(-4px); }
 .is-next .deck-pager-step:hover .deck-pager-arrow,.is-next .deck-pager-step:focus-visible .deck-pager-arrow { transform:translateX(4px); }
+.deck-pager-exit .deck-pager-label { max-width:110px; margin-left:8px; opacity:1; }
 @media(hover:none) { .deck-pager-label { max-width:110px; opacity:1; } .is-prev .deck-pager-label { margin-left:8px; } .is-next .deck-pager-label { margin-right:8px; } }
 
 @media(min-width:1600px) { .deck-stage { --deck-cap:820px; } }
