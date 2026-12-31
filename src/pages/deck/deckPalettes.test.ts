@@ -19,7 +19,7 @@ describe('deck palettes', () => {
     }
   }
   it('reads the palette from the URL and falls back to the default', () => {
-    expect(paletteFromSearch('?palette=reef').id).toBe('reef');
+    expect(paletteFromSearch('?palette=playroom').id).toBe('playroom');
     expect(paletteFromSearch('?palette=nope')).toBe(DEFAULT_PALETTE);
     expect(paletteFromSearch('')).toBe(DEFAULT_PALETTE);
   });

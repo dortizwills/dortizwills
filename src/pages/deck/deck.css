@@ -166,12 +166,8 @@
 .deck-window.is-closing { animation:deck-zoom-out var(--deck-zoom-ms) var(--deck-ease) both; pointer-events:none; }
 @keyframes deck-zoom { from { top:var(--card-top); width:var(--card-w); height:var(--card-h); transform:rotateY(var(--card-ry)) rotateX(var(--card-rx)); } to { top:0; width:100%; height:var(--window-h); transform:none; } }
 @keyframes deck-zoom-out { from { top:0; width:100%; height:var(--window-h); transform:none; } to { top:var(--card-top); width:var(--card-w); height:var(--card-h); transform:rotateY(var(--card-ry)) rotateX(var(--card-rx)); } }
-.deck-window-actions { display:flex; align-items:center; gap:4px; margin-right:-8px; }
-.portfolio-deck .deck-window-action { height:28px; padding:0 10px; gap:6px; font-size:var(--deck-type-s); font-weight:600; border-radius:6px; }
 .portfolio-deck .deck-card-header button:not(.deck-embedded *),.portfolio-deck .deck-card-header button:not(.deck-embedded *):hover { color:var(--project-ink); }
 .portfolio-deck .deck-card-header button:not(.deck-embedded *):focus-visible { outline-color:var(--project-ink); outline-offset:2px; }
-.portfolio-deck .deck-window-action svg { width:15px; height:15px; }
-.portfolio-deck .deck-window-action:hover,.portfolio-deck .deck-window-action[aria-pressed=true] { background:color-mix(in srgb, var(--project-ink) 16%, transparent); }
 .portfolio-deck .deck-exit { width:14px; height:14px; min-width:14px; padding:0; background:var(--project-ink); border-radius:50%; }
 .portfolio-deck .deck-card-header .deck-exit:not(.deck-embedded *):hover { background:var(--project-ink); }
 
@@ -188,9 +184,11 @@
 .deck-window-fallback { padding:40px 28px; font-size:var(--deck-type-xl); }
 
 /* Palette preview bar: only with ?palette= in the URL. */
-.portfolio-deck > .deck-palettes { position:fixed; right:16px; bottom:14px; z-index:90; display:flex; gap:4px; max-width:calc(100% - 32px); overflow-x:auto; padding:6px; border:1px solid var(--deck-border); border-radius:14px; background:var(--deck-surface); box-shadow:var(--deck-shadow); }
-.deck-palettes button { flex:0 0 auto; display:flex; align-items:center; gap:8px; height:40px; padding:0 12px; border-radius:9px; font-size:var(--deck-type-s); font-weight:600; white-space:nowrap; }
+.portfolio-deck > .deck-palettes { position:fixed; right:16px; bottom:14px; z-index:90; display:grid; grid-template-columns:repeat(5,auto); gap:4px; max-width:calc(100% - 32px); overflow-x:auto; padding:6px; border:1px solid var(--deck-border); border-radius:14px; background:var(--deck-surface); box-shadow:var(--deck-shadow); }
+.deck-palettes button { flex:0 0 auto; display:flex; align-items:center; gap:8px; height:36px; padding:0 12px; border-radius:9px; font-size:var(--deck-type-s); font-weight:600; white-space:nowrap; }
 .portfolio-deck .deck-palettes button[aria-pressed=true] { background:var(--deck-text); color:var(--deck-bg); }
+.deck-palettes.is-compact .deck-palette-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+@media(max-width:760px) { .deck-palettes .deck-palette-name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); } .deck-palettes button { padding:0 8px; } }
 .deck-palette-dots { display:flex; }
 .deck-palette-dots i { width:16px; height:16px; border-radius:50%; margin-left:-5px; border:1.5px solid var(--deck-surface); }
 
@@ -226,7 +224,6 @@
   .deck-sidebar { position:static; height:auto; display:block; } .deck-project-list { --list-max:320px; max-height:calc(var(--list-max) + var(--hint)); } .deck-layout.is-collapsed { gap:20px; }
   .is-collapsed .deck-sidebar { align-self:stretch; } .is-collapsed .deck-nav { display:flex; align-items:center; } .is-collapsed .deck-list-wrap { flex:1; min-width:0; display:flex; } .is-collapsed .deck-project-list { display:flex; flex:1; overflow-x:auto; } .is-collapsed .deck-nav-item { width:44px; flex:0 0 44px; } .is-collapsed .deck-collapse { width:36px; flex:0 0 36px; } .is-collapsed .deck-nav-footer { display:flex; margin:0; padding:0; border-top:0; border-left:1px solid var(--deck-border); } .is-collapsed .deck-nav-footer a { width:32px; }
   .deck-stage.is-expanded,.deck-stage[data-expanded=true] { height:max(520px, calc(100dvh / var(--site-scale, .8) - 200px)); }
-  .deck-window-actions .deck-window-action span { display:none; } .portfolio-deck .deck-window-action { width:28px; padding:0; }
   .portfolio-deck .deck-pager-step { height:44px; } .portfolio-deck .deck-pager-home { width:50px; height:50px; }
 }
 /* Screens too short for a usable side list: the navigation becomes a top bar and the stage fills the rest of the screen.

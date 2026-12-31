@@ -19,16 +19,22 @@ const palette = (id: string, name: string, ink: string, product: string, persona
 
 /** Every pair is checked against WCAG in deckPalettes.test.ts. */
 export const deckPalettes: DeckPalette[] = [
-  palette('candy', 'Candy Shop', INK, '#FF85BC', '#FFD84D', '#5CD6FF', '#CBB0FF'),
-  palette('citrus', 'Citrus Pop', INK, '#FF9A4D', '#C8F04A', '#FF9FC6', '#FFE766'),
-  palette('arcade', 'Arcade', INK, '#AE98FF', '#45F0B4', '#FF7DD4', '#6CCBFF'),
-  palette('playroom', 'Playroom', INK, '#FF7F70', '#7DB2FF', '#FFD94F', '#F4EEE0'),
-  palette('reef', 'Reef', INK, '#38E0C6', '#FF9384', '#FFDCA6', '#8DBEFF'),
-  palette('jewel', 'Jewel Box', PAPER, '#7A35D9', '#0B7A5C', '#C2185B', '#1F5FCC'),
+  // Jewel Box: deep fills of near-equal brightness, white text. Each version leads with a different stone.
+  palette('jewel', 'Jewel Box', PAPER, '#7C3AED', '#0A7D62', '#CF1F5B', '#1D63D8'),
+  palette('sapphire', 'Sapphire Night', PAPER, '#2B5FE3', '#B0368F', '#0B7A84', '#8A4BE0'),
+  palette('ruby', 'Ruby Velvet', PAPER, '#CC2448', '#7544D6', '#A35600', '#146FA3'),
+  palette('emerald', 'Emerald Room', PAPER, '#0B7D4F', '#2E62D9', '#B83280', '#8A6200'),
+  palette('stained-glass', 'Stained Glass', PAPER, '#B5480F', '#0C7A7A', '#8B3FD1', '#C2255C'),
+  // Playroom: bright toy colours, near-black text. Each version leads with a different toy.
+  palette('playroom', 'Playroom', INK, '#FF7A66', '#74A9FF', '#FFD43B', '#F6F0E2'),
+  palette('blocks', 'Building Blocks', INK, '#6FA5FF', '#FFD43B', '#FF7F70', '#6FDDA0'),
+  palette('crayon', 'Crayon Box', INK, '#FFCE3A', '#FF85A8', '#5FC9F8', '#8FE388'),
+  palette('finger-paint', 'Finger Paint', INK, '#5FDDA8', '#FF9A5C', '#B79CFF', '#FFE066'),
+  palette('recess', 'Recess', INK, '#FF8FB8', '#5ED3E8', '#FFC247', '#C4E86B'),
 ];
 export const DEFAULT_PALETTE = deckPalettes[0];
 
-/** `?palette=reef` previews a palette; anything unknown falls back to the default. */
+/** `?palette=playroom` previews a palette; anything unknown falls back to the default. */
 export function paletteFromSearch(search: string): DeckPalette {
   const id = new URLSearchParams(search).get('palette');
   return deckPalettes.find(item => item.id === id) ?? DEFAULT_PALETTE;

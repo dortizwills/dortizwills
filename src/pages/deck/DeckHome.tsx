@@ -490,9 +490,9 @@ export default function DeckHome() {
       <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span>
         <Button variant="ghost" className="deck-motion" aria-label={moving ? 'Pause background motion' : 'Play background motion'} title={moving ? 'Pause background motion' : 'Play background motion'} onClick={toggleMotion}>{moving ? <Pause /> : <Play />}</Button>
       </header>
-      {choosingPalette && <div className="deck-palettes" role="group" aria-label="Preview a palette">
-        {deckPalettes.map(item => <button key={item.id} type="button" aria-pressed={item.id === palette.id} onClick={() => setPalette(item)}>
-          <span className="deck-palette-dots" aria-hidden="true">{Object.entries(item.swatches).map(([slot, { fill }]) => <i key={slot} style={{ background: fill }} />)}</span>{item.name}
+      {choosingPalette && <div className={`deck-palettes ${expanded ? 'is-compact' : ''}`} role="group" aria-label="Preview a palette">
+        {deckPalettes.map(item => <button key={item.id} type="button" title={item.name} aria-pressed={item.id === palette.id} onClick={() => setPalette(item)}>
+          <span className="deck-palette-dots" aria-hidden="true">{Object.entries(item.swatches).map(([slot, { fill }]) => <i key={slot} style={{ background: fill }} />)}</span><span className="deck-palette-name">{item.name}</span>
         </button>)}
       </div>}
       <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''}`}>
@@ -553,9 +553,6 @@ export default function DeckHome() {
             <div className="deck-card-header">
               <span className="deck-window-dots"><Button variant="ghost" className="deck-exit" aria-label="Return to project deck" title="Return to project deck" onClick={close} /><i /><i /></span>
               <span className="deck-window-title">{page ? page.title : selected?.meta}</span>
-              <span className="deck-window-actions">
-                <Button variant="ghost" className="deck-window-action" aria-pressed={view === 'contact'} onClick={() => openPage('contact')}><Mail /><span>Contact me</span></Button>
-              </span>
             </div>
             <div className="deck-sheets">
               {sheets.map(sheet => {
