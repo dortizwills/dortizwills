@@ -20,7 +20,9 @@
   --deck-ease: cubic-bezier(.45,0,.25,1);
   /* A soft overshoot for cards popping up. */
   --deck-pop: cubic-bezier(.3,1.35,.5,1);
+  /* DeckHome sets --deck-zoom-ms and --deck-move from PAGE_TURN (deckMotion.ts). */
   --deck-zoom-ms: 1100ms;
+  --deck-move: cubic-bezier(.6,0,.2,1);
   --deck-slide-ms: 750ms;
   --deck-hint-ms: 900ms;
   --deck-hint-extra: 104px;
@@ -46,7 +48,9 @@
 .deck-brand span { margin-left:auto; text-align:right; }
 .portfolio-deck .deck-motion { width:36px; height:36px; padding:0; flex:0 0 auto; border:1px solid var(--deck-glass-edge); border-radius:50%; }
 .deck-brand a { color:var(--deck-text); font-weight:600; }
-.deck-layout { max-width:1600px; margin:20px auto 0; display:grid; grid-template-columns:430px minmax(0,1fr); gap:40px; align-items:center; min-height:calc(100dvh / var(--site-scale, .8) - 140px); transition:grid-template-columns var(--deck-zoom-ms) var(--deck-ease),gap var(--deck-zoom-ms) var(--deck-ease); }
+.deck-layout { --pager-room:78px; --stage-h:max(360px, calc(100dvh / var(--site-scale, .8) - 150px)); max-width:1600px; margin:20px auto 0; display:grid; grid-template-columns:430px minmax(0,1fr); gap:40px; align-items:center; min-height:calc(100dvh / var(--site-scale, .8) - 140px); transition:grid-template-columns var(--deck-zoom-ms) var(--deck-move),gap var(--deck-zoom-ms) var(--deck-move); }
+/* A page opening or closing: the layout changes at once, out of sight, and usePageMove moves the page across it. */
+.deck-layout.is-shifting,.deck-stage.is-shifting { transition:none; }
 .deck-layout.is-collapsed { grid-template-columns:64px minmax(0,1fr); gap:30px; }
 /* The navigation always stays reachable: a viewport-tall sticky box keeps it at least 60px (on screen) from the top and
    bottom, set high on the page, and the project list shrinks to fit. The hint grows the nav toward the projects it reveals: downward from
@@ -91,7 +95,27 @@
     --nav-avail:calc(100dvh / var(--site-scale, .8) - var(--nav-gap) - var(--nav-bottom) - var(--nav-chrome));
     height:calc(100dvh / var(--site-scale, .8) - var(--nav-gap) - var(--nav-bottom)); }
   /* Full width from the start, so the row never wraps (and pushes the nav down) while the column is still opening. */
-  .deck-sidebar .deck-filters { flex:none; width:430px; }
+  .deck-sidebar { --nav-w:430px; width:var(--nav-w); transition:width var(--deck-zoom-ms) var(--deck-move),height var(--deck-zoom-ms) var(--deck-move); }
+  .deck-filters-fold { flex:none; display:grid; grid-template-rows:1fr; margin-bottom:16px; transition:margin var(--deck-zoom-ms) var(--deck-move),grid-template-rows var(--deck-zoom-ms) var(--deck-move),opacity calc(var(--deck-zoom-ms) * .6) var(--deck-ease),visibility 0s; }
+  .deck-sidebar .deck-filters { width:var(--nav-w); min-height:0; margin:0; }
+  /* Labels keep their full width and are uncovered by the widening nav, so their text never re-wraps on the way. */
+  .deck-sidebar .deck-nav { width:100%; overflow:hidden; }
+  .deck-sidebar .deck-nav-label { flex:none; width:calc(var(--nav-w) - 104px); max-height:120px; }
+  .deck-sidebar .deck-nav-label,.deck-sidebar .deck-collapse-label,.deck-sidebar .deck-link-label { transition:opacity calc(var(--deck-zoom-ms) * .5) var(--deck-ease) calc(var(--deck-zoom-ms) * .3),max-height var(--deck-zoom-ms) var(--deck-move); }
+  .portfolio-deck .deck-sidebar .deck-nav-item,.portfolio-deck .deck-sidebar .deck-collapse,.portfolio-deck .deck-sidebar .deck-nav-footer a { overflow:hidden; transition:padding var(--deck-zoom-ms) var(--deck-move),min-height var(--deck-zoom-ms) var(--deck-move),background-color 200ms; }
+  .is-collapsed .deck-sidebar { width:64px; }
+  .is-collapsed .deck-filters-fold { grid-template-rows:0fr; margin-bottom:0; overflow:hidden; opacity:0; visibility:hidden; transition-delay:0s,0s,0s,var(--deck-zoom-ms); }
+  .is-collapsed .deck-sidebar .deck-nav-label,.is-collapsed .deck-sidebar .deck-collapse-label,.is-collapsed .deck-sidebar .deck-link-label { opacity:0; max-height:36px; transition-delay:0s; transition-duration:calc(var(--deck-zoom-ms) * .3),var(--deck-zoom-ms); }
+  .portfolio-deck .is-collapsed .deck-nav-item { padding:4px 5px; }
+  .portfolio-deck .is-collapsed .deck-collapse,.portfolio-deck .is-collapsed .deck-nav-footer a { padding:0 15px; }
+  .is-collapsed .deck-stage { --window-top:0px; }
+  /* With a page open the nav ends level with the bottom of the page, however many projects it lists, so it makes no room for the hint. */
+  .deck-sidebar .deck-nav { transition:margin var(--deck-hint-ms) var(--deck-ease),flex-grow var(--deck-zoom-ms) var(--deck-move); }
+  .is-shifting .deck-sidebar .deck-nav { transition-duration:var(--deck-zoom-ms); transition-timing-function:var(--deck-move); }
+  .has-page .deck-sidebar { height:calc(var(--stage-h) - var(--pager-room)); }
+  .has-page .deck-sidebar .deck-nav,.has-page .deck-sidebar.hint-up .deck-nav { flex-grow:1; margin-top:0; margin-bottom:0; }
+  .has-page .deck-sidebar .deck-list-wrap { flex-grow:1; }
+  .has-page .deck-sidebar.hint-up .deck-filters { opacity:1; pointer-events:auto; }
   .deck-sidebar .deck-nav { display:flex; flex-direction:column; flex:0 1 auto; min-height:0; margin-bottom:calc(var(--hint-room) - var(--hint)); }
   .deck-sidebar.hint-up .deck-nav { margin-bottom:var(--hint-room); }
   .deck-sidebar .deck-collapse,.deck-sidebar .deck-nav-footer { flex-shrink:0; }
@@ -111,11 +135,15 @@
 .deck-nav-footer { border-top:1px solid var(--deck-border); margin-top:8px; padding-top:8px; }
 .portfolio-deck .deck-nav-footer a { display:flex; justify-content:flex-start; width:100%; font-size:var(--deck-type-m); height:42px; padding:0 10px; color:var(--deck-text); }
 .portfolio-deck .deck-nav-footer a:hover,.portfolio-deck .deck-nav-footer a[aria-current=page] { background:var(--deck-hover); }
-.is-collapsed .deck-filters { display:none; }
 .is-collapsed .deck-sidebar { --nav-chrome:154px; }
-.is-collapsed .deck-nav-label,.is-collapsed .deck-collapse-label,.is-collapsed .deck-link-label { display:none; }
-.is-collapsed .deck-nav-item { padding:4px 0; justify-content:center; min-height:44px; }
-.is-collapsed .deck-collapse,.is-collapsed .deck-nav-footer a { justify-content:center; padding:0; }
+.is-collapsed .deck-nav-item { min-height:44px; }
+/* Phones and very short screens: the nav is a bar, so the dock simply switches. */
+@media(max-width:760px),(max-height:400px) {
+  .is-collapsed .deck-filters { display:none; }
+  .is-collapsed .deck-nav-label,.is-collapsed .deck-collapse-label,.is-collapsed .deck-link-label { display:none; }
+  .is-collapsed .deck-nav-item { padding:4px 0; justify-content:center; }
+  .is-collapsed .deck-collapse,.is-collapsed .deck-nav-footer a { justify-content:center; padding:0; }
+}
 
 /* Stage geometry: the wheel's cards, the bar and the window's zoom share these values. The stage is a size container, so cqw/cqh
    inside it are hundredths of its width and height. --wheel-room is the space kept under the top card. */
@@ -124,7 +152,7 @@
 .deck-stage {
   /* The stage starts level with the nav column and keeps one size, open or closed. The open window lines up with the top of the nav:
      --filters-h is the height of the filter row above the nav, 0 while it is hidden (DeckHome measures it). */
-  --window-top:var(--filters-h, 0px); --window-h:calc(100% - 78px - var(--window-top));
+  --window-top:var(--filters-h, 0px); --window-h:calc(100% - var(--pager-room) - var(--window-top));
   /* On tall screens the cards stop growing at --deck-cap and sit in the middle of the space. */
   --deck-cap:780px; --cards-h:min(100cqh, var(--deck-cap)); --cards-top:calc((100cqh + 50px - var(--cards-h)) / 2);
   --card-ratio:.68; --card-max:62cqw; --card-head:44px;
@@ -132,10 +160,10 @@
   --card-h:calc(var(--card-w) * var(--card-ratio));
   --card-left:calc((100cqw - var(--card-w)) / 2);
   --card-top:calc(var(--cards-top) + var(--card-head) + (var(--cards-h) - var(--wheel-room) - var(--card-head) - var(--card-h)) * .25);
-  --ring-r:calc(var(--card-w) * 1.6);
+  --ring-r:calc(var(--card-w) * 1.6); /* usePageMove.ts uses the same 1.6 */
   --wheel-top:calc(var(--card-top) + var(--card-h) + 26px); --wheel-h:64px;
-  position:relative; z-index:0; min-width:0; align-self:start; container-type:size; height:max(360px, calc(100dvh / var(--site-scale, .8) - 150px));
-  transition:--wheel-room var(--deck-zoom-ms) var(--deck-ease),--window-top var(--deck-zoom-ms) var(--deck-ease);
+  position:relative; z-index:0; min-width:0; align-self:start; container-type:size; height:var(--stage-h);
+  transition:--wheel-room var(--deck-zoom-ms) var(--deck-move),--window-top var(--deck-zoom-ms) var(--deck-move);
 }
 .is-collapsed .deck-stage:not([data-expanded=true]) { --wheel-room:210px; }
 /* The wheel of cards. Its middle is far below the top card, so the rest run behind the nav, off the side and off the bottom of the page. */
@@ -155,8 +183,7 @@
 }
 /* Touch: the cards follow sideways swipes; vertical swipes still scroll the page. */
 .deck-stage:not(.is-expanded) { touch-action:pan-y; }
-/* The cards fade behind an opening window and back in as it closes; at any other time paintDeck alone sets this. */
-.deck-stage[data-expanded=true] .deck-ring { transition:opacity calc(var(--deck-zoom-ms) * .6) var(--deck-ease); }
+/* Behind an open window the cards are hidden; usePageMove fades them on the way there and back. */
 .deck-stage.is-expanded .deck-ring { opacity:0; }
 .deck-stage[data-expanded=true] .deck-card { pointer-events:none; }
 .deck-card-header { height:var(--deck-bar-h); flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 16px; background:var(--project-color); color:var(--project-ink); font-size:var(--deck-type-m); font-weight:600; transition:background-color var(--deck-slide-ms) var(--deck-ease); }
@@ -179,7 +206,7 @@
 .deck-view:hover svg { translate:3px 0; }
 .deck-stage[data-landed=true] .deck-view { animation:deck-jiggle 900ms ease-in-out 120ms; }
 @keyframes deck-jiggle { 0%,100% { transform:none; } 12% { transform:rotate(-5deg) scale(1.06); } 28% { transform:rotate(5deg) scale(1.08); } 44% { transform:rotate(-4deg) scale(1.06); } 60% { transform:rotate(3deg) scale(1.03); } 78% { transform:rotate(-1.5deg); } }
-.deck-card-caption h1,.deck-card-caption h2 { font-size:clamp(var(--deck-type-l), 3.1cqw, var(--deck-type-xl)); line-height:1.2; font-weight:600; margin:0; letter-spacing:0; }
+.deck-card-caption h1,.deck-card-caption h2 { font-size:var(--card-title, clamp(var(--deck-type-l), 3.1cqw, var(--deck-type-xl))); line-height:1.2; font-weight:600; margin:0; letter-spacing:0; }
 .deck-open-preview { position:absolute; inset:var(--deck-bar-h) 0 0; }
 
 /* Description under the bar while the navigation is collapsed: it waits for the cards to settle, then takes 800ms to appear. */
@@ -206,10 +233,14 @@
 .deck-wheel[data-held=true] .deck-wheel-arrows { opacity:0; }
 
 /* Expanded window: grows out of the top card. */
-.deck-window { position:absolute; left:0; top:var(--window-top); width:100%; height:var(--window-h); z-index:50; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--deck-border); border-radius:8px; background:var(--deck-paper); box-shadow:var(--deck-shadow); transform-origin:center; animation:deck-zoom var(--deck-zoom-ms) var(--deck-ease) both; }
-.deck-window.is-closing { animation:deck-zoom-out var(--deck-zoom-ms) var(--deck-ease) both; pointer-events:none; }
-@keyframes deck-zoom { from { left:var(--card-left); top:var(--card-top); width:var(--card-w); height:var(--card-h); } to { left:0; top:var(--window-top); width:100%; height:var(--window-h); } }
-@keyframes deck-zoom-out { from { left:0; top:var(--window-top); width:100%; height:var(--window-h); } to { left:var(--card-left); top:var(--card-top); width:var(--card-w); height:var(--card-h); } }
+.deck-window { position:absolute; left:0; top:var(--window-top); width:100%; height:var(--window-h); z-index:50; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--deck-border); border-radius:8px; background:var(--deck-paper); box-shadow:var(--deck-shadow); transform-origin:center; }
+.deck-window.is-closing { pointer-events:none; }
+/* usePageMove's copy of the card face, carried between the card and the page. */
+.deck-ghost { z-index:51; margin:0; visibility:visible; pointer-events:none; }
+.deck-ghost .deck-card-face { transform:none; scale:none; translate:none; transition:none; }
+/* Turning over, the card has left the wheel, so its place is empty until it lands. */
+.deck-stage[data-turning=true] .deck-ring .deck-card.is-front { opacity:0; }
+.deck-ghost .deck-view { animation:none !important; }
 .portfolio-deck .deck-card-header button:not(.deck-embedded *),.portfolio-deck .deck-card-header button:not(.deck-embedded *):hover { color:var(--project-ink); }
 .portfolio-deck .deck-card-header button:not(.deck-embedded *):focus-visible { outline-color:var(--project-ink); outline-offset:2px; }
 .portfolio-deck .deck-exit { width:14px; height:14px; min-width:14px; padding:0; background:var(--project-ink); border-radius:50%; }
@@ -229,7 +260,9 @@
 
 /* Previous / Home / Next under the window. Home sits in the centre column, so it never moves. */
 .deck-pager { position:absolute; left:0; right:0; bottom:8px; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; z-index:60; pointer-events:none; animation:deck-fade-in 600ms var(--deck-ease) both; animation-delay:calc(var(--deck-zoom-ms) * .5); }
-.deck-pager.is-closing { opacity:0; transition:opacity 400ms var(--deck-ease); }
+.deck-pager.is-closing { animation:deck-fade-out 300ms var(--deck-ease) both; }
+.deck-pager.is-closing button { pointer-events:none; }
+@keyframes deck-fade-out { to { opacity:0; } }
 .deck-pager button { pointer-events:auto; }
 @keyframes deck-fade-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
 .deck-pager-side { display:flex; }
@@ -245,12 +278,11 @@
 .is-next .deck-pager-step:hover .deck-pager-label,.is-next .deck-pager-step:focus-visible .deck-pager-label { margin-right:8px; }
 .is-prev .deck-pager-step:hover .deck-pager-arrow,.is-prev .deck-pager-step:focus-visible .deck-pager-arrow { transform:translateX(-4px); }
 .is-next .deck-pager-step:hover .deck-pager-arrow,.is-next .deck-pager-step:focus-visible .deck-pager-arrow { transform:translateX(4px); }
-.deck-pager-exit .deck-pager-label { max-width:110px; margin-left:8px; opacity:1; }
 @media(hover:none) { .deck-pager-label { max-width:110px; opacity:1; } .is-prev .deck-pager-label { margin-left:8px; } .is-next .deck-pager-label { margin-right:8px; } }
 
 @media(min-width:1600px) { .deck-stage { --deck-cap:820px; } }
 @media(max-width:1000px) { .portfolio-deck { padding:24px 20px; } .deck-layout { grid-template-columns:330px minmax(0,1fr); gap:20px; } .deck-stage { --card-max:64cqw; --card-ratio:.76; --deck-cap:620px; } }
-@media(min-width:761px) and (max-width:1000px) and (min-height:401px) { .deck-sidebar .deck-filters { width:330px; } }
+@media(min-width:761px) and (max-width:1000px) and (min-height:401px) { .deck-sidebar { --nav-w:330px; } }
 @media(max-width:760px) {
   .portfolio-deck { padding:20px; } .deck-brand { font-size:var(--deck-type-s); flex-wrap:wrap; gap:6px 16px; } .deck-brand span { order:3; flex:1 0 100%; margin:0; text-align:left; }
   .deck-layout { display:flex; flex-direction:column-reverse; align-items:stretch; margin-top:24px; gap:24px; min-height:0; }
@@ -292,6 +324,35 @@
   .deck-window,.deck-stage.is-expanded .deck-window { height:calc(100% - 64px); }
 }
 @media(prefers-reduced-motion:reduce) {
-  .deck-layout,.deck-stage,.deck-card-face,.deck-wheel-handle,.deck-sidebar,.deck-project-list,.deck-card-header,.deck-pager-label,.deck-pager-arrow { transition:none; }
-  .deck-window,.deck-window.is-closing,.deck-sheet.is-leave,.deck-sheet.is-enter,.deck-pager,.deck-description,.deck-stage[data-landed=true] .deck-view { animation:none; }
+  .deck-layout,.deck-filters-fold,.deck-sidebar .deck-nav,.deck-sidebar .deck-nav-label,.deck-sidebar .deck-collapse-label,.deck-sidebar .deck-link-label,.portfolio-deck .deck-sidebar .deck-nav-item,.portfolio-deck .deck-sidebar .deck-collapse,.portfolio-deck .deck-sidebar .deck-nav-footer a,.deck-stage,.deck-card-face,.deck-wheel-handle,.deck-sidebar,.deck-project-list,.deck-card-header,.deck-pager-label,.deck-pager-arrow { transition:none; }
+  .deck-sheet.is-leave,.deck-sheet.is-enter,.deck-pager,.deck-description,.deck-stage[data-landed=true] .deck-view { animation:none; }
+}
+
+/* ---- Loading. index.html shows a small loading fan until the first images are in (data-intro=wait), then the cards open
+   like a fan in the middle of the page (fan), and the nav arrives as they glide over to make room for it (nav). */
+.portfolio-deck { --nav-in:cubic-bezier(.6,0,.16,1); --nav-out:cubic-bezier(.16,1,.3,1); }
+[data-intro=wait] .deck-ring { opacity:0; }
+[data-intro=fan] .deck-ring { animation:deck-stack-in 520ms var(--nav-out) both; }
+@keyframes deck-stack-in { from { opacity:0; transform:translateY(40px) scale(.86); } }
+[data-intro=nav] :is(.deck-brand,.deck-wheel) { transition:opacity 700ms var(--deck-ease); }
+:is([data-intro=wait],[data-intro=fan]) :is(.deck-brand,.deck-wheel,.deck-sidebar) { opacity:0; pointer-events:none; }
+@media(min-width:761px) and (min-height:401px) {
+  .deck-stage { --intro-shift:calc((430px + 40px) / -2); }
+  :is([data-intro=wait],[data-intro=fan]) .deck-stage { translate:var(--intro-shift) 0; }
+  [data-intro=nav] .deck-stage { animation:deck-make-room 950ms var(--nav-in) both; }
+  @keyframes deck-make-room { from { translate:var(--intro-shift) 0; } to { translate:0 0; } }
+
+  /* The number dock slides in, then widens over its labels. */
+  [data-intro=nav] .deck-sidebar { animation:nav-dock-in 520ms var(--nav-out) both,nav-widen 850ms var(--nav-in) 380ms both; }
+  [data-intro=nav] :is(.deck-nav-label,.deck-collapse-label,.deck-link-label) { animation:nav-fade 450ms var(--deck-ease) 750ms both; }
+  [data-intro=nav] .deck-filter { animation:nav-fade 450ms var(--deck-ease) 800ms both; }
+  @keyframes nav-dock-in { from { opacity:0; translate:-90px 0; } to { opacity:1; translate:0 0; } }
+  @keyframes nav-widen { from { width:64px; } to { width:var(--nav-w); } }
+  @keyframes nav-fade { from { opacity:0; } }
+}
+@media(min-width:761px) and (max-width:1000px) and (min-height:401px) { .deck-stage { --intro-shift:calc((330px + 20px) / -2); } }
+/* Phones: the nav is under the cards, so it rises into place. */
+@media(max-width:760px),(max-height:400px) {
+  [data-intro=nav] .deck-sidebar { animation:nav-rise 800ms var(--nav-out) both; }
+  @keyframes nav-rise { from { opacity:0; translate:0 60px; } to { opacity:1; translate:0 0; } }
 }

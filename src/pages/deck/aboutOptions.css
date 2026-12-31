@@ -1,0 +1,112 @@
+/* Prototype only: the About and Contact options (AboutOptions.tsx). */
+.portfolio-deck { --layer-ms:700ms; }
+
+/* A. Top bar */
+[data-links=top] .deck-brand span:not(.deck-link-label),[data-links=me] .deck-brand > span { margin-left:0; margin-right:auto; text-align:left; }
+.deck-links-top { display:flex; gap:8px; }
+.portfolio-deck .deck-links-top a { height:42px; padding:0 16px 0 7px; gap:9px; border:1px solid var(--deck-glass-edge); border-radius:999px; background:var(--deck-surface); color:var(--deck-text); font-size:var(--deck-type-m); font-weight:600; }
+:is(.deck-links-top,.deck-links-dock,.deck-me-links) .deck-badge { width:28px; height:28px; flex:0 0 28px; }
+:is(.deck-links-top,.deck-links-dock,.deck-me-links) .deck-badge svg { width:15px; height:15px; }
+.portfolio-deck :is(.deck-links-top,.deck-links-dock,.deck-me-links) a:hover { background:var(--deck-hover); color:var(--deck-text); }
+.portfolio-deck :is(.deck-links-top,.deck-links-dock,.deck-me-links) a[aria-current=page] { background:var(--deck-page); color:var(--deck-page-ink); }
+.portfolio-deck :is(.deck-links-top,.deck-links-dock,.deck-me-links) a:focus-visible { outline:2px solid var(--deck-text); outline-offset:3px; }
+
+/* B. A panel of its own under the project nav */
+.deck-links-dock { position:relative; z-index:1; flex:none; display:flex; gap:6px; padding:8px; border:1px solid var(--deck-glass-edge); border-radius:12px; background:linear-gradient(160deg, var(--deck-glass-shine), transparent 45%),var(--deck-glass); box-shadow:var(--deck-shadow); -webkit-backdrop-filter:blur(34px); backdrop-filter:blur(34px); }
+.portfolio-deck .deck-links-dock a { flex:1; min-width:0; justify-content:flex-start; height:44px; padding:0 8px; gap:10px; border-radius:6px; color:var(--deck-text); font-size:var(--deck-type-m); font-weight:600; }
+@media(min-width:761px) and (min-height:401px) {
+  /* The room kept for the nav's scroll hint moves from under the nav to under the panel. */
+  [data-links=dock] .deck-sidebar .deck-nav,[data-links=dock] .deck-sidebar.hint-up .deck-nav,[data-links=dock] .has-page .deck-sidebar .deck-nav { margin-bottom:12px; }
+  .deck-links-dock { margin-bottom:calc(var(--hint-room) - var(--hint)); transition:margin var(--deck-hint-ms) var(--deck-ease); }
+  .deck-sidebar.hint-up .deck-links-dock { margin-bottom:var(--hint-room); }
+  .has-page .deck-sidebar .deck-links-dock { margin-bottom:0; }
+  .deck-links-dock { overflow:hidden; }
+  .is-collapsed .deck-links-dock { flex-direction:column; }
+  .portfolio-deck .is-collapsed .deck-links-dock a { flex:none; padding:0 9px; overflow:hidden; }
+}
+@media(max-width:760px) {
+  .deck-links-dock { margin-top:12px; }
+  .is-collapsed .deck-sidebar:has(.deck-links-dock) { display:flex; gap:10px; }
+  .is-collapsed .deck-sidebar:has(.deck-links-dock) .deck-nav { flex:1; min-width:0; }
+  .is-collapsed .deck-links-dock { margin:0; gap:0; padding:8px 4px; }
+  .portfolio-deck .is-collapsed .deck-links-dock a { padding:0 5px; }
+}
+
+/* C. Portrait menu */
+.deck-me { position:relative; }
+.portfolio-deck .deck-me-button { height:46px; padding:0 14px 0 5px; gap:10px; border:1px solid var(--deck-glass-edge); border-radius:999px; background:var(--deck-surface); font-size:var(--deck-type-m); font-weight:600; }
+.portfolio-deck .deck-me-button[data-current=true] { background:var(--deck-page); color:var(--deck-page-ink); }
+.deck-me-button img { width:36px; height:36px; border-radius:50%; object-fit:cover; object-position:center 25%; }
+.deck-me-button svg { transition:rotate 250ms var(--deck-ease); } .deck-me-button[aria-expanded=true] svg { rotate:180deg; }
+.deck-me-card { position:absolute; right:0; top:calc(100% + 10px); z-index:80; width:270px; padding:10px; display:grid; gap:10px; border:1px solid var(--deck-glass-edge); border-radius:14px; background:var(--deck-surface); box-shadow:var(--deck-shadow); transform-origin:top right; animation:deck-me-in 260ms var(--deck-ease) both; }
+.deck-me-card > img { width:100%; height:190px; border-radius:8px; object-fit:cover; object-position:center 20%; }
+.deck-me-links { display:grid; gap:4px; }
+.portfolio-deck .deck-me-links a { justify-content:flex-start; height:46px; padding:0 9px; gap:11px; border-radius:8px; color:var(--deck-text); font-size:var(--deck-type-m); font-weight:600; }
+@keyframes deck-me-in { from { opacity:0; transform:scale(.92) translateY(-6px); } }
+
+/* Shared by the pages that open over a project */
+.portfolio-deck .deck-card-header .deck-layer-exit:not(.deck-embedded *) { height:34px; padding:0 12px; gap:7px; border-radius:999px; font-size:var(--deck-type-m); font-weight:600; background:color-mix(in srgb, var(--project-ink) 16%, transparent); }
+.portfolio-deck .deck-card-header .deck-layer-exit:not(.deck-embedded *):hover { background:color-mix(in srgb, var(--project-ink) 28%, transparent); }
+.deck-layer { z-index:52; }
+.deck-layer.is-leaving { pointer-events:none; }
+.deck-layer.is-leaving-home { animation:deck-fade-out 300ms var(--deck-ease) both !important; }
+
+/* 1. Slide over */
+.portfolio-deck > .deck-drawer { position:fixed; z-index:91; top:0; right:0; left:auto; bottom:0; width:min(1240px, 80%); height:auto; border-width:0 0 0 1px; border-radius:14px 0 0 14px; animation:deck-drawer-in var(--layer-ms) cubic-bezier(.16,1,.3,1) both; }
+.portfolio-deck > .deck-drawer.is-leaving { animation:deck-drawer-out var(--layer-ms) cubic-bezier(.5,0,.3,1) both; pointer-events:none; }
+.portfolio-deck > .deck-scrim { position:fixed; inset:0; z-index:90; background:#000000a6; cursor:pointer; animation:deck-fade-plain var(--layer-ms) var(--deck-ease) both; }
+.portfolio-deck > .deck-scrim.is-leaving { animation:deck-fade-out var(--layer-ms) var(--deck-ease) both; pointer-events:none; }
+@keyframes deck-fade-plain { from { opacity:0; } }
+@keyframes deck-drawer-in { from { transform:translateX(100%); } }
+@keyframes deck-drawer-out { to { transform:translateX(100%); } }
+.deck-drawer .deck-card-header { height:58px; }
+.deck-drawer-tabs { display:flex; gap:4px; margin-right:auto; }
+.portfolio-deck .deck-drawer-tabs button:not(.deck-embedded *) { height:36px; padding:0 14px; border-radius:999px; font-size:var(--deck-type-m); font-weight:600; background:transparent; }
+.portfolio-deck .deck-drawer-tabs button[aria-current=page]:not(.deck-embedded *) { background:var(--project-ink); color:var(--project-color); }
+@media(max-width:760px) {
+  .portfolio-deck > .deck-drawer { top:7%; left:0; width:100%; border-width:1px 0 0; border-radius:16px 16px 0 0; }
+  @keyframes deck-drawer-in { from { transform:translateY(100%); } }
+  @keyframes deck-drawer-out { to { transform:translateY(100%); } }
+  .deck-drawer .deck-layer-exit span { display:none; }
+}
+
+/* 2. Back to project: the page slides on top of the project, and off again */
+.deck-layer.is-back { animation:deck-layer-in var(--layer-ms) var(--deck-ease) both; }
+.deck-layer.is-back.is-leaving { animation:deck-layer-out var(--layer-ms) var(--deck-ease) both; }
+@keyframes deck-layer-in { from { clip-path:inset(0 0 0 100%); translate:60px 0; } to { clip-path:inset(0); translate:0 0; } }
+@keyframes deck-layer-out { from { clip-path:inset(0); translate:0 0; } to { clip-path:inset(0 0 0 100%); translate:60px 0; } }
+.portfolio-deck .deck-pager-back { gap:9px; max-width:100%; font-size:var(--deck-type-m); font-weight:600; }
+.deck-pager-back svg { flex:none; } .deck-pager-back span { max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.deck-pager-side { min-width:0; }
+
+/* 3. Turn over: the project is one side of the card and About or Contact is the other */
+.deck-window:not(.deck-layer,.deck-drawer,.is-closing) { transition:transform calc(var(--layer-ms) / 2) cubic-bezier(.2,.6,.4,1) calc(var(--layer-ms) / 2),visibility 0s calc(var(--layer-ms) / 2); }
+.deck-stage[data-turning=true] .deck-window { transition:none; }
+.deck-window.is-turned:not(.is-closing) { transform:perspective(2200px) rotateY(90deg); visibility:hidden; transition:transform calc(var(--layer-ms) / 2) cubic-bezier(.6,0,.8,.4),visibility 0s calc(var(--layer-ms) / 2); }
+.deck-layer.is-flip { animation:deck-turn-in calc(var(--layer-ms) / 2) cubic-bezier(.2,.6,.4,1) calc(var(--layer-ms) / 2) both; }
+.deck-layer.is-flip.is-leaving { animation:deck-turn-out calc(var(--layer-ms) / 2) cubic-bezier(.6,0,.8,.4) both; }
+@keyframes deck-turn-in { from { transform:perspective(2200px) rotateY(-90deg); } to { transform:perspective(2200px) rotateY(0deg); } }
+@keyframes deck-turn-out { from { transform:perspective(2200px) rotateY(0deg); } to { transform:perspective(2200px) rotateY(-90deg); } }
+
+/* The compare panel */
+.portfolio-deck > :is(.deck-options,.deck-options-open) { position:fixed; z-index:95; right:16px; bottom:16px; border:1px dashed var(--deck-muted); background:#000000e6; }
+.portfolio-deck > .deck-options { width:264px; padding:12px; border-radius:12px; display:grid; gap:3px; }
+.deck-options h2 { margin:6px 8px 4px; font-size:var(--deck-type-s); font-weight:600; color:var(--deck-muted); letter-spacing:0; }
+.portfolio-deck .deck-options button { justify-content:flex-start; height:34px; padding:0 8px; gap:10px; font-size:var(--deck-type-s); }
+.portfolio-deck .deck-options button[aria-pressed=true] { background:var(--deck-text); color:#000; }
+.deck-options b { width:14px; text-align:center; }
+.portfolio-deck .deck-options .deck-options-hide { position:absolute; right:6px; top:8px; width:32px; justify-content:center; padding:0; }
+.portfolio-deck > .deck-options-open { height:40px; border-radius:999px; font-size:var(--deck-type-s); }
+
+@media(max-width:760px) {
+  .portfolio-deck > .deck-options-open { bottom:auto; top:58%; right:8px; }
+  .portfolio-deck .deck-brand:has(.deck-links-top) { gap:10px 8px; }
+  .deck-brand .deck-links-top { margin-left:auto; gap:6px; } .portfolio-deck .deck-links-top a { height:36px; padding:0 10px; } .deck-links-top .deck-badge { display:none; }
+  .deck-brand .deck-me { margin-left:auto; }
+  .deck-brand .deck-link-label { flex:none; order:0; }
+  .deck-pager-back span { max-width:120px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .deck-layer,.portfolio-deck > .deck-drawer,.portfolio-deck > .deck-scrim,.deck-me-card { animation:none !important; }
+  .deck-window,.deck-window.is-turned { transition:none !important; }
+}

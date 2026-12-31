@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { DeckBackdrop, prefersStillBackdrop } from './DeckBackdrop';
 import { deckPalette, paletteVars } from './deckPalettes';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, Pause, Play, User, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Home, Mail, PanelLeftClose, PanelLeftOpen, Pause, Play, RotateCcw, User, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmbeddedContext } from '@/components/case-study/EmbeddedContext';
 import {
@@ -13,7 +13,12 @@ import { caseStudyContent, pageContent } from './deckContent';
 import { DeckWheel, type DeckWheelHandle } from './DeckWheel';
 import { cardPose, wheelCopies, type DeckMotion } from './deckWheel';
 import { useDeckWheel } from './useDeckWheel';
+import { fanAngle, mix, PAGE_TURN } from './deckMotion';
+import { useDeckIntro } from './useDeckIntro';
+import { usePageMove } from './usePageMove';
+import { OptionsPanel, PageLinks, PortraitMenu, useAboutOptions } from './AboutOptions';
 import './deck.css';
+import './aboutOptions.css';
 
 const filters: { id: DeckFilter; label: string }[] = [
   { id: 'all', label: 'All' }, { id: 'product', label: 'Product Design' },
@@ -22,7 +27,6 @@ const filters: { id: DeckFilter; label: string }[] = [
 const projectPaths = deckProjects.map(project => project.path);
 
 /** Timings in ms; deck.css uses the same values. */
-const ZOOM_MS = 1100;
 const SLIDE_MS = 750;
 const HINT_MS = 900;
 /** A pause this long between wheel events starts a new gesture (trackpad momentum keeps one gesture going). */
@@ -34,6 +38,12 @@ const PAGE_SCROLL_PX = 60;
 /** A touch counts as a swipe after moving this far sideways; this share of the cards' width then turns one card. */
 const SWIPE_PX = 10;
 const SWIPE_CARD = 0.6;
+/** Space between the filter row and the nav, as in deck.css. */
+const FILTERS_GAP_PX = 16;
+/** aboutOptions.css uses the same value. */
+const LAYER_MS = 700;
+/** How far the fan folds up behind an open page: 1 is not at all. */
+const FAN_BEHIND_PAGE = 0.45;
 /** Scrolling up this far past the top of an open case study (in a gesture that began at the top) returns to the deck. */
 const CLOSE_OVERSCROLL_PX = 160;
 
@@ -73,8 +83,9 @@ export default function DeckHome() {
   const [selectedPath, setSelectedPath] = useState(initialRoute.view === 'project' ? initialRoute.path : deckProjects[0]?.path ?? '');
   const [view, setView] = useState<DeckView>(initialRoute.view);
   const [closing, setClosing] = useState(false);
-  /** About/Contact was opened over a case study, so its exit goes back there. selectedPath keeps that case study meanwhile. */
-  const [pageOverProject, setPageOverProject] = useState(false);
+  /** A page is on its way open. While it opens or closes the layout has already changed, and only the page itself moves. */
+  const [opening, setOpening] = useState(false);
+  const shifting = opening || closing;
   const [collapsed, setCollapsed] = useState(initialRoute.view !== 'deck');
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [hint, setHint] = useState<'none' | 'down' | 'up'>('none');
@@ -98,6 +109,25 @@ export default function DeckHome() {
   const aimTimer = useRef(0);
   const aimAction = useRef<(() => void) | null>(null);
   const expanded = view !== 'deck';
+  /** Prototype: About/Contact as a layer over whatever is open, which stays exactly as it was underneath. */
+  const options = useAboutOptions();
+  const [layer, setLayer] = useState<{ page: DeckPage; move: typeof options.move; leaving: false | 'exit' | 'home' } | null>(null);
+  const over = layer && !layer.leaving ? layer.page : undefined;
+  const layerRef = useRef<HTMLDivElement>(null);
+  const opener = useRef<Element | null>(null);
+  const leaveLayer = useCallback((how: 'exit' | 'home' = 'exit') => {
+    setLayer(current => current && !current.leaving ? (reducedMotion() ? null : { ...current, leaving: how }) : current);
+  }, []);
+  useEffect(() => {
+    if (!layer?.leaving) return;
+    const timer = window.setTimeout(() => setLayer(null), layer.leaving === 'home' ? 300 : LAYER_MS);
+    return () => window.clearTimeout(timer);
+  }, [layer?.leaving]);
+  useEffect(() => {
+    if (over) { layerRef.current?.focus({ preventScroll: true }); return; }
+    if (opener.current instanceof HTMLElement && opener.current.isConnected) opener.current.focus({ preventScroll: true });
+    opener.current = null;
+  }, [over]);
 
   const visibleProjects = useMemo(() => filterDeck(deckProjects, filter), [filter]);
   const deckCards = useMemo<DeckCard[]>(() => [...visibleProjects, ...pageCards], [visibleProjects]);
@@ -114,16 +144,26 @@ export default function DeckHome() {
   const wheelRef = useRef<DeckWheelHandle>(null);
   /** The wheel's places in order. A short filter goes round more than once, so the wheel is always full. */
   const places = useMemo(() => Array.from({ length: wheelCopies(deckCards.length) }, (_, copy) => deckCards.map((card, index) => ({ card, index, key: `${card.path}#${copy}` }))).flat(), [deckCards]);
-  const paintDeck = ({ wheel, cards, shown }: DeckMotion, landed: boolean) => {
+  const lastPaint = useRef<{ motion: DeckMotion; landed: boolean } | null>(null);
+  /** How far the fan is open: 0 is a closed stack, 1 is the full wheel. */
+  const fanOpen = useRef(1);
+  const setFan = (open: number) => {
+    fanOpen.current = open;
+    if (lastPaint.current) paintDeck(lastPaint.current.motion, lastPaint.current.landed);
+  };
+  const paintDeck = (motion: DeckMotion, hasLanded: boolean) => {
+    lastPaint.current = { motion, landed: hasLanded };
+    const { wheel, cards, shown } = motion;
+    const landed = hasLanded && fanOpen.current >= 1;
     wheelRef.current?.paint(wheel);
     const stage = stageRef.current;
     if (!stage) return;
     stage.style.setProperty('--deck-shown', shown.toFixed(3));
     // Landing starts the View project button's jiggle, and lets cards pop up on hover again.
     stage.dataset.landed = String(landed);
-    stage.querySelectorAll<HTMLElement>('.deck-card').forEach((element, slot) => {
+    stage.querySelectorAll<HTMLElement>('.deck-ring .deck-card').forEach((element, slot) => {
       const { angle, scale, layer, visible } = cardPose(slot, cards, places.length);
-      element.style.setProperty('--deck-angle', `${angle.toFixed(3)}deg`);
+      element.style.setProperty('--deck-angle', `${fanAngle(angle, fanOpen.current).toFixed(3)}deg`);
       element.style.setProperty('--deck-scale', scale.toFixed(4));
       element.style.zIndex = String(layer);
       element.style.visibility = visible ? 'visible' : 'hidden';
@@ -137,6 +177,23 @@ export default function DeckHome() {
       revealInList(path);
     },
   });
+  // ---- Loading: the wheel opens like a fan, then the nav arrives.
+  const intro = useDeckIntro({ stageRef, plays: initialRoute.view === 'deck' && !reducedMotion(), onFan: setFan });
+  const measurePage = usePageMove({
+    stageRef, path: selectedPath, expanded, closing, startsOpen: initialRoute.view !== 'deck', instant: reducedMotion,
+    onProgress: progress => setFan(mix(1, FAN_BEHIND_PAGE, progress)),
+    onOpened: () => setOpening(false),
+    onClosed: () => { setView('deck'); setSheets([]); setClosing(false); setOpening(false); },
+  });
+  /** Every way of opening a page from the deck starts here, while the deck is still on screen to measure. */
+  const startOpening = (cardPath: string) => {
+    if (closing) setClosing(false);
+    if (expanded) return;
+    intro.finish();
+    measurePage(cardPath);
+    setOpening(!reducedMotion());
+  };
+
   /** Scroll the nav list (only the list, never the page) so the card the wheel is on stays in view. */
   const revealInList = (path: string) => {
     const list = listRef.current;
@@ -154,7 +211,8 @@ export default function DeckHome() {
     const row = filtersRef.current;
     if (!row) return;
     const observer = new ResizeObserver(() => {
-      const height = row.offsetHeight ? row.offsetHeight + parseFloat(getComputedStyle(row).marginBottom) : 0;
+      // Its natural height, which stays the same while the row folds away.
+      const height = row.offsetParent ? row.scrollHeight + FILTERS_GAP_PX : 0;
       stageRef.current?.style.setProperty('--filters-h', `${height}px`);
     });
     observer.observe(row);
@@ -195,37 +253,35 @@ export default function DeckHome() {
   // ---- Actions
   const close = useCallback(() => {
     if (view === 'deck' || closing) return;
+    // About and Contact return to their own card, like every other page.
+    const cardPath = view === 'project' ? selectedPath : pageContent[view].path;
+    measurePage(cardPath);
+    setSelectedPath(cardPath);
     setCollapsed(false);
     if (reducedMotion()) { setView('deck'); setSheets([]); return; }
+    setOpening(false);
     setClosing(true);
-  }, [view, closing]);
-  const returnsToProject = (view === 'about' || view === 'contact') && pageOverProject;
-  /** Leave the window one step: About/Contact go back to the case study they were opened from, anything else to the deck. */
-  const exit = useCallback(() => {
-    if (!returnsToProject || closing) { close(); return; }
-    focusSheetNext.current = true;
-    setView('project');
-  }, [returnsToProject, closing, close]);
-  useEffect(() => {
-    if (!closing) return;
-    const timer = window.setTimeout(() => { setView('deck'); setSheets([]); setClosing(false); }, ZOOM_MS);
-    return () => window.clearTimeout(timer);
-  }, [closing]);
-  const open = (path: string) => { setSelectedPath(path); setView('project'); setCollapsed(true); };
-  /** Going between About and Contact keeps the case study they were opened from. */
-  const showPage = (next: DeckPage) => {
-    if (view === 'project') setPageOverProject(true);
-    else if (view === 'deck') setPageOverProject(false);
-    setView(next);
+  }, [view, closing, selectedPath, measurePage]);
+  /** One step back: off About/Contact to what is under it, or from a page to the deck. */
+  const exit = useCallback(() => { if (over) leaveLayer(); else close(); }, [over, leaveLayer, close]);
+  const goHome = () => { leaveLayer(view === 'deck' ? 'exit' : 'home'); close(); };
+  const open = (path: string) => { leaveLayer(); startOpening(path); setSelectedPath(path); setView('project'); setCollapsed(true); };
+  const openPage = (next: DeckPage) => {
+    if (over || (view === 'project' && !closing) || (options.move === 'drawer' && view === 'deck')) {
+      if (!over) opener.current = document.activeElement;
+      setLayer({ page: next, move: over && layer ? layer.move : options.move, leaving: false });
+      return;
+    }
+    openInWindow(next);
   };
-  const openPage = (next: DeckPage) => { showPage(next); setCollapsed(true); };
+  const openInWindow = (next: DeckPage) => { startOpening(pageContent[next].path); if (!expanded) setSelectedPath(pageContent[next].path); setView(next); setCollapsed(true); };
   /** A card opens its project, or its page for the About/Contact cards. */
   const openCard = (card: DeckCard) => { if (card.page) openPage(card.page); else open(card.path); };
   /** Hovering or focusing About/Contact brings its card to the front of the deck. */
   const previewPage = (page: DeckPage) => { if (!expanded) setSelectedPath(pageContent[page].path); };
   const chooseFilter = (next: DeckFilter) => {
     const first = filterDeck(deckProjects, next)[0]?.path ?? '';
-    setFilter(next); setSelectedPath(first); close();
+    setFilter(next); leaveLayer('home'); close(); setSelectedPath(first);
   };
   const step = (delta: 1 | -1) => {
     const path = delta === 1 ? nextPath : prevPath;
@@ -234,7 +290,7 @@ export default function DeckHome() {
     setSelectedPath(path); setView('project');
   };
   // ---- Shareable URLs: the address bar follows what the window shows, and back/forward or a pasted link move the deck.
-  const stateUrl = deckUrlFor(view === 'deck' || closing ? { view: 'deck' } : view === 'project' ? { view: 'project', path: selectedPath } : { view });
+  const stateUrl = deckUrlFor(over ? { view: over } : view === 'deck' || closing ? { view: 'deck' } : view === 'project' ? { view: 'project', path: selectedPath } : { view });
   const syncedUrl = useRef(stateUrl);
   /** True while the open window's history entry was pushed on top of the deck's, so closing can go back to it. */
   const pushedFromDeck = useRef(false);
@@ -253,21 +309,24 @@ export default function DeckHome() {
     if (url === syncedUrl.current) return;
     const from = syncedUrl.current;
     syncedUrl.current = url;
-    if (route.view === 'deck') { pushedFromDeck.current = false; close(); return; }
+    if (route.view === 'deck') { pushedFromDeck.current = false; leaveLayer(view === 'deck' ? 'exit' : 'home'); close(); return; }
+    leaveLayer();
     // Forward from the deck lands on the entry above it, so closing can step back again.
     if (from === '/') pushedFromDeck.current = true;
     focusSheetNext.current = true;
+    startOpening(route.view === 'project' ? route.path : pageContent[route.view].path);
     setCollapsed(true);
     if (route.view === 'project') {
       if (!visibleProjects.some(project => project.path === route.path)) setFilter('all');
       setSelectedPath(route.path); setView('project');
     } else {
-      showPage(route.view);
+      if (!expanded) setSelectedPath(pageContent[route.view].path);
+      setView(route.view);
     }
     // Only a URL change moves the deck here; state changes move the URL in the effect above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [location.pathname]);
-  const windowName = view === 'project' ? titleFor(selectedPath) : view === 'deck' ? '' : pageContent[view].title;
+  const windowName = over ? pageContent[over].title : view === 'project' ? titleFor(selectedPath) : view === 'deck' ? '' : pageContent[view].title;
   useEffect(() => {
     const previous = document.title;
     if (windowName) document.title = `${windowName} · Daniel Ortiz-Wills`;
@@ -290,22 +349,26 @@ export default function DeckHome() {
     const intent = resolveDeckLink(url.pathname, projectPaths);
     if (intent.kind === 'leave') return;
     event.preventDefault();
+    if (over && intent.kind === 'page') { openPage(intent.page); return; }
+    if (intent.kind === 'project' && view === 'deck') { open(intent.path); return; }
+    if (intent.kind === 'page' && view === 'project') { openPage(intent.page); return; }
+    leaveLayer();
     focusSheetNext.current = true;
     if (intent.kind === 'project') {
       if (!visibleProjects.some(project => project.path === intent.path)) setFilter('all');
       setSelectedPath(intent.path); setView('project');
     } else if (intent.kind === 'page') {
-      showPage(intent.page);
+      setView(intent.page);
     } else {
       chooseFilter(intent.filter);
     }
   };
 
   /** Clicking anywhere outside the window, pager and navigation closes the window. */
-  const isOutside = (target: EventTarget | null) => target instanceof Element && !target.closest('.deck-window,.deck-pager,.deck-sidebar,.deck-brand a,.deck-brand button');
+  const isOutside = (target: EventTarget | null) => target instanceof Element && !target.closest('.deck-window,.deck-pager,.deck-sidebar,.deck-brand a,.deck-brand button,.deck-me,.deck-options,.deck-options-open,.deck-drawer,.deck-links-dock');
   const onRootPointerDown = (event: MouseEvent) => { pointerDownOutside.current = event.button === 0 && isOutside(event.target); };
   const onRootClick = (event: MouseEvent) => {
-    if (expanded && pointerDownOutside.current && isOutside(event.target)) close();
+    if (expanded && pointerDownOutside.current && isOutside(event.target)) exit();
     pointerDownOutside.current = false;
   };
 
@@ -321,7 +384,7 @@ export default function DeckHome() {
     previousView.current = view;
     if (was === 'deck' && view !== 'deck') focusSheetNext.current = true;
     if (was !== 'deck' && view === 'deck') {
-      const controls = Array.from(navRef.current?.querySelectorAll<HTMLElement>('[data-nav-path],[data-nav-view]') ?? []);
+      const controls = Array.from(document.querySelectorAll<HTMLElement>('[data-nav-path],[data-nav-view]') ?? []);
       const target = controls.find(control => (was === 'about' || was === 'contact') ? control.dataset.navView === was : control.dataset.navPath === selectedPath);
       target?.focus({ preventScroll: true });
     }
@@ -342,13 +405,13 @@ export default function DeckHome() {
       const vertical = Math.abs(event.deltaY) > Math.abs(event.deltaX);
       if (expanded) {
         // Past the top of a case study: keep scrolling up and the window returns to the deck.
-        const sheet = sheetRef.current;
+        const sheet = over ? layerRef.current : sheetRef.current;
         if (!vertical || !sheet || closing) return;
         if (now - gesture.last > WHEEL_GAP_MS) { gesture.travel = 0; gesture.atTop = sheet.scrollTop <= 0; }
         gesture.last = now;
         if (event.deltaY > 0 || !gesture.atTop || sheet.scrollTop > 0) { gesture.travel = 0; gesture.atTop = gesture.atTop && sheet.scrollTop <= 0 && event.deltaY <= 0; return; }
         gesture.travel -= event.deltaY;
-        if (gesture.travel >= CLOSE_OVERSCROLL_PX) { gesture.travel = 0; gesture.atTop = false; close(); }
+        if (gesture.travel >= CLOSE_OVERSCROLL_PX) { gesture.travel = 0; gesture.atTop = false; exit(); }
         return;
       }
       // Leave pinch zoom to the browser, and up/down scrolling too where the page itself scrolls (phones, small windows).
@@ -396,7 +459,7 @@ export default function DeckHome() {
       stage.removeEventListener('pointerup', onPointerUp);
       stage.removeEventListener('pointercancel', onPointerUp);
     };
-  }, [expanded, closing, close, wheel]);
+  }, [expanded, closing, over, exit, wheel]);
 
   // ---- Pointer aim: crossing other projects on the way from the nav to the cards does not change the deck.
   const onNavPointerMove = (event: ReactPointerEvent) => {
@@ -471,7 +534,7 @@ export default function DeckHome() {
   };
 
   const page = windowTarget && windowTarget.view !== 'project' ? pageContent[windowTarget.view] : undefined;
-  const exitLabel = returnsToProject ? `Exit: back to ${titleFor(selectedPath)}` : 'Return to project deck';
+  const currentPage = over ?? (view === 'about' || view === 'contact' ? view : undefined);
   const windowTitle = page ? page.title : selected?.title ?? '';
   const renderSheetContent = (sheet: Sheet) => {
     if (sheet.view !== 'project') { const Page = pageContent[sheet.view].Component; return <Page />; }
@@ -479,16 +542,29 @@ export default function DeckHome() {
     return Content ? <Content /> : <p className="deck-window-fallback">{titleFor(sheet.path)}</p>;
   };
 
+  /** Under a layer nothing can be reached by keyboard or screen reader. React 18 passes inert through as an attribute. */
+  const covered = (when: boolean) => (when ? { inert: '' } : {}) as Record<string, string>;
+  const inDrawer = layer?.move === 'drawer';
+  const backTitle = titleFor(selectedPath);
+  const LayerPage = layer && pageContent[layer.page].Component;
+  const layerSheet = layer && LayerPage && <div className="deck-sheets"><div key={layer.page} ref={layerRef} className="deck-sheet deck-embedded" tabIndex={-1} role="region" aria-label={pageContent[layer.page].title} onClickCapture={onContentClick}><EmbeddedContext.Provider value><LayerPage /></EmbeddedContext.Provider></div></div>;
+  const homeButton = <Button variant="ghost" className="deck-pager-home" aria-label="Home: return to project deck" title="Return to project deck" onClick={goHome}><Home /></Button>;
+
   return (
-    <main className="portfolio-deck" style={paletteVars(deckPalette) as CSSProperties} onMouseDown={onRootPointerDown} onClick={onRootClick}>
+    <main className="portfolio-deck" style={{ ...paletteVars(deckPalette), '--deck-zoom-ms': `${PAGE_TURN.ms}ms`, '--deck-move': `cubic-bezier(${PAGE_TURN.curve.join(',')})` } as CSSProperties}
+      data-intro={intro.phase} onMouseDown={onRootPointerDown} data-links={options.links} onClick={onRootClick}>
       <DeckBackdrop palette={deckPalette} moving={moving} />
-      <header className="deck-brand"><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span>
+      <header className="deck-brand" {...covered(!!over && inDrawer)}><Link to="/">D. Ortiz-Wills</Link><span>Collaborator • Idea Generator • Practical Designer</span>
+        {options.links === 'top' && <PageLinks className="deck-links-top" current={currentPage} onOpen={onPageLink} />}
+        {options.links === 'me' && <PortraitMenu current={currentPage} onOpen={onPageLink} />}
         <Button variant="ghost" className="deck-motion" aria-label={moving ? 'Pause background motion' : 'Play background motion'} title={moving ? 'Pause background motion' : 'Play background motion'} onClick={toggleMotion}>{moving ? <Pause /> : <Play />}</Button>
       </header>
-      <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''}`}>
+      <div className={`deck-layout ${collapsed ? 'is-collapsed' : ''} ${shifting ? 'is-shifting' : ''} ${expanded && !closing ? 'has-page' : ''}`} {...covered(!!over && inDrawer)}>
         <aside className={`deck-sidebar hint-${hint}`}>
+          <div className="deck-filters-fold">
           <div className="deck-filters" ref={filtersRef} role="group" aria-label="Filter projects">
             {filters.map(item => <Button key={item.id} variant="ghost" className="deck-filter" aria-pressed={filter === item.id} onClick={() => chooseFilter(item.id)}>{item.label}</Button>)}
+          </div>
           </div>
           <nav className="deck-nav" aria-label="Portfolio projects" ref={navRef} onPointerMove={onNavPointerMove}>
             <Button variant="ghost" className="deck-collapse" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} title={collapsed ? 'Expand navigation' : 'Collapse navigation'} onClick={() => setCollapsed(value => !value)}>
@@ -506,13 +582,14 @@ export default function DeckHome() {
               </Button>)}
             </div>
             </div>
-            <div className="deck-nav-footer">
-              <Button asChild variant="ghost"><Link to="/about" title="About me" data-nav-view="about" aria-current={view === 'about' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('about'))} onMouseLeave={cancelAim} onFocus={() => previewPage('about')} onClick={event => onPageLink(event, 'about')}><User /><span className="deck-link-label">About me</span></Link></Button>
-              <Button asChild variant="ghost"><Link to="/contact" title="Contact me" data-nav-view="contact" aria-current={view === 'contact' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('contact'))} onMouseLeave={cancelAim} onFocus={() => previewPage('contact')} onClick={event => onPageLink(event, 'contact')}><Mail /><span className="deck-link-label">Contact me</span></Link></Button>
-            </div>
+            {options.links === 'nav' && <div className="deck-nav-footer">
+              <Button asChild variant="ghost"><Link to="/about" title="About me" data-nav-view="about" aria-current={currentPage === 'about' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('about'))} onMouseLeave={cancelAim} onFocus={() => previewPage('about')} onClick={event => onPageLink(event, 'about')}><User /><span className="deck-link-label">About me</span></Link></Button>
+              <Button asChild variant="ghost"><Link to="/contact" title="Contact me" data-nav-view="contact" aria-current={currentPage === 'contact' ? 'page' : undefined} onMouseEnter={() => whenAimed(() => previewPage('contact'))} onMouseLeave={cancelAim} onFocus={() => previewPage('contact')} onClick={event => onPageLink(event, 'contact')}><Mail /><span className="deck-link-label">Contact me</span></Link></Button>
+            </div>}
           </nav>
+          {options.links === 'dock' && <PageLinks className="deck-links-dock" current={currentPage} onOpen={onPageLink} />}
         </aside>
-        <section ref={stageRef} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
+        <section ref={stageRef} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''} ${shifting ? 'is-shifting' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
           data-active-path={front?.path} data-selected-path={selectedPath} data-expanded={expanded} data-view={view}>
           {/* Always in deck order; paintDeck places each card round the wheel. */}
           <div className="deck-ring">
@@ -535,7 +612,7 @@ export default function DeckHome() {
                   </div>
                   <div className="deck-card-caption">
                     {isFront ? <h1>{card.title}</h1> : <h2>{card.title}</h2>}
-                    {!expanded && isFront && <Button variant="ghost" className="deck-view" aria-label={`${viewLabel(card)}: ${card.title}`} onClick={() => { if (!suppressClick.current) openCard(card); }}>{viewLabel(card)}<ArrowRight aria-hidden="true" /></Button>}
+                    {isFront && <Button variant="ghost" className="deck-view" tabIndex={expanded ? -1 : undefined} aria-label={`${viewLabel(card)}: ${card.title}`} onClick={() => { if (!suppressClick.current) openCard(card); }}>{viewLabel(card)}<ArrowRight aria-hidden="true" /></Button>}
                   </div>
                 </div>
                 {/* The whole card opens too; the View button is the one keyboards and screen readers use. */}
@@ -545,10 +622,10 @@ export default function DeckHome() {
           })}
           </div>
           {collapsed && !expanded && front && <p className="deck-description" key={front.path}>{front.description}</p>}
-          <DeckWheel ref={wheelRef} cards={deckCards} index={frontIndex} control={wheel} hidden={expanded} />
-          {expanded && windowTarget && <article className={`deck-window ${page ? 'is-page' : `deck-${selected?.category ?? 'product'}`} ${closing ? 'is-closing' : ''}`} aria-label={windowTitle}>
+          <DeckWheel ref={wheelRef} cards={deckCards} index={frontIndex} control={wheel} hidden={expanded && !closing} />
+          {expanded && windowTarget && <article className={`deck-window ${page ? 'is-page' : `deck-${selected?.category ?? 'product'}`} ${closing ? 'is-closing' : ''} ${over && layer?.move === 'flip' && !closing ? 'is-turned' : ''}`} aria-label={windowTitle} {...covered(!!over)}>
             <div className="deck-card-header">
-              <span className="deck-window-dots"><Button variant="ghost" className="deck-exit" aria-label={exitLabel} title={exitLabel} onClick={exit} /><i /><i /></span>
+              <span className="deck-window-dots"><Button variant="ghost" className="deck-exit" aria-label="Return to project deck" title="Return to project deck" onClick={close} /><i /><i /></span>
               <span className="deck-window-title">{page ? page.title : selected?.meta}</span>
             </div>
             <div className="deck-sheets">
@@ -562,18 +639,36 @@ export default function DeckHome() {
               })}
             </div>
           </article>}
-          {expanded && <nav className={`deck-pager ${closing ? 'is-closing' : ''}`} aria-label={page ? 'Page controls' : 'Project pager'}>
-            <div className="deck-pager-side is-prev">
-              {returnsToProject && <Button variant="ghost" className="deck-pager-step deck-pager-exit" aria-label={exitLabel} title={exitLabel} onClick={exit}><X /><span className="deck-pager-label" aria-hidden="true">Exit</span></Button>}
-              {!page && <Button variant="ghost" className="deck-pager-step" aria-label={`Previous project: ${titleFor(prevPath)}`} title={titleFor(prevPath)} onClick={() => step(-1)}><ArrowLeft className="deck-pager-arrow" /><span className="deck-pager-label" aria-hidden="true">Previous</span></Button>}
+          {layer && !inDrawer && layerSheet && <article key="layer" className={`deck-window is-page deck-layer is-${layer.move} ${layer.leaving ? `is-leaving is-leaving-${layer.leaving}` : ''}`} aria-label={pageContent[layer.page].title}>
+            <div className="deck-card-header">
+              <span className="deck-window-dots"><Button variant="ghost" className="deck-exit" aria-label={`Back to ${backTitle}`} title={`Back to ${backTitle}`} onClick={exit} /><i /><i /></span>
+              <span className="deck-window-title">{pageContent[layer.page].title}</span>
+              {layer.move === 'flip' && <Button variant="ghost" className="deck-layer-exit" aria-label={`Turn back to ${backTitle}`} onClick={exit}><RotateCcw />Turn back</Button>}
             </div>
-            <Button variant="ghost" className="deck-pager-home" aria-label="Home: return to project deck" title="Return to project deck" onClick={close}><Home /></Button>
+            {layerSheet}
+          </article>}
+          {expanded && <nav className={`deck-pager ${closing ? 'is-closing' : ''}`} aria-label={currentPage ? 'Page controls' : 'Project pager'}>
+            <div className="deck-pager-side is-prev">
+              {over && layer?.move === 'back' && <Button variant="ghost" className="deck-pager-step deck-pager-back" aria-label={`Back to ${backTitle}`} title={backTitle} onClick={exit}><ArrowLeft /><span>Back to {backTitle}</span></Button>}
+              {!currentPage && <Button variant="ghost" className="deck-pager-step" aria-label={`Previous project: ${titleFor(prevPath)}`} title={titleFor(prevPath)} onClick={() => step(-1)}><ArrowLeft className="deck-pager-arrow" /><span className="deck-pager-label" aria-hidden="true">Previous</span></Button>}
+            </div>
+            {homeButton}
             <div className="deck-pager-side is-next">
-              {!page && <Button variant="ghost" className="deck-pager-step" aria-label={`Next project: ${titleFor(nextPath)}`} title={titleFor(nextPath)} onClick={() => step(1)}><span className="deck-pager-label" aria-hidden="true">Next</span><ArrowRight className="deck-pager-arrow" /></Button>}
+              {!currentPage && <Button variant="ghost" className="deck-pager-step" aria-label={`Next project: ${titleFor(nextPath)}`} title={titleFor(nextPath)} onClick={() => step(1)}><span className="deck-pager-label" aria-hidden="true">Next</span><ArrowRight className="deck-pager-arrow" /></Button>}
             </div>
           </nav>}
         </section>
       </div>
+      {layer && inDrawer && <div className={`deck-drawer deck-window is-page ${layer.leaving ? 'is-leaving' : ''}`} role="dialog" aria-modal="true" aria-label={pageContent[layer.page].title}>
+        <div className="deck-card-header">
+          <div className="deck-drawer-tabs">{(['about', 'contact'] as const).map(item => <Button key={item} variant="ghost" aria-current={layer.page === item ? 'page' : undefined} onClick={() => openPage(item)}>{pageContent[item].title}</Button>)}</div>
+          {expanded && <Button variant="ghost" className="deck-layer-exit" aria-label="Home: return to project deck" onClick={goHome}><Home /><span>Home</span></Button>}
+          <Button variant="ghost" className="deck-layer-exit is-close" aria-label={expanded ? `Close: back to ${backTitle}` : 'Close'} onClick={exit}><X /><span>Close</span></Button>
+        </div>
+        {layerSheet}
+      </div>}
+      {layer && inDrawer && <div className={`deck-scrim ${layer.leaving ? 'is-leaving' : ''}`} aria-hidden="true" />}
+      <OptionsPanel {...options} />
     </main>
   );
 }
