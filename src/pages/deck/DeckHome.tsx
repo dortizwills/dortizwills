@@ -15,6 +15,9 @@ import { caseStudyContent, pageContent } from './deckContent';
 import { DeckWheel, type DeckWheelHandle } from './DeckWheel';
 import { cardPose, WHEEL, wheelCopies, type DeckMotion } from './deckWheel';
 import { useDeckWheel } from './useDeckWheel';
+import { useCardHover, type HoverPlace } from './useCardHover';
+import type { HoverStyle } from './cardHover';
+import { comparing, HoverCompare } from './HoverCompare';
 import { fanAngle, mix, PAGE_TURN, type Rect } from './deckMotion';
 import { useDeckIntro } from './useDeckIntro';
 import { originOf, pageRect, usePageMove } from './usePageMove';
@@ -149,6 +152,8 @@ export default function DeckHome() {
   const wheelRef = useRef<DeckWheelHandle>(null);
   /** The wheel's places in order. A short filter goes round more than once, so the wheel is always full. */
   const places = useMemo(() => Array.from({ length: wheelCopies(deckCards.length) }, (_, copy) => deckCards.map((card, index) => ({ card, index, key: `${card.path}#${copy}` }))).flat(), [deckCards]);
+  const [hoverStyle, setHoverStyle] = useState<HoverStyle | null>(comparing ? 'slide' : null);
+  const paintHover = useCardHover({ stageRef, style: hoverStyle, reduced: reducedMotion });
   const lastPaint = useRef<{ motion: DeckMotion; landed: boolean } | null>(null);
   /** How far the fan is open: 0 is a closed stack, 1 is the full wheel. */
   const fanOpen = useRef(1);
@@ -166,14 +171,17 @@ export default function DeckHome() {
     stage.style.setProperty('--deck-shown', shown.toFixed(3));
     // Landing starts the View project button's jiggle, and lets cards pop up on hover again.
     stage.dataset.landed = String(landed);
+    const hoverPlaces: HoverPlace[] = [];
     stage.querySelectorAll<HTMLElement>('.deck-ring .deck-card').forEach((element, slot) => {
-      const { angle, scale, size, layer, visible } = cardPose(slot, cards, places.length, grown);
+      const { offset, angle, scale, size, layer, visible } = cardPose(slot, cards, places.length, grown);
       element.style.setProperty('--deck-angle', `${fanAngle(angle, fanOpen.current).toFixed(3)}deg`);
       element.style.setProperty('--deck-scale', scale.toFixed(4));
       element.style.setProperty('--deck-grown', size.toFixed(3));
-      element.style.zIndex = String(layer);
       element.style.visibility = visible ? 'visible' : 'hidden';
+      hoverPlaces.push({ offset, layer });
     });
+    // Sets the stacking order too, which a hovered card changes.
+    paintHover(hoverPlaces, landed);
   };
   const wheel = useDeckWheel({
     deckKey, count: deckCards.length, index: frontIndex, instant: () => expanded || reducedMotion(), paint: paintDeck,
@@ -585,7 +593,7 @@ export default function DeckHome() {
             })}
           </nav>
         </aside>
-        <section ref={stageRef} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''} ${shifting ? 'is-shifting' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
+        <section ref={stageRef} data-hover-style={hoverStyle ?? undefined} className={`deck-stage ${expanded && !closing ? 'is-expanded' : ''} ${shifting ? 'is-shifting' : ''}`} aria-label={expanded ? windowTitle : 'Project preview'}
           data-active-path={front?.path} data-selected-path={selectedPath} data-expanded={expanded} data-view={view}>
           {/* Always in deck order; paintDeck places each card round the wheel. */}
           <div className="deck-ring">
@@ -595,6 +603,7 @@ export default function DeckHome() {
             return <article key={key}
               className={`deck-card deck-${card.category} ${isFront ? 'is-front' : ''}`} aria-hidden={!isFront || expanded} data-project-path={card.path}
               onClick={!isFront && !expanded ? () => { if (!suppressClick.current) setSelectedPath(card.path); } : undefined}>
+              {hoverStyle && <div className="deck-card-spot" aria-hidden="true" />}
               <div className="deck-card-face">
                 <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{card.meta}</span></div>
                 <div className="deck-card-body">
@@ -660,6 +669,7 @@ export default function DeckHome() {
           </nav>}
         </section>
       </div>
+      {comparing && !expanded && <HoverCompare value={hoverStyle} onChange={setHoverStyle} />}
     </main>
   );
 }

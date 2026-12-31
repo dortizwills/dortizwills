@@ -199,11 +199,22 @@
 /* Hover: the card pops up out of the wheel, away from its middle. Only once the wheel has stopped, so nothing jumps while it turns. */
 @media(hover:hover) {
   /* It comes to the front at once, and sinks back between its neighbours as it settles. */
-  .deck-stage[data-landed=true] .deck-card { transition:z-index 650ms linear; }
-  .deck-stage[data-landed=true] .deck-card:hover { z-index:45 !important; transition-duration:0s; }
-  .deck-stage[data-landed=true] .deck-card:hover .deck-card-face { scale:calc(1 + .18 / var(--others, .58)); translate:0 -7%; }
-  .deck-stage[data-landed=true] .deck-card.is-front:hover .deck-card-face { scale:1.1; translate:0 calc(-5% - 8px); }
+  .deck-stage:not([data-hover-style])[data-landed=true] .deck-card { transition:z-index 650ms linear; }
+  .deck-stage:not([data-hover-style])[data-landed=true] .deck-card:hover { z-index:45 !important; transition-duration:0s; }
+  .deck-stage:not([data-hover-style])[data-landed=true] .deck-card:hover .deck-card-face { scale:calc(1 + .18 / var(--others, .58)); translate:0 -7%; }
+  .deck-stage:not([data-hover-style])[data-landed=true] .deck-card.is-front:hover .deck-card-face { scale:1.1; translate:0 calc(-5% - 8px); }
 }
+/* Hover styles that move the cards above aside (cardHover.ts). useCardHover sets the --lift values on every frame. */
+.deck-stage[data-hover-style] .deck-ring .deck-card-face { translate:var(--lift-move, none); rotate:var(--lift-turn, none); scale:var(--lift-scale, 1); filter:brightness(calc(1 - var(--lift-dim, 0))); transition:box-shadow var(--deck-rise); }
+/* A lifted card's own place still counts as the card, so it never slips out from under the pointer. */
+.deck-card-spot { position:absolute; inset:0; transform:scale(var(--deck-scale, 1)); pointer-events:none; }
+.deck-stage:not([data-expanded=true]) .deck-card[data-lifted=true] .deck-card-spot { pointer-events:auto; }
+.deck-stage[data-hover-style] .deck-card[data-lifted=true]:not(.is-front) .deck-card-face { box-shadow:5px 7px 0 color-mix(in srgb, var(--project-color) 55%, #000),var(--deck-shadow-top); }
+/* The switch for comparing hover styles (?compare). */
+.portfolio-deck > .deck-compare { position:fixed; right:20px; bottom:20px; z-index:80; display:flex; align-items:center; gap:4px; padding:6px 6px 6px 16px; border:1px solid var(--deck-border); border-radius:999px; background:var(--deck-surface); box-shadow:var(--deck-shadow); font-size:var(--deck-type-s); }
+.deck-compare span { min-width:84px; margin-right:6px; }
+.portfolio-deck .deck-compare button { min-width:36px; height:36px; padding:0 10px; border-radius:999px; font-weight:600; }
+.portfolio-deck .deck-compare button[aria-pressed=true],.portfolio-deck .deck-compare button[aria-pressed=true]:hover { background:var(--deck-text); color:var(--deck-bg); }
 /* Touch: the cards follow sideways swipes; vertical swipes still scroll the page. */
 .deck-stage:not(.is-expanded) { touch-action:pan-y; }
 /* Behind an open window the cards are hidden; usePageMove fades them on the way there and back. */
