@@ -9,6 +9,11 @@ export function smoothBetween(from: number, to: number, value: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** Seconds the background takes to glide to a stop, or back up to speed. */
+export const GLIDE_S = 1.4;
+/** Moves `level` (0 stopped, 1 running) toward where it should be. Pressing the button again partway turns it round without a jump. */
+export const glide = (level: number, running: boolean, dt: number) => clamp01(level + (running ? dt : -dt) / GLIDE_S);
+
 /** The same curve as CSS cubic-bezier(), so painted frames and CSS transitions stay in step. */
 export function bezier(x1: number, y1: number, x2: number, y2: number): Ease {
   const at = (a: number, b: number, t: number) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;

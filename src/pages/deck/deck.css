@@ -49,6 +49,9 @@
 .deck-brand { max-width:1600px; margin:auto; display:flex; align-items:center; justify-content:space-between; gap:20px; color:var(--deck-muted); font-size:var(--deck-type-m); }
 .deck-brand span { margin-left:auto; text-align:right; }
 .portfolio-deck .deck-motion { width:36px; height:36px; padding:0; flex:0 0 auto; border:1px solid var(--deck-glass-edge); border-radius:50%; }
+.deck-motion { display:inline-grid; place-items:center; }
+.deck-motion svg { grid-area:1/1; opacity:0; scale:.5; transition:opacity 350ms var(--deck-ease),scale 350ms var(--deck-ease); }
+.deck-motion svg[data-shown=true] { opacity:1; scale:1; }
 .deck-brand a { color:var(--deck-text); font-weight:600; }
 .deck-layout { --pager-room:78px; --stage-h:max(360px, calc(100dvh / var(--site-scale, .8) - 150px)); max-width:1600px; margin:20px auto 0; display:grid; grid-template-columns:430px minmax(0,1fr); gap:40px; align-items:center; min-height:calc(100dvh / var(--site-scale, .8) - 140px); transition:grid-template-columns var(--deck-zoom-ms) var(--deck-move),gap var(--deck-zoom-ms) var(--deck-move); }
 /* A page opening or closing: the layout changes at once, out of sight, and usePageMove moves the page across it. */
@@ -326,7 +329,7 @@
   .deck-window,.deck-stage.is-expanded .deck-window { height:calc(100% - 64px); }
 }
 @media(prefers-reduced-motion:reduce) {
-  .deck-layout,.deck-filters-fold,.deck-sidebar .deck-nav,.deck-sidebar .deck-nav-label,.deck-sidebar .deck-collapse-label,.deck-sidebar .deck-link-label,.portfolio-deck .deck-sidebar .deck-nav-item,.portfolio-deck .deck-sidebar .deck-collapse,.portfolio-deck .deck-sidebar .deck-nav-footer a,.deck-stage,.deck-card-face,.deck-wheel-handle,.deck-sidebar,.deck-project-list,.deck-card-header,.deck-pager-label,.deck-pager-arrow { transition:none; }
+  .deck-motion svg,.deck-layout,.deck-filters-fold,.deck-sidebar .deck-nav,.deck-sidebar .deck-nav-label,.deck-sidebar .deck-collapse-label,.deck-sidebar .deck-link-label,.portfolio-deck .deck-sidebar .deck-nav-item,.portfolio-deck .deck-sidebar .deck-collapse,.portfolio-deck .deck-sidebar .deck-nav-footer a,.deck-stage,.deck-card-face,.deck-wheel-handle,.deck-sidebar,.deck-project-list,.deck-card-header,.deck-pager-label,.deck-pager-arrow { transition:none; }
   .deck-sheet.is-leave,.deck-sheet.is-enter,.deck-pager,.deck-description,.deck-stage[data-landed=true] .deck-view { animation:none; }
 }
 

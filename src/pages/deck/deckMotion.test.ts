@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bezier, fanAngle, fitInto, mixRect } from './deckMotion';
+import { bezier, fanAngle, fitInto, glide, smoothBetween, mixRect } from './deckMotion';
 
 describe('easing', () => {
   it('matches CSS cubic-bezier at its ends and middle, and never goes backwards', () => {
@@ -7,6 +7,26 @@ describe('easing', () => {
     expect([ease(0), ease(1)]).toEqual([0, 1]);
     expect(bezier(0.42, 0, 0.58, 1)(0.5)).toBeCloseTo(0.5, 4);
     for (let t = 0.02; t <= 1; t += 0.02) expect(ease(t)).toBeGreaterThanOrEqual(ease(t - 0.02));
+  });
+});
+
+describe('pausing the background', () => {
+  it('slows to a full stop and speeds back up in small steps, even when turned round partway', () => {
+    let level = 1;
+    let last = 1;
+    const run = (running: boolean, frames: number) => {
+      for (let i = 0; i < frames; i++) {
+        level = glide(level, running, 1 / 60);
+        const speed = smoothBetween(0, 1, level);
+        expect(Math.abs(speed - last)).toBeLessThan(0.02);
+        last = speed;
+      }
+      return last;
+    };
+    expect(run(false, 40)).toBeGreaterThan(0.2);
+    run(true, 10);
+    expect(run(false, 90)).toBe(0);
+    expect(run(true, 90)).toBe(1);
   });
 });
 

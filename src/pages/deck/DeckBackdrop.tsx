@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { createRipplePond, encodeSlopes, splash, stepPond } from './ripplePond';
+import { glide, smoothBetween } from './deckMotion';
 import { toRgb, type DeckPalette } from './deckPalettes';
 
 type SaveDataNavigator = Navigator & { connection?: { saveData?: boolean } };
@@ -71,7 +72,7 @@ function buildProgram(gl: WebGLRenderingContext) {
 
 /**
  * The deck's background: palette colours drifting over black, with a pond simulation the pointer drags ripples through.
- * With `moving` off it draws one still frame. Without WebGL, deck.css shows a faint static gradient instead.
+ * Turning `moving` off or on glides to a stop or back up to speed; when still it draws nothing more. Without WebGL, deck.css shows a faint static gradient instead.
  */
 export function DeckBackdrop({ palette, moving }: { palette: DeckPalette; moving: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -117,15 +118,19 @@ export function DeckBackdrop({ palette, moving }: { palette: DeckPalette; moving
     let clock = 40;
     let owed = 0;
     let last = 0;
+    /** 1 at full speed, 0 stopped, and in between while the pause button takes effect. */
+    let level = live.current.moving ? 1 : 0;
     const draw = (now: number) => {
       frame = 0;
       const { palette: colours, moving: running } = live.current;
       const elapsed = last ? Math.min((now - last) / 1000, 0.05) : 0;
       last = now;
-      if (running) {
-        clock += elapsed;
+      level = glide(level, running, elapsed);
+      if (level > 0) {
+        const speed = smoothBetween(0, 1, level);
+        clock += elapsed * speed;
         // The pond steps at a fixed rate, so ripples travel at the same speed on 60 and 120 Hz screens.
-        for (owed += elapsed * 60; owed >= 1; owed -= 1) stepPond(pond);
+        for (owed += elapsed * 60 * speed; owed >= 1; owed -= 1) stepPond(pond);
       }
       encodeSlopes(pond, pixels);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, pond.width, pond.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
@@ -134,7 +139,7 @@ export function DeckBackdrop({ palette, moving }: { palette: DeckPalette; moving
       gl.uniform2f(sizeAt, canvas.width, canvas.height);
       gl.uniform1f(timeAt, clock);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      if (running && !document.hidden) frame = requestAnimationFrame(draw);
+      if ((running || level > 0) && !document.hidden) frame = requestAnimationFrame(draw);
     };
     wake.current = () => { if (!frame) { last = 0; frame = requestAnimationFrame(draw); } };
 
