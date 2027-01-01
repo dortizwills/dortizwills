@@ -64,7 +64,7 @@ const Contact = () => {
           {/* Contact Info */}
           <div>
             <h2 className="text-2xl font-unbounded font-semibold mb-6">Get in Touch</h2>
-            <p className="text-gray-600 mb-8">
+            <p className="text-editorial-muted mb-8">
               Got an idea you'd like to bring to life or a growing team that's ready for one more? <br></br>
               You can count on me to bring excitement, resilience, a spirit of collaboration, and logical thinking to the conversation to achieve your goals. <br></br>
               Let's connect!
@@ -72,18 +72,18 @@ const Contact = () => {
             
             <div className="space-y-6">
               <div className="flex items-start">
-                <Mail className="text-designer-red mr-4 mt-1" size={20} />
+                <Mail className="text-editorial-accent mr-4 mt-1" size={20} />
                 <div>
                   <h3 className="font-medium mb-1">Email</h3>
-                  <p className="text-gray-600">dortizwills@gmail.com</p>
+                  <p className="text-editorial-muted">dortizwills@gmail.com</p>
                 </div>
               </div>
               
               <div className="flex items-start">
-                <Phone className="text-designer-red mr-4 mt-1" size={20} />
+                <Phone className="text-editorial-accent mr-4 mt-1" size={20} />
                 <div>
                   <h3 className="font-medium mb-1">Phone</h3>
-                  <p className="text-gray-600">4083343882</p>
+                  <p className="text-editorial-muted">4083343882</p>
                 </div>
               </div>
 
@@ -91,7 +91,7 @@ const Contact = () => {
           </div>
           
           {/* Contact Form */}
-          <div className="bg-white border border-black p-8 rounded-lg">
+          <div className="bg-editorial-card border border-editorial-line p-8 rounded-lg">
             {!isSubmitted ? (
               <>
                 <h2 className="text-2xl font-unbounded font-semibold mb-6">Send a Message</h2>
@@ -105,7 +105,7 @@ const Contact = () => {
                         type="text" 
                         id="name"
                         name="name"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-designer-red" 
+                        className="w-full px-4 py-2 border border-editorial-muted bg-editorial-soft placeholder:text-editorial-muted rounded-md focus:outline-none focus:ring-2 focus:ring-editorial-accent" 
                         placeholder="Full Name"
                         required
                       />
@@ -117,7 +117,7 @@ const Contact = () => {
                         type="email" 
                         id="email"
                         name="email"
-                        className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-designer-red" 
+                        className="w-full px-4 py-2 border border-editorial-muted bg-editorial-soft placeholder:text-editorial-muted rounded-md focus:outline-none focus:ring-2 focus:ring-editorial-accent" 
                         placeholder="Email Address"
                         required
                       />
@@ -130,7 +130,7 @@ const Contact = () => {
                       type="text" 
                       id="subject"
                       name="subject"
-                      className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-designer-red" 
+                      className="w-full px-4 py-2 border border-editorial-muted bg-editorial-soft placeholder:text-editorial-muted rounded-md focus:outline-none focus:ring-2 focus:ring-editorial-accent" 
                       placeholder="Subject (optional)"
                     />
                   </div>
@@ -141,7 +141,7 @@ const Contact = () => {
                       id="message"
                       name="message"
                       rows={5}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-designer-red" 
+                      className="w-full px-4 py-2 border border-editorial-muted bg-editorial-soft placeholder:text-editorial-muted rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-editorial-accent" 
                       placeholder="Your Message"
                       required
                     ></textarea>
@@ -160,12 +160,12 @@ const Contact = () => {
               <div className="text-center">
                 <h2 className="text-2xl font-unbounded font-semibold mb-6">Message Sent!</h2>
                 <div className="space-y-4">
-                  <p className="text-gray-600">Thank you for reaching out!</p>
-                  <p className="text-gray-600">
+                  <p className="text-editorial-muted">Thank you for reaching out!</p>
+                  <p className="text-editorial-muted">
                     You can expect a message from me in the next 24 hours. I'm happy to explore 
                     the vision you have for your next project.
                   </p>
-                  <p className="text-gray-600 font-medium">Talk soon!</p>
+                  <p className="text-editorial-muted font-medium">Talk soon!</p>
                   <Button 
                     onClick={() => setIsSubmitted(false)}
                     className="bg-gradient-primary text-white border-none hover:opacity-90 mt-6"

@@ -246,6 +246,8 @@
    hand and travels with the bar. */
 .deck-wheel { position:absolute; top:var(--wheel-top); left:calc(50cqw - 158px); width:316px; height:var(--wheel-h); z-index:50; display:grid; place-items:center; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; transition:opacity 400ms var(--deck-ease),visibility 0s; }
 .deck-wheel[data-hidden=true] { opacity:0; visibility:hidden; transition:opacity 300ms var(--deck-ease),visibility 0s 300ms; }
+/* A closing page is glass, so the bar waits until the page has turned away. */
+.deck-stage:has(> .deck-window.is-closing) .deck-wheel { transition-delay:calc(var(--deck-zoom-ms) * .5); }
 .deck-wheel-bar { grid-area:1/1; position:relative; width:100%; height:36px; overflow:hidden; border:1px solid var(--deck-border); border-radius:10px; background:linear-gradient(180deg, var(--deck-glass-shine), transparent 45%),var(--deck-surface); box-shadow:var(--deck-shadow); }
 .deck-wheel-track { position:absolute; left:50%; top:50%; }
 .deck-wheel-track i { position:absolute; left:-3px; top:-3px; width:6px; height:6px; border-radius:50%; background:var(--deck-muted); }
@@ -262,7 +264,7 @@
 .deck-wheel[data-held=true] .deck-wheel-arrows { opacity:0; }
 
 /* Expanded window: grows out of the top card. */
-.deck-window { position:absolute; left:0; top:var(--window-top); width:100%; height:var(--window-h); z-index:50; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--deck-border); border-radius:var(--deck-radius); background:var(--deck-paper); box-shadow:var(--deck-shadow); transform-origin:center; }
+.deck-window { position:absolute; left:0; top:var(--window-top); width:100%; height:var(--window-h); z-index:50; display:flex; flex-direction:column; overflow:hidden; border:1px solid; border-radius:var(--deck-radius); transform-origin:center; }
 .deck-window.is-closing { pointer-events:none; }
 /* usePageMove's copy of the card face, carried between the card and the page. */
 .deck-ghost { z-index:51; margin:0; visibility:visible; pointer-events:none; }
@@ -275,25 +277,29 @@
 .portfolio-deck .deck-exit { width:14px; height:14px; min-width:14px; padding:0; background:var(--project-ink); border-radius:50%; }
 .portfolio-deck .deck-card-header .deck-exit:not(.deck-embedded *):hover { background:var(--project-ink); }
 
-/* Pages inside the window: next slides the current page off to the left, previous slides the earlier page back on top. */
-.deck-sheets { position:relative; flex:1; min-height:0; overflow:hidden; background:var(--deck-paper); }
-.deck-sheet { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; background:var(--deck-paper); color:var(--deck-ink); font-size:calc(14px / var(--site-scale, .8)); scrollbar-width:thin; }
+/* Pages inside the window: next and previous push the pages along side by side, since glass pages would show through each other. */
+.deck-sheets { position:relative; flex:1; min-height:0; overflow:hidden; }
+.deck-sheet { position:absolute; inset:0; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; font-size:calc(14px / var(--site-scale, .8)); scrollbar-width:thin; }
 .deck-sheet:focus { outline:none; }
 .deck-sheet:focus-visible { box-shadow:inset 0 0 0 2px var(--project-color); }
-.deck-sheet.is-leave,.deck-sheet.is-enter { z-index:2; box-shadow:12px 0 40px #00000040; pointer-events:none; }
+.deck-sheet.is-leave,.deck-sheet.is-enter { pointer-events:none; }
 .deck-sheet.is-leave { animation:deck-sheet-leave var(--deck-slide-ms) var(--deck-ease) both; }
 .deck-sheet.is-enter { animation:deck-sheet-enter var(--deck-slide-ms) var(--deck-ease) both; }
+.deck-sheets:has(> .is-leave) > .is-still { animation:deck-sheet-follow var(--deck-slide-ms) var(--deck-ease) both; }
+.deck-sheets:has(> .is-enter) > .is-still { animation:deck-sheet-give-way var(--deck-slide-ms) var(--deck-ease) both; pointer-events:none; }
+@keyframes deck-sheet-follow { from { transform:translateX(106%); } to { transform:none; } }
+@keyframes deck-sheet-give-way { from { transform:none; } to { transform:translateX(106%); } }
 @keyframes deck-sheet-leave { from { transform:none; } to { transform:translateX(-106%); } }
 @keyframes deck-sheet-enter { from { transform:translateX(-106%); } to { transform:none; } }
 .deck-window-fallback { padding:40px 28px; font-size:var(--deck-type-xl); }
 
-/* About or Contact opened from a project: the project steps back and dims, the page rises in front of it, and the project's title
+/* About or Contact opened from a project: the project steps back and fades out, the page rises in front of it, and the project's title
    bar stays in view as the way back. Only transforms, so the project's text never re-wraps. DeckHome's LAYER_MS is the same 750ms. */
-.deck-window { --layer-ms:750ms; --peek:46px; transition:scale var(--layer-ms) var(--deck-ease),filter var(--layer-ms) var(--deck-ease); }
+.deck-window { --layer-ms:750ms; --peek:46px; transition:scale var(--layer-ms) var(--deck-ease),opacity calc(var(--layer-ms) * .6) var(--deck-ease); }
 .deck-window.has-layer { transform-origin:50% 0; }
-/* Going home, usePageMove places the project from its full size, so it stops stepping back at once, out of sight behind the page in front. */
-.deck-window.is-closing { transition:filter var(--layer-ms) var(--deck-ease); }
-.deck-window.is-behind { scale:.95; filter:brightness(.6); }
+/* Going home, usePageMove places the project from its full size, so it stops stepping back at once behind the page in front. */
+.deck-window.is-closing { transition:none; }
+.deck-window.is-behind { scale:.95; opacity:0; }
 .deck-window.deck-layer { z-index:52; top:calc(var(--window-top) + var(--peek)); height:calc(var(--window-h) - var(--peek)); animation:deck-rise var(--layer-ms) cubic-bezier(.2,.8,.2,1) both; }
 .deck-window.deck-layer.is-leaving-exit { animation:deck-lower var(--layer-ms) cubic-bezier(.5,0,.6,1) both; pointer-events:none; }
 .deck-window.deck-layer.is-leaving-home { animation:deck-layer-fade 300ms var(--deck-ease) both; pointer-events:none; }
@@ -380,7 +386,7 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .portfolio-deck .deck-see-more:not(.deck-embedded *),.deck-see-more :is(svg,span),.deck-list-wrap::after,.deck-motion svg,.deck-layout,.deck-filters-fold,.deck-sidebar .deck-nav,.deck-sidebar .deck-nav-label,.deck-sidebar .deck-collapse-label,.deck-sidebar .deck-link-label,.portfolio-deck .deck-sidebar .deck-nav-item,.portfolio-deck .deck-sidebar .deck-collapse,.deck-sidebar .deck-pages-nav,.portfolio-deck .deck-sidebar .deck-pages-nav a,.deck-stage,.deck-card,.deck-card-face,.deck-window-title,.deck-card-caption :is(h1,h2),.deck-wheel-handle,.deck-sidebar,.deck-project-list,.deck-card-header,.deck-pager-label,.deck-pager-arrow { transition:none; }
-  .deck-sheet.is-leave,.deck-sheet.is-enter,.deck-pager,.deck-description,.deck-stage[data-landed=true] .deck-view { animation:none; }
+  .deck-sheets > .deck-sheet,.deck-pager,.deck-description,.deck-stage[data-landed=true] .deck-view { animation:none; }
   .deck-window,.deck-window.deck-layer,.portfolio-deck .deck-peek:not(.deck-embedded *) { transition:none; animation:none; }
 }
 

@@ -75,15 +75,16 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
+				// The defaults are the light standalone pages; deck-pages.css turns them dark inside the deck window.
 				editorial: {
 					media: 'hsl(var(--editorial-media))',
-					bg: '#F4F5F2',
-					fg: '#17211B',
-					muted: '#535F58',
-					accent: '#4A614C',
-					line: '#D9DDD5',
-					soft: '#E8EBE5',
-					card: '#FAFBF9',
+					bg: 'rgb(var(--ed-bg, 244 245 242) / <alpha-value>)',
+					fg: 'rgb(var(--ed-fg, 23 33 27) / <alpha-value>)',
+					muted: 'var(--ed-muted, #535F58)',
+					accent: 'var(--ed-accent, #4A614C)',
+					line: 'var(--ed-line, #D9DDD5)',
+					soft: 'var(--ed-soft, #E8EBE5)',
+					card: 'var(--ed-card, #FAFBF9)',
 					gold: '#B8954F'
 				}
 			},

@@ -1,0 +1,50 @@
+/* Pages inside the deck window: glass over the moving background, in the deck's own white type and palette.
+   The pages themselves only use the editorial tokens (tailwind.config.ts) and the .cs-type / .hds variables, which are turned
+   dark here, so no page needs deck styles of its own. deckPalettes.test.ts checks the text colours against the brightest the background gets. */
+.deck-window { --page-glass:color-mix(in srgb, #0b0c0e 40%, transparent); background:linear-gradient(160deg, color-mix(in srgb, var(--deck-text) 6%, transparent), transparent 45%),var(--page-glass);
+  -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px); border-color:var(--deck-glass-edge); box-shadow:var(--deck-shadow),inset 0 1px 0 var(--deck-glass-shine); }
+/* In front of a project there is another page's text to hide as it fades, so the glass is thicker. */
+.deck-window.deck-layer { -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); }
+@media(prefers-reduced-transparency:reduce) { .deck-window { --page-glass:var(--deck-surface); } }
+
+.deck-embedded {
+  color:var(--deck-text); color-scheme:dark;
+  /* Links, labels and numbers: the project's own colour, lightened until it reads on glass. */
+  --page-accent:color-mix(in srgb, var(--project-color) 38%, #fff);
+  --page-card:color-mix(in srgb, var(--deck-text) 4%, transparent);
+  --page-soft:color-mix(in srgb, var(--deck-text) 7%, transparent);
+  --page-hover:color-mix(in srgb, var(--deck-text) 18%, transparent);
+
+  --ed-fg:255 255 255; --ed-bg:23 33 27;
+  --ed-muted:var(--deck-muted); --ed-accent:var(--page-accent); --ed-line:var(--deck-glass-edge); --ed-soft:var(--page-soft); --ed-card:var(--page-card);
+
+  /* shadcn buttons and default borders */
+  --background:225 8% 10%; --foreground:0 0% 100%; --primary:0 0% 100%; --primary-foreground:140 18% 11%;
+  --accent:223 7% 24%; --accent-foreground:0 0% 100%; --border:223 7% 31%; --input:223 7% 45%; --ring:0 0% 100%; --muted-foreground:220 11% 85%;
+}
+/* The same pill as View project on the cards. */
+.deck-embedded .bg-gradient-primary { background:var(--project-ink); color:var(--project-color); border-radius:999px; font-weight:700; }
+.deck-embedded .bg-gradient-primary:hover { background:var(--deck-muted); color:var(--deck-ink); opacity:1; }
+.deck-embedded .photo-pile-table { background-image:radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--deck-text) 10%, transparent), transparent 70%); }
+
+/* Case studies: the site's own typeface, in place of Inter. */
+.deck-embedded .cs-type { --cs-ink:var(--deck-text); --cs-mute:var(--deck-muted); --cs-accent:var(--page-accent); font-family:Figtree,sans-serif;
+  --chart-ink:#c3d3ee; --chart-grid:var(--deck-glass-edge); --chart-green:#6fd0a5; --chart-on-green:var(--deck-ink); }
+
+/* Hivey design system. Samples of the product itself (buttons, fields, tabs, swatches) keep their real colours and Inter. */
+.deck-embedded .hds { --ink:var(--deck-text); --mute:var(--deck-muted); --line:var(--deck-glass-edge); --card:var(--page-card); --tint:var(--page-soft); --blue:var(--page-accent);
+  --product-compliance-surface:var(--page-soft); --product-compliance-accent:#8fd6ab; --product-host-surface:var(--page-soft); --product-host-muted:var(--deck-muted); font-family:Figtree,sans-serif; }
+.deck-embedded .hds .feature { background:var(--page-soft); }
+.deck-embedded .hds .implemented-onboarding { border-color:var(--deck-muted); }
+.deck-embedded .hds .implemented-host { border-color:var(--deck-glass-edge); }
+.deck-embedded .hds .tr .sp { color:var(--deck-text) !important; font-family:Inter,sans-serif; }
+.deck-embedded .hds .facts span { background:var(--page-soft); }
+.deck-embedded .hds :is(.steps-bar,.seg) button:hover { background:var(--page-hover); }
+.deck-embedded .hds :is(.steps-bar,.seg) button[aria-pressed=true] { background:var(--project-color); color:var(--project-ink); border-color:var(--project-color); }
+.deck-embedded .hds .steps-bar .n { opacity:1; }
+.deck-embedded .hds button:focus-visible { outline-color:var(--deck-text); }
+.deck-embedded .hds .hb.t { color:#bccaff; }
+.deck-embedded .hds .fld.err small { color:#ffb3b9; }
+.deck-embedded .hds .phone { border-color:#2c2e33; }
+/* A shadow needs something light to fall on. */
+.deck-embedded .hds .panel:has(.shd) { --mute:#535d6b; background:#f9fafb; color:#111827; }
