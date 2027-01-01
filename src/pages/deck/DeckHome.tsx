@@ -147,7 +147,7 @@ export default function DeckHome() {
   const wheelRef = useRef<DeckWheelHandle>(null);
   /** The wheel's places in order. A short filter goes round more than once, so the wheel is always full. */
   const places = useMemo(() => Array.from({ length: wheelCopies(deckCards.length) }, (_, copy) => deckCards.map((card, index) => ({ card, index, key: `${card.path}#${copy}` }))).flat(), [deckCards]);
-  const [hoverStyle, setHoverStyle] = useState<HoverStyle | null>(comparing ? 'slide' : null);
+  const [hoverStyle, setHoverStyle] = useState<HoverStyle | null>(comparing ? 'press' : null);
   const paintHover = useCardHover({ stageRef, style: hoverStyle, reduced: reducedMotion });
   const lastPaint = useRef<{ motion: DeckMotion; landed: boolean } | null>(null);
   /** How far the fan is open: 0 is a closed stack, 1 is the full wheel. */

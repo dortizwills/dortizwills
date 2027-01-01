@@ -4,8 +4,9 @@ import type { HoverStyle } from './cardHover';
 export const comparing = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('compare');
 
 const options: { id: HoverStyle | null; label: string; name: string }[] = [
-  { id: null, label: 'Now', name: 'Live site' }, { id: 'slide', label: 'A', name: 'Slide aside' }, { id: 'lean', label: 'B', name: 'Lean away' },
-  { id: 'step', label: 'C', name: 'Step back' }, { id: 'shuffle', label: 'D', name: 'Shuffle' },
+  { id: null, label: 'Now', name: 'Live site' },
+  { id: 'press', label: '1', name: 'Press' }, { id: 'ripple', label: '2', name: 'Ripple' }, { id: 'cushion', label: '3', name: 'Cushion' }, { id: 'repel', label: '4', name: 'Repel' },
+  { id: 'prop', label: '5', name: 'Prop open' }, { id: 'bump', label: '6', name: 'Bump' }, { id: 'slip', label: '7', name: 'Slip past' }, { id: 'trade', label: '8', name: 'Trade places' },
 ];
 
 export function HoverCompare({ value, onChange }: { value: HoverStyle | null; onChange: (style: HoverStyle | null) => void }) {
