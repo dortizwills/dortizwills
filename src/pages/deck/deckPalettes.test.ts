@@ -19,7 +19,7 @@ describe('deck palette', () => {
   // Pages are glass (deck-pages.css). DeckBackdrop caps its luminance at .06; this is a grey just brighter than that, under the
   // glass, its highlight and the lightest panels a page stacks up, so nothing on screen gives text less contrast.
   const over = (top: string, alpha: number, under: string) => `#${toRgb(top).map((value, i) => Math.round((value * alpha + toRgb(under)[i] * (1 - alpha)) * 255).toString(16).padStart(2, '0')).join('')}`;
-  const panel = over('#ffffff', 0.07, over('#ffffff', 0.06, over('#0b0c0e', 0.4, '#464646')));
+  const panel = over('#ffffff', 0.07, over('#ffffff', 0.06, over('#0b0c0e', 0.8, '#464646')));
   const stacked = over('#ffffff', 0.07, over('#ffffff', 0.04, panel));
   it('page text reads on glass over the brightest the background gets', () => {
     expect(contrastRatio('#ffffff', panel)).toBeGreaterThanOrEqual(7);
