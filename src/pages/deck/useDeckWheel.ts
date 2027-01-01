@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { advance, cardAt, catchTicks, EASE_S, hasLanded, headFor, HELD_EASE_S, isResting, nearestTurn, restAt, settleDrag, settlePull, settleScroll, type DeckMotion } from './deckWheel';
+import { advance, cardAt, catchTicks, EASE_S, hasLanded, headFor, HELD_EASE_S, isResting, nearestTurn, restAt, settleDrag, settlePull, settleScroll, type DeckMotion, type Grown } from './deckWheel';
 
 /** Scroll distance for one card. A mouse wheel notch (about 100px) settles on the next card. */
 const SCROLL_PX = 180;
@@ -25,6 +25,8 @@ interface Options {
 export interface DeckWheelControl {
   step: (cards: number) => void;
   scroll: (px: number) => void;
+  /** Take up a place the cards are already shown in, and carry on to the card `at`. */
+  settleAt: (at: number, position: number, grown: Grown[]) => void;
   /** Follow a finger or pointer: pass how many cards it has moved since the drag began. */
   dragStart: () => void;
   dragTo: (cards: number) => void;
@@ -120,6 +122,13 @@ export function useDeckWheel({ deckKey, count, index, onIndex, instant, paint }:
       // One event never turns more than one card, however coarse the mouse.
       turnTo(target.current + Math.min(1, Math.abs(px) / SCROLL_PX) * direction);
       scrollTimer.current = window.setTimeout(() => turnTo(settleScroll(target.current, direction)), SCROLL_REST_MS);
+    },
+    settleAt: (at, position, grown) => {
+      window.clearTimeout(scrollTimer.current);
+      motion.current = { position, speed: 0, shown: motion.current.shown, grown };
+      turnTo(at);
+      // At once, so nothing draws the old place again first.
+      draw();
     },
     dragStart: () => {
       window.clearTimeout(scrollTimer.current);
