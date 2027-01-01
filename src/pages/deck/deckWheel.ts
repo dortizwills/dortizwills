@@ -59,13 +59,15 @@ export interface CardPose {
   visible: boolean;
 }
 const smooth = (value: number) => { const x = Math.min(1, Math.max(0, value)); return x * x * (3 - 2 * x); };
+/** Degrees round the wheel for a place `offset` cards from the top. */
+export const wheelAngle = (offset: number) => offset * WHEEL.degrees + Math.sign(offset) * WHEEL.room * smooth(Math.abs(offset));
 /** Where place `slot` of a wheel with `total` places sits, for a wheel position. Cards stay small on the wheel; `grown` lists those in or leaving the main slot. */
 export function cardPose(slot: number, position: number, total: number, grown: Grown[]): CardPose {
-  const { degrees, inView, others, room } = WHEEL;
+  const { inView, others } = WHEEL;
   const offset = mod(slot - position + total / 2, total) - total / 2;
   const away = Math.abs(offset);
   const size = grown.find(card => Math.abs(card.at - position - offset) < 0.01)?.size ?? 0;
-  return { offset, angle: offset * degrees + Math.sign(offset) * room * smooth(away), scale: others + (1 - others) * size, size, layer: 30 - Math.round(away * 2), visible: away < inView };
+  return { offset, angle: wheelAngle(offset), scale: others + (1 - others) * size, size, layer: 30 - Math.round(away * 2), visible: away < inView };
 }
 
 /** Critically damped spring: eases in and out, never overshoots, and takes a new target mid-move without a jolt. */

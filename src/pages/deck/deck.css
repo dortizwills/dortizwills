@@ -206,7 +206,7 @@
   .deck-stage:not([data-hover-style])[data-landed=true] .deck-card.is-front:hover .deck-card-face { scale:1.1; translate:0 calc(-5% - 8px); }
 }
 /* Hover styles where the cards act on each other (cardHover.ts). useCardHover sets the --lift values on every frame. */
-.deck-stage[data-hover-style] .deck-ring .deck-card-face { translate:var(--lift-move, none); scale:var(--lift-scale, 1); transform:var(--lift-3d, translate(0)) scale(var(--deck-scale, 1)); filter:brightness(calc(1 - var(--lift-dim, 0))); transition:box-shadow var(--deck-rise); }
+.deck-stage[data-hover-style] .deck-ring .deck-card-face { translate:var(--lift-move, none); scale:var(--lift-scale, 1); transform:var(--lift-3d, translate(0)) scale(var(--deck-scale, 1)); transform-origin:50% 50%; filter:brightness(calc(1 - var(--lift-dim, 0))); transition:box-shadow var(--deck-rise); }
 /* The edge that tips away falls into shade. */
 .deck-stage[data-hover-style] .deck-ring .deck-card-face::after { content:''; position:absolute; inset:0; z-index:3; pointer-events:none; background:linear-gradient(var(--lift-from, to right), #000, transparent 75%); opacity:var(--lift-shade, 0); }
 /* The pointer follows the cards' places at rest, so a card that moves never slips out from under it or takes it from another. */
@@ -215,10 +215,13 @@
 .deck-stage[data-hover-style] .deck-card:not(.is-front,[data-over=true]) .deck-card-face,.deck-stage[data-pressing=true] .deck-card.is-front .deck-card-face,.deck-stage[data-pressing=true] .deck-card.is-front .deck-card-face * { pointer-events:none; }
 .deck-stage[data-hover-style] .deck-card[data-over=true]:not(.is-front) .deck-card-face { box-shadow:5px 7px 0 color-mix(in srgb, var(--project-color) 55%, #000),var(--deck-shadow-top); }
 /* The switch for comparing hover styles (?compare). */
-.portfolio-deck > .deck-compare { position:fixed; right:20px; bottom:20px; z-index:80; display:flex; align-items:center; gap:4px; padding:6px 6px 6px 16px; border:1px solid var(--deck-border); border-radius:999px; background:var(--deck-surface); box-shadow:var(--deck-shadow); font-size:var(--deck-type-s); }
-.deck-compare span { min-width:84px; margin-right:6px; }
-.portfolio-deck .deck-compare button { min-width:36px; height:36px; padding:0 10px; border-radius:999px; font-weight:600; }
+.portfolio-deck > .deck-compare { position:fixed; right:16px; bottom:16px; z-index:80; display:grid; gap:6px; padding:10px 12px; border:1px solid var(--deck-border); border-radius:var(--deck-radius); background:var(--deck-surface); box-shadow:var(--deck-shadow); font-size:var(--deck-type-s); }
+.deck-compare p { margin:0; font-weight:600; }
+.deck-compare div { display:flex; align-items:center; gap:2px; }
+.deck-compare div span { min-width:112px; color:var(--deck-muted); }
+.portfolio-deck .deck-compare button { min-width:34px; height:30px; padding:0 8px; border-radius:999px; font-weight:600; }
 .portfolio-deck .deck-compare button[aria-pressed=true],.portfolio-deck .deck-compare button[aria-pressed=true]:hover { background:var(--deck-text); color:var(--deck-bg); }
+@media(max-width:760px) { .portfolio-deck > .deck-compare { display:none; } }
 /* Touch: the cards follow sideways swipes; vertical swipes still scroll the page. */
 .deck-stage:not(.is-expanded) { touch-action:pan-y; }
 /* Behind an open window the cards are hidden; usePageMove fades them on the way there and back. */

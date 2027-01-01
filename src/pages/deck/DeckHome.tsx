@@ -17,7 +17,7 @@ import { cardPose, WHEEL, wheelCopies, type DeckMotion } from './deckWheel';
 import { useDeckWheel } from './useDeckWheel';
 import { useCardHover, type HoverPlace } from './useCardHover';
 import type { HoverStyle } from './cardHover';
-import { comparing, HoverCompare } from './HoverCompare';
+import { comparing, HoverCompare, startingStyle } from './HoverCompare';
 import { fanAngle, mix, PAGE_TURN, type Rect } from './deckMotion';
 import { useDeckIntro } from './useDeckIntro';
 import { originOf, pageRect, usePageMove } from './usePageMove';
@@ -147,7 +147,7 @@ export default function DeckHome() {
   const wheelRef = useRef<DeckWheelHandle>(null);
   /** The wheel's places in order. A short filter goes round more than once, so the wheel is always full. */
   const places = useMemo(() => Array.from({ length: wheelCopies(deckCards.length) }, (_, copy) => deckCards.map((card, index) => ({ card, index, key: `${card.path}#${copy}` }))).flat(), [deckCards]);
-  const [hoverStyle, setHoverStyle] = useState<HoverStyle | null>(comparing ? 'press' : null);
+  const [hoverStyle, setHoverStyle] = useState<HoverStyle | null>(startingStyle);
   const paintHover = useCardHover({ stageRef, style: hoverStyle, reduced: reducedMotion });
   const lastPaint = useRef<{ motion: DeckMotion; landed: boolean } | null>(null);
   /** How far the fan is open: 0 is a closed stack, 1 is the full wheel. */
@@ -173,7 +173,7 @@ export default function DeckHome() {
       element.style.setProperty('--deck-scale', scale.toFixed(4));
       element.style.setProperty('--deck-grown', size.toFixed(3));
       element.style.visibility = visible ? 'visible' : 'hidden';
-      hoverPlaces.push({ offset, layer });
+      hoverPlaces.push({ offset, layer, scale });
     });
     // Sets the stacking order too, which a hovered card changes.
     paintHover(hoverPlaces, landed);
