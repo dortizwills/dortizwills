@@ -81,33 +81,33 @@ export function StridesGuide({ onClose }) {
         onClick={e => e.stopPropagation()}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
           <div>
-            <div style={{ fontSize:18, fontWeight:800, color:COLORS.text }}>How to Run Strides</div>
-            <div style={{ fontSize:12, color:COLORS.muted, marginTop:2 }}>4×30 seconds — step by step</div>
+            <div style={{ fontSize:19, fontWeight:800, color:COLORS.text }}>How to Run Strides</div>
+            <div style={{ fontSize:15, color:COLORS.muted, marginTop:2 }}>4×30 seconds — step by step</div>
           </div>
-          <button onClick={onClose} style={{ background:COLORS.card, border:`1px solid ${COLORS.border}`, borderRadius:8, color:COLORS.muted, fontSize:18, width:32, height:32, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>×</button>
+          <button onClick={onClose} style={{ background:COLORS.card, border:`1px solid ${COLORS.border}`, borderRadius:8, color:COLORS.muted, fontSize:19, width:32, height:32, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>×</button>
         </div>
 
-        <div style={{ background:COLORS.card, borderRadius:10, padding:"12px 14px", marginBottom:16, fontSize:12, color:COLORS.textSoft, lineHeight:1.6 }}>
+        <div style={{ background:COLORS.card, borderRadius:10, padding:"12px 14px", marginBottom:16, fontSize:15, color:COLORS.textSoft, lineHeight:1.6 }}>
           <b style={{color:COLORS.text}}>What are strides?</b> Short, controlled accelerations done at the end of an easy run. They wake up your fast-twitch muscles, improve running form, and build speed without tiring you out. Think of them as a gentle preview of faster running — not an all-out sprint.
         </div>
 
         {/* Step-by-step timeline */}
-        <div style={{ fontSize:12, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:10 }}>One Stride (30 seconds)</div>
+        <div style={{ fontSize:15, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:10 }}>One Stride (30 seconds)</div>
         <div style={{ display:"flex", flexDirection:"column", gap:0, marginBottom:18, position:"relative" }}>
           {STRIDES_STEPS.map((s, i) => (
             <div key={i} style={{ display:"flex", gap:12, alignItems:"flex-start" }}>
               <div style={{ display:"flex", flexDirection:"column", alignItems:"center", flexShrink:0 }}>
-                <div style={{ width:32, height:32, borderRadius:"50%", background:`${s.color}22`, border:`2px solid ${s.color}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:800, color:s.color }}>
+                <div style={{ width:32, height:32, borderRadius:"50%", background:`${s.color}22`, border:`2px solid ${s.color}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, fontWeight:800, color:s.color }}>
                   {s.num === 4 ? "↺" : s.num}
                 </div>
                 {i < STRIDES_STEPS.length - 1 && <div style={{ width:2, height:28, background:`${s.color}44`, margin:"2px 0" }} />}
               </div>
               <div style={{ paddingBottom:i < STRIDES_STEPS.length - 1 ? 0 : 0, marginBottom: i < STRIDES_STEPS.length - 1 ? 0 : 0 }}>
                 <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:3 }}>
-                  <span style={{ fontSize:13, fontWeight:700, color:s.color }}>{s.phase}</span>
-                  <span style={{ fontSize:11, color:COLORS.muted, background:COLORS.card, border:`1px solid ${COLORS.border}`, borderRadius:6, padding:"1px 7px" }}>{s.duration}</span>
+                  <span style={{ fontSize:16, fontWeight:700, color:s.color }}>{s.phase}</span>
+                  <span style={{ fontSize:15, color:COLORS.muted, background:COLORS.card, border:`1px solid ${COLORS.border}`, borderRadius:6, padding:"1px 7px" }}>{s.duration}</span>
                 </div>
-                <div style={{ fontSize:12, color:COLORS.textSoft, lineHeight:1.55, paddingBottom:14 }}>{s.detail}</div>
+                <div style={{ fontSize:15, color:COLORS.textSoft, lineHeight:1.55, paddingBottom:14 }}>{s.detail}</div>
               </div>
             </div>
           ))}
@@ -115,7 +115,7 @@ export function StridesGuide({ onClose }) {
 
         {/* Visual speed bar */}
         <div style={{ marginBottom:18 }}>
-          <div style={{ fontSize:11, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>Speed Profile (one stride)</div>
+          <div style={{ fontSize:15, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>Speed Profile (one stride)</div>
           <div style={{ background:COLORS.card, borderRadius:8, padding:"12px 14px" }}>
             <div style={{ display:"flex", alignItems:"flex-end", gap:2, height:48, marginBottom:6 }}>
               {[15,30,50,70,88,95,90,88,85,70,50,30,15].map((h,i) => {
@@ -123,7 +123,7 @@ export function StridesGuide({ onClose }) {
                 return <div key={i} style={{ flex:1, height:`${h}%`, background:hue, borderRadius:"3px 3px 0 0", opacity:0.8 }} />;
               })}
             </div>
-            <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:COLORS.muted }}>
+            <div style={{ display:"flex", justifyContent:"space-between", fontSize:15, color:COLORS.muted }}>
               <span style={{color:COLORS.teal}}>Build-up</span>
               <span style={{color:COLORS.purple}}>Hold fast</span>
               <span style={{color:COLORS.amber}}>Wind-down</span>
@@ -132,19 +132,19 @@ export function StridesGuide({ onClose }) {
         </div>
 
         {/* Tips */}
-        <div style={{ fontSize:12, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>Form Tips</div>
+        <div style={{ fontSize:15, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>Form Tips</div>
         <div style={{ display:"flex", flexDirection:"column", gap:6, marginBottom:18 }}>
           {STRIDES_TIPS.map((t, i) => (
             <div key={i} style={{ display:"flex", gap:10, alignItems:"flex-start", background:COLORS.card, borderRadius:8, padding:"9px 12px" }}>
-              <span style={{ fontSize:16, flexShrink:0 }}>{t.icon}</span>
-              <span style={{ fontSize:12, color:COLORS.textSoft, lineHeight:1.5 }}>{t.tip}</span>
+              <span style={{ fontSize:18, flexShrink:0 }}>{t.icon}</span>
+              <span style={{ fontSize:15, color:COLORS.textSoft, lineHeight:1.5 }}>{t.tip}</span>
             </div>
           ))}
         </div>
 
         {/* Full workout example */}
         <div style={{ background:`${COLORS.accent}0d`, border:`1px solid ${COLORS.accent}33`, borderRadius:10, padding:"12px 14px" }}>
-          <div style={{ fontSize:12, fontWeight:700, color:COLORS.accent, marginBottom:8 }}>Full 4×30s Workout Example</div>
+          <div style={{ fontSize:15, fontWeight:700, color:COLORS.accent, marginBottom:8 }}>Full 4×30s Workout Example</div>
           {[
             { step:"Easy run",          time:"~20–30 min", note:"Conversational pace the whole way" },
             { step:"Stride 1",          time:"30 sec fast", note:"Build → hold → wind-down on flat stretch" },
@@ -157,14 +157,14 @@ export function StridesGuide({ onClose }) {
             { step:"Cool-down walk",    time:"3–5 min", note:"Then stretch" },
           ].map((r, i) => (
             <div key={i} style={{ display:"flex", gap:10, padding:"5px 0", borderBottom: i < 8 ? `1px solid ${COLORS.border}` : "none" }}>
-              <span style={{ fontSize:12, fontWeight:600, color: r.step.includes("Stride") ? COLORS.accent : COLORS.text, minWidth:130 }}>{r.step}</span>
-              <span style={{ fontSize:11, color:COLORS.muted, minWidth:80 }}>{r.time}</span>
-              {r.note && <span style={{ fontSize:11, color:COLORS.textSoft }}>{r.note}</span>}
+              <span style={{ fontSize:15, fontWeight:600, color: r.step.includes("Stride") ? COLORS.accent : COLORS.text, minWidth:130 }}>{r.step}</span>
+              <span style={{ fontSize:15, color:COLORS.muted, minWidth:80 }}>{r.time}</span>
+              {r.note && <span style={{ fontSize:15, color:COLORS.textSoft }}>{r.note}</span>}
             </div>
           ))}
         </div>
 
-        <button onClick={onClose} style={{ marginTop:16, width:"100%", padding:"11px", background:COLORS.accent, border:"none", borderRadius:10, color:"white", fontWeight:700, fontSize:14, cursor:"pointer" }}>
+        <button onClick={onClose} style={{ marginTop:16, width:"100%", padding:"11px", background:COLORS.accent, border:"none", borderRadius:10, color:"white", fontWeight:700, fontSize:16, cursor:"pointer" }}>
           Got it — back to training plan
         </button>
       </div>
