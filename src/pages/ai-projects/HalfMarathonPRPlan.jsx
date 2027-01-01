@@ -557,7 +557,7 @@ const PLAN_NAMES = { "santa-cruz":"Santa Cruz Half Marathon", current:"Spring Tr
 
 function SiteBar({ plan }) {
   return <header className="hm-sitebar"><div className="hm-sitebar-inner">
-    <Link to="/" className="hm-sitebar-home" aria-label="Back to dortizwills.com home"><ArrowLeft size={15} aria-hidden="true" /><span className="hm-sitebar-mark">DO</span><span className="hm-sitebar-name">Daniel Ortiz-Wills</span></Link>
+    <Link to="/" className="hm-sitebar-home" aria-label="Back to dortizwills.com home"><ArrowLeft size={15} aria-hidden="true" /><span className="hm-sitebar-mark">DO</span><span className="hm-sitebar-name">Danny Ortiz-Wills</span></Link>
     <nav className="hm-sitebar-crumbs" aria-label="Breadcrumb">
       {plan === "list" ? <span aria-current="page">Training plans</span> : <><Link to={PLAN_PATHS.list}>Training plans</Link><span className="hm-sitebar-sep" aria-hidden="true">/</span><span aria-current="page">{PLAN_NAMES[plan]}</span></>}
     </nav>
