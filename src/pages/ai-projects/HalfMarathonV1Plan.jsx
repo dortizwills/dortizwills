@@ -86,33 +86,33 @@ function StridesGuide({ onClose }) {
         onClick={e => e.stopPropagation()}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:16 }}>
           <div>
-            <div style={{ fontSize:18, fontWeight:800, color:COLORS.text }}>How to Run Strides</div>
-            <div style={{ fontSize:12, color:COLORS.muted, marginTop:2 }}>4×30 seconds — step by step</div>
+            <div style={{ fontSize:19, fontWeight:800, color:COLORS.text }}>How to Run Strides</div>
+            <div style={{ fontSize:15, color:COLORS.muted, marginTop:2 }}>4×30 seconds — step by step</div>
           </div>
-          <button onClick={onClose} style={{ background:COLORS.card, border:`1px solid ${COLORS.border}`, borderRadius:8, color:COLORS.muted, fontSize:18, width:32, height:32, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>×</button>
+          <button onClick={onClose} style={{ background:COLORS.card, border:`1px solid ${COLORS.border}`, borderRadius:8, color:COLORS.muted, fontSize:19, width:32, height:32, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>×</button>
         </div>
 
-        <div style={{ background:COLORS.card, borderRadius:10, padding:"12px 14px", marginBottom:16, fontSize:12, color:COLORS.textSoft, lineHeight:1.6 }}>
+        <div style={{ background:COLORS.card, borderRadius:10, padding:"12px 14px", marginBottom:16, fontSize:15, color:COLORS.textSoft, lineHeight:1.6 }}>
           <b style={{color:COLORS.text}}>What are strides?</b> Short, controlled accelerations done at the end of an easy run. They wake up your fast-twitch muscles, improve running form, and build speed without tiring you out. Think of them as a gentle preview of faster running — not an all-out sprint.
         </div>
 
         {/* Step-by-step timeline */}
-        <div style={{ fontSize:12, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:10 }}>One Stride (30 seconds)</div>
+        <div style={{ fontSize:15, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:10 }}>One Stride (30 seconds)</div>
         <div style={{ display:"flex", flexDirection:"column", gap:0, marginBottom:18, position:"relative" }}>
           {STRIDES_STEPS.map((s, i) => (
             <div key={i} style={{ display:"flex", gap:12, alignItems:"flex-start" }}>
               <div style={{ display:"flex", flexDirection:"column", alignItems:"center", flexShrink:0 }}>
-                <div style={{ width:32, height:32, borderRadius:"50%", background:`${s.color}22`, border:`2px solid ${s.color}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:800, color:s.color }}>
+                <div style={{ width:32, height:32, borderRadius:"50%", background:`${s.color}22`, border:`2px solid ${s.color}`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, fontWeight:800, color:s.color }}>
                   {s.num === 4 ? "↺" : s.num}
                 </div>
                 {i < STRIDES_STEPS.length - 1 && <div style={{ width:2, height:28, background:`${s.color}44`, margin:"2px 0" }} />}
               </div>
               <div style={{ paddingBottom:i < STRIDES_STEPS.length - 1 ? 0 : 0, marginBottom: i < STRIDES_STEPS.length - 1 ? 0 : 0 }}>
                 <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:3 }}>
-                  <span style={{ fontSize:13, fontWeight:700, color:s.color }}>{s.phase}</span>
-                  <span style={{ fontSize:11, color:COLORS.muted, background:COLORS.card, border:`1px solid ${COLORS.border}`, borderRadius:6, padding:"1px 7px" }}>{s.duration}</span>
+                  <span style={{ fontSize:16, fontWeight:700, color:s.color }}>{s.phase}</span>
+                  <span style={{ fontSize:15, color:COLORS.muted, background:COLORS.card, border:`1px solid ${COLORS.border}`, borderRadius:6, padding:"1px 7px" }}>{s.duration}</span>
                 </div>
-                <div style={{ fontSize:12, color:COLORS.textSoft, lineHeight:1.55, paddingBottom:14 }}>{s.detail}</div>
+                <div style={{ fontSize:15, color:COLORS.textSoft, lineHeight:1.55, paddingBottom:14 }}>{s.detail}</div>
               </div>
             </div>
           ))}
@@ -120,7 +120,7 @@ function StridesGuide({ onClose }) {
 
         {/* Visual speed bar */}
         <div style={{ marginBottom:18 }}>
-          <div style={{ fontSize:11, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>Speed Profile (one stride)</div>
+          <div style={{ fontSize:15, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>Speed Profile (one stride)</div>
           <div style={{ background:COLORS.card, borderRadius:8, padding:"12px 14px" }}>
             <div style={{ display:"flex", alignItems:"flex-end", gap:2, height:48, marginBottom:6 }}>
               {[15,30,50,70,88,95,90,88,85,70,50,30,15].map((h,i) => {
@@ -128,7 +128,7 @@ function StridesGuide({ onClose }) {
                 return <div key={i} style={{ flex:1, height:`${h}%`, background:hue, borderRadius:"3px 3px 0 0", opacity:0.8 }} />;
               })}
             </div>
-            <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:COLORS.muted }}>
+            <div style={{ display:"flex", justifyContent:"space-between", fontSize:15, color:COLORS.muted }}>
               <span style={{color:COLORS.teal}}>Build-up</span>
               <span style={{color:COLORS.purple}}>Hold fast</span>
               <span style={{color:COLORS.amber}}>Wind-down</span>
@@ -137,19 +137,19 @@ function StridesGuide({ onClose }) {
         </div>
 
         {/* Tips */}
-        <div style={{ fontSize:12, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>Form Tips</div>
+        <div style={{ fontSize:15, fontWeight:700, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em", marginBottom:8 }}>Form Tips</div>
         <div style={{ display:"flex", flexDirection:"column", gap:6, marginBottom:18 }}>
           {STRIDES_TIPS.map((t, i) => (
             <div key={i} style={{ display:"flex", gap:10, alignItems:"flex-start", background:COLORS.card, borderRadius:8, padding:"9px 12px" }}>
-              <span style={{ fontSize:16, flexShrink:0 }}>{t.icon}</span>
-              <span style={{ fontSize:12, color:COLORS.textSoft, lineHeight:1.5 }}>{t.tip}</span>
+              <span style={{ fontSize:18, flexShrink:0 }}>{t.icon}</span>
+              <span style={{ fontSize:15, color:COLORS.textSoft, lineHeight:1.5 }}>{t.tip}</span>
             </div>
           ))}
         </div>
 
         {/* Full workout example */}
         <div style={{ background:`${COLORS.accent}0d`, border:`1px solid ${COLORS.accent}33`, borderRadius:10, padding:"12px 14px" }}>
-          <div style={{ fontSize:12, fontWeight:700, color:COLORS.accent, marginBottom:8 }}>Full 4×30s Workout Example</div>
+          <div style={{ fontSize:15, fontWeight:700, color:COLORS.accent, marginBottom:8 }}>Full 4×30s Workout Example</div>
           {[
             { step:"Easy run",          time:"~20–30 min", note:"Conversational pace the whole way" },
             { step:"Stride 1",          time:"30 sec fast", note:"Build → hold → wind-down on flat stretch" },
@@ -162,14 +162,14 @@ function StridesGuide({ onClose }) {
             { step:"Cool-down walk",    time:"3–5 min", note:"Then stretch" },
           ].map((r, i) => (
             <div key={i} style={{ display:"flex", gap:10, padding:"5px 0", borderBottom: i < 8 ? `1px solid ${COLORS.border}` : "none" }}>
-              <span style={{ fontSize:12, fontWeight:600, color: r.step.includes("Stride") ? COLORS.accent : COLORS.text, minWidth:130 }}>{r.step}</span>
-              <span style={{ fontSize:11, color:COLORS.muted, minWidth:80 }}>{r.time}</span>
-              {r.note && <span style={{ fontSize:11, color:COLORS.textSoft }}>{r.note}</span>}
+              <span style={{ fontSize:15, fontWeight:600, color: r.step.includes("Stride") ? COLORS.accent : COLORS.text, minWidth:130 }}>{r.step}</span>
+              <span style={{ fontSize:15, color:COLORS.muted, minWidth:80 }}>{r.time}</span>
+              {r.note && <span style={{ fontSize:15, color:COLORS.textSoft }}>{r.note}</span>}
             </div>
           ))}
         </div>
 
-        <button onClick={onClose} style={{ marginTop:16, width:"100%", padding:"11px", background:COLORS.accent, border:"none", borderRadius:10, color:"white", fontWeight:700, fontSize:14, cursor:"pointer" }}>
+        <button onClick={onClose} style={{ marginTop:16, width:"100%", padding:"11px", background:COLORS.accent, border:"none", borderRadius:10, color:"white", fontWeight:700, fontSize:16, cursor:"pointer" }}>
           Got it — back to training plan
         </button>
       </div>
@@ -385,7 +385,7 @@ function VideoLink({ text }) {
   if (!link) return null;
   return (
     <a href={link.url} target="_blank" rel="noopener noreferrer"
-      style={{ display:"inline-flex", alignItems:"center", gap:4, fontSize:11, color:"#FF0000", background:"#FF000015", border:"1px solid #FF000030", borderRadius:6, padding:"2px 7px", marginLeft:6, textDecoration:"none", fontWeight:600, whiteSpace:"nowrap" }}>
+      style={{ display:"inline-flex", alignItems:"center", gap:4, fontSize:15, color:"#FF0000", background:"#FF000015", border:"1px solid #FF000030", borderRadius:6, padding:"2px 7px", marginLeft:6, textDecoration:"none", fontWeight:600, whiteSpace:"nowrap" }}>
       {link.search ? "▶ Find video" : "▶ Tutorial"}
     </a>
   );
@@ -395,7 +395,7 @@ function ElevBadge({ ft }) {
   if (!ft) return null;
   const color = ft < 100 ? COLORS.green : ft < 250 ? COLORS.amber : COLORS.accent;
   return (
-    <span style={{ display:"inline-flex", alignItems:"center", gap:3, fontSize:11, color, background:`${color}18`, border:`1px solid ${color}44`, borderRadius:6, padding:"2px 8px", fontWeight:700, whiteSpace:"nowrap" }}>
+    <span style={{ display:"inline-flex", alignItems:"center", gap:3, fontSize:15, color, background:`${color}18`, border:`1px solid ${color}44`, borderRadius:6, padding:"2px 8px", fontWeight:700, whiteSpace:"nowrap" }}>
       ↑ {ft} ft
     </span>
   );
@@ -419,14 +419,14 @@ export default function HalfMarathonV1Plan() {
       <div style={{ background:"linear-gradient(135deg,#1a0e0a 0%,#0D1117 50%,#0a0d1a 100%)", padding:"48px 24px 36px", textAlign:"center", borderBottom:`1px solid ${COLORS.border}`, position:"relative", overflow:"hidden" }}>
         <div style={{ position:"absolute", top:0, left:0, right:0, bottom:0, background:`radial-gradient(ellipse at 30% 50%,${COLORS.accentSoft},transparent 60%),radial-gradient(ellipse at 70% 50%,${COLORS.purpleSoft},transparent 60%)`, pointerEvents:"none" }} />
         <div style={{ position:"relative" }}>
-          <div style={{ fontSize:13, letterSpacing:"0.2em", color:COLORS.accent, fontWeight:700, textTransform:"uppercase", marginBottom:12 }}>
+          <div style={{ fontSize:16, letterSpacing:"0.2em", color:COLORS.accent, fontWeight:700, textTransform:"uppercase", marginBottom:12 }}>
             Santa Cruz Half Marathon — Oct 25, 2026
           </div>
           <h1 style={{ fontSize:"clamp(28px,6vw,52px)", fontWeight:800, margin:"0 0 8px", lineHeight:1.1 }}>Your Training Plan</h1>
-          <div style={{ fontSize:"clamp(14px,2.5vw,18px)", color:COLORS.textSoft, marginBottom:6 }}>
+          <div style={{ fontSize:"clamp(16px,2.5vw,19px)", color:COLORS.textSoft, marginBottom:6 }}>
             June 29 – <span style={{ color:COLORS.accent, fontWeight:700 }}>Oct 25, 2026</span>
           </div>
-          <div style={{ fontSize:12, color:COLORS.muted, marginBottom:24 }}>
+          <div style={{ fontSize:15, color:COLORS.muted, marginBottom:24 }}>
             Course: Lighthouse Field → East Cliff → Pleasure Point → Capitola &amp; back · Rolling coastal bluffs · ~420 ft total gain
           </div>
           <div style={{ display:"flex", justifyContent:"center", gap:28, flexWrap:"wrap" }}>
@@ -439,7 +439,7 @@ export default function HalfMarathonV1Plan() {
             ].map(s => (
               <div key={s.label} style={{ textAlign:"center" }}>
                 <div style={{ fontSize:"clamp(20px,3.5vw,32px)", fontWeight:800, color:COLORS.text }}>{s.value}</div>
-                <div style={{ fontSize:11, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em" }}>{s.label}</div>
+                <div style={{ fontSize:15, color:COLORS.muted, textTransform:"uppercase", letterSpacing:"0.1em" }}>{s.label}</div>
               </div>
             ))}
           </div>
@@ -449,16 +449,16 @@ export default function HalfMarathonV1Plan() {
       <div style={{ padding:"20px 24px 0", maxWidth:900, margin:"0 auto" }}>
         {/* COURSE ELEVATION CALLOUT */}
         <div style={{ background:`${COLORS.green}0d`, border:`1px solid ${COLORS.green}33`, borderRadius:10, padding:"12px 16px", marginBottom:12 }}>
-          <div style={{ fontSize:13, fontWeight:700, color:COLORS.green, marginBottom:4 }}>↑ Course Elevation Guide</div>
-          <div style={{ fontSize:12, color:COLORS.textSoft, lineHeight:1.6 }}>
+          <div style={{ fontSize:16, fontWeight:700, color:COLORS.green, marginBottom:4 }}>↑ Course Elevation Guide</div>
+          <div style={{ fontSize:15, color:COLORS.textSoft, lineHeight:1.6 }}>
             The Santa Cruz Half Marathon (Boardwalk → East Cliff → Pleasure Point → Capitola loop) has <b style={{color:COLORS.green}}>~420 ft total elevation gain</b> — rolling coastal bluffs with no sustained climbs. Your training builds from <b>flat easy runs (30–65 ft)</b> to <b>full race-elevation long runs (330–360 ft)</b> in Weeks 13–15, then tapers. Each day shows your target elevation and where to find that terrain.
           </div>
         </div>
 
         {/* VIDEO BANNER */}
         <div style={{ background:"#FF000010", border:"1px solid #FF000033", borderRadius:10, padding:"10px 16px", marginBottom:16, display:"flex", alignItems:"center", gap:10 }}>
-          <span style={{ fontSize:16 }}>▶</span>
-          <div style={{ fontSize:12, color:COLORS.textSoft }}>
+          <span style={{ fontSize:18 }}>▶</span>
+          <div style={{ fontSize:15, color:COLORS.textSoft }}>
             <span style={{ fontWeight:700, color:"#FF5555" }}>Video Tutorials Included </span>
             — expand any day and tap the red <b>▶ Tutorial</b> buttons next to each stretch.
           </div>
@@ -471,7 +471,7 @@ export default function HalfMarathonV1Plan() {
             const active = filter === p;
             return (
               <button key={p} onClick={() => { setFilter(p); setSelectedWeek(null); setSelectedDay(null); }}
-                style={{ padding:"7px 16px", borderRadius:20, border:`1.5px solid ${active?(pc[p]||COLORS.accent):COLORS.border}`, background:active?(pc[p]?`${pc[p]}22`:COLORS.accentSoft):"transparent", color:active?(pc[p]||COLORS.accent):COLORS.textSoft, fontSize:13, fontWeight:600, cursor:"pointer" }}>
+                style={{ padding:"7px 16px", borderRadius:20, border:`1.5px solid ${active?(pc[p]||COLORS.accent):COLORS.border}`, background:active?(pc[p]?`${pc[p]}22`:COLORS.accentSoft):"transparent", color:active?(pc[p]||COLORS.accent):COLORS.textSoft, fontSize:16, fontWeight:600, cursor:"pointer" }}>
                 {p}
               </button>
             );
@@ -486,21 +486,21 @@ export default function HalfMarathonV1Plan() {
               <div key={week.week} style={{ background:COLORS.surface, border:`1px solid ${isOpen?week.phaseColor+"66":COLORS.border}`, borderRadius:12, overflow:"hidden" }}>
                 <button onClick={() => { setSelectedWeek(isOpen?null:week.week); setSelectedDay(null); }}
                   style={{ width:"100%", padding:"14px 20px", display:"flex", alignItems:"center", gap:14, background:"none", border:"none", color:COLORS.text, cursor:"pointer", textAlign:"left" }}>
-                  <div style={{ width:36, height:36, borderRadius:8, background:`${week.phaseColor}22`, border:`1.5px solid ${week.phaseColor}55`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:800, color:week.phaseColor, flexShrink:0 }}>
+                  <div style={{ width:36, height:36, borderRadius:8, background:`${week.phaseColor}22`, border:`1.5px solid ${week.phaseColor}55`, display:"flex", alignItems:"center", justifyContent:"center", fontSize:16, fontWeight:800, color:week.phaseColor, flexShrink:0 }}>
                     {week.week}
                   </div>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap" }}>
-                      <span style={{ fontWeight:700, fontSize:15 }}>Week {week.week}</span>
-                      <span style={{ fontSize:12, padding:"2px 8px", borderRadius:10, background:`${week.phaseColor}22`, color:week.phaseColor, fontWeight:600 }}>{week.phase}</span>
+                      <span style={{ fontWeight:700, fontSize:17 }}>Week {week.week}</span>
+                      <span style={{ fontSize:15, padding:"2px 8px", borderRadius:10, background:`${week.phaseColor}22`, color:week.phaseColor, fontWeight:600 }}>{week.phase}</span>
                     </div>
-                    <div style={{ fontSize:11, color:COLORS.muted, marginTop:2 }}>{week.dateRange}</div>
+                    <div style={{ fontSize:15, color:COLORS.muted, marginTop:2 }}>{week.dateRange}</div>
                   </div>
                   <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:3, flexShrink:0 }}>
-                    <div style={{ fontSize:16, fontWeight:800 }}>{week.totalMiles > 0 ? `${week.totalMiles.toFixed(1)} mi` : "Cross"}</div>
+                    <div style={{ fontSize:18, fontWeight:800 }}>{week.totalMiles > 0 ? `${week.totalMiles.toFixed(1)} mi` : "Cross"}</div>
                     <ElevBadge ft={week.totalElev} />
                   </div>
-                  <div style={{ color:COLORS.muted, fontSize:18, flexShrink:0, transform:isOpen?"rotate(90deg)":"none", transition:"transform 0.2s" }}>›</div>
+                  <div style={{ color:COLORS.muted, fontSize:19, flexShrink:0, transform:isOpen?"rotate(90deg)":"none", transition:"transform 0.2s" }}>›</div>
                 </button>
 
                 {isOpen && (
@@ -514,15 +514,15 @@ export default function HalfMarathonV1Plan() {
                           <button onClick={() => setSelectedDay(open?null:key)}
                             style={{ width:"100%", padding:"11px 14px", display:"flex", alignItems:"center", gap:10, background:"none", border:"none", color:COLORS.text, cursor:"pointer", textAlign:"left" }}>
                             <div style={{ width:40, height:40, borderRadius:8, background:cfg.bg, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                              <span style={{ fontSize:11, fontWeight:800, color:cfg.color }}>{day.label}</span>
-                              {day.miles > 0 && <span style={{ fontSize:10, color:cfg.color+"cc" }}>{day.miles}mi</span>}
+                              <span style={{ fontSize:15, fontWeight:800, color:cfg.color }}>{day.label}</span>
+                              {day.miles > 0 && <span style={{ fontSize:15, color:cfg.color+"cc" }}>{day.miles}mi</span>}
                             </div>
                             <div style={{ flex:1, minWidth:0 }}>
                               <div style={{ display:"flex", alignItems:"center", gap:6, flexWrap:"wrap" }}>
-                                <span style={{ fontSize:11, padding:"1px 7px", borderRadius:8, background:cfg.bg, color:cfg.color, fontWeight:700 }}>{cfg.label}</span>
+                                <span style={{ fontSize:15, padding:"1px 7px", borderRadius:8, background:cfg.bg, color:cfg.color, fontWeight:700 }}>{cfg.label}</span>
                                 {day.elev?.ft > 0 && <ElevBadge ft={day.elev.ft} />}
                               </div>
-                              <div style={{ fontSize:12, color:COLORS.textSoft, marginTop:3, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:260 }}>{day.workout}</div>
+                              <div style={{ fontSize:15, color:COLORS.textSoft, marginTop:3, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap", maxWidth:260 }}>{day.workout}</div>
                             </div>
                             <div style={{ color:COLORS.muted, transform:open?"rotate(90deg)":"none", transition:"transform 0.2s", flexShrink:0 }}>›</div>
                           </button>
@@ -530,13 +530,13 @@ export default function HalfMarathonV1Plan() {
                           {open && (
                             <div style={{ padding:"0 14px 12px", display:"grid", gap:10 }}>
                               <Section title="🏃 Workout" color={cfg.color}>
-                                <p style={{ margin:0, fontSize:13, color:COLORS.textSoft, lineHeight:1.6 }}>
+                                <p style={{ margin:0, fontSize:16, color:COLORS.textSoft, lineHeight:1.6 }}>
                                   {day.workout}
                                   {day.type === "cross" && <VideoLink text={day.workout} />}
                                 </p>
                                 {day.workout.toLowerCase().includes("strides") && (
                                   <button onClick={() => setShowStrides(true)}
-                                    style={{ marginTop:8, display:"inline-flex", alignItems:"center", gap:6, fontSize:12, color:COLORS.accent, background:COLORS.accentSoft, border:`1px solid ${COLORS.accent}55`, borderRadius:8, padding:"5px 12px", cursor:"pointer", fontWeight:600 }}>
+                                    style={{ marginTop:8, display:"inline-flex", alignItems:"center", gap:6, fontSize:15, color:COLORS.accent, background:COLORS.accentSoft, border:`1px solid ${COLORS.accent}55`, borderRadius:8, padding:"5px 12px", cursor:"pointer", fontWeight:600 }}>
                                     💡 What are strides? How do I do them?
                                   </button>
                                 )}
@@ -545,14 +545,14 @@ export default function HalfMarathonV1Plan() {
                                 <Section title="⛰️ Elevation Target" color={COLORS.green}>
                                   <div style={{ display:"flex", alignItems:"center", gap:10, flexWrap:"wrap" }}>
                                     <ElevBadge ft={day.elev.ft} />
-                                    <p style={{ margin:0, fontSize:12, color:COLORS.textSoft, lineHeight:1.5 }}>{day.elev.note}</p>
+                                    <p style={{ margin:0, fontSize:15, color:COLORS.textSoft, lineHeight:1.5 }}>{day.elev.note}</p>
                                   </div>
                                 </Section>
                               )}
                               <Section title="🧘 Stretches" color={COLORS.teal}>
                                 <ul style={{ margin:0, paddingLeft:0, listStyle:"none", display:"flex", flexDirection:"column", gap:5 }}>
                                   {day.stretches.map((s,i) => (
-                                    <li key={i} style={{ fontSize:12, color:COLORS.textSoft, display:"flex", alignItems:"center", flexWrap:"wrap", gap:4 }}>
+                                    <li key={i} style={{ fontSize:15, color:COLORS.textSoft, display:"flex", alignItems:"center", flexWrap:"wrap", gap:4 }}>
                                       <span style={{ color:COLORS.teal, marginRight:4 }}>–</span>{s}
                                       <VideoLink text={s} />
                                     </li>
@@ -560,7 +560,7 @@ export default function HalfMarathonV1Plan() {
                                 </ul>
                               </Section>
                               <Section title="❄️ Recovery" color={COLORS.purple}>
-                                <p style={{ margin:0, fontSize:12, color:COLORS.textSoft, lineHeight:1.5 }}>
+                                <p style={{ margin:0, fontSize:15, color:COLORS.textSoft, lineHeight:1.5 }}>
                                   {day.recovery}
                                   {day.recovery.toLowerCase().includes("foam roll") && <VideoLink text="Foam roll" />}
                                 </p>
@@ -579,8 +579,8 @@ export default function HalfMarathonV1Plan() {
 
         {/* ELEVATION STRATEGY CARD */}
         <div style={{ marginTop:24, background:COLORS.surface, border:`1px solid ${COLORS.green}44`, borderRadius:12, padding:"18px 22px" }}>
-          <div style={{ fontSize:14, fontWeight:700, color:COLORS.green, marginBottom:10 }}>⛰️ Race Course Elevation Strategy</div>
-          <div style={{ fontSize:12, color:COLORS.textSoft, marginBottom:12, lineHeight:1.6 }}>
+          <div style={{ fontSize:16, fontWeight:700, color:COLORS.green, marginBottom:10 }}>⛰️ Race Course Elevation Strategy</div>
+          <div style={{ fontSize:15, color:COLORS.textSoft, marginBottom:12, lineHeight:1.6 }}>
             The Santa Cruz Half Marathon runs Lighthouse Field → East Cliff Drive → Pleasure Point → Capitola loop → back. Total gain: <b style={{color:COLORS.green}}>~420 ft</b> across rolling coastal bluffs — no single climb exceeds ~80 ft.
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))", gap:10 }}>
@@ -592,10 +592,10 @@ export default function HalfMarathonV1Plan() {
             ].map(c => (
               <div key={c.t} style={{ background:COLORS.card, borderRadius:8, padding:"11px 13px" }}>
                 <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:4 }}>
-                  <span style={{ fontSize:12, fontWeight:700, color:COLORS.text }}>{c.t}</span>
+                  <span style={{ fontSize:15, fontWeight:700, color:COLORS.text }}>{c.t}</span>
                   <ElevBadge ft={parseInt(c.gain)} />
                 </div>
-                <div style={{ fontSize:11, color:COLORS.textSoft, lineHeight:1.5 }}>{c.desc}</div>
+                <div style={{ fontSize:15, color:COLORS.textSoft, lineHeight:1.5 }}>{c.desc}</div>
               </div>
             ))}
           </div>
@@ -603,7 +603,7 @@ export default function HalfMarathonV1Plan() {
 
         {/* KNEE/SHIN CARE */}
         <div style={{ marginTop:16, background:COLORS.surface, border:`1px solid ${COLORS.amber}44`, borderRadius:12, padding:"18px 22px" }}>
-          <div style={{ fontSize:14, fontWeight:700, color:COLORS.amber, marginBottom:10 }}>⚠️ Knee & Shin Care — Daily Habits</div>
+          <div style={{ fontSize:16, fontWeight:700, color:COLORS.amber, marginBottom:10 }}>⚠️ Knee & Shin Care — Daily Habits</div>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))", gap:10 }}>
             {[
               { t:"Before every run", b:"5 min dynamic warm-up: leg swings, hip circles, high knees" },
@@ -612,8 +612,8 @@ export default function HalfMarathonV1Plan() {
               { t:"🚨 Red Flags",    b:"Sharp pain = stop immediately. Dull ache OK, sharp never." },
             ].map(c => (
               <div key={c.t} style={{ background:COLORS.card, borderRadius:8, padding:"11px 13px" }}>
-                <div style={{ fontSize:11, fontWeight:700, color:COLORS.amber, marginBottom:4 }}>{c.t}</div>
-                <div style={{ fontSize:11, color:COLORS.textSoft, lineHeight:1.5 }}>
+                <div style={{ fontSize:15, fontWeight:700, color:COLORS.amber, marginBottom:4 }}>{c.t}</div>
+                <div style={{ fontSize:15, color:COLORS.textSoft, lineHeight:1.5 }}>
                   {c.b}
                   {c.t === "Daily" && <VideoLink text="Standing calf raises" />}
                 </div>
@@ -629,7 +629,7 @@ export default function HalfMarathonV1Plan() {
 function Section({ title, color, children }) {
   return (
     <div style={{ background:`${color}0d`, border:`1px solid ${color}22`, borderRadius:8, padding:"9px 13px" }}>
-      <div style={{ fontSize:11, fontWeight:700, color, marginBottom:5 }}>{title}</div>
+      <div style={{ fontSize:15, fontWeight:700, color, marginBottom:5 }}>{title}</div>
       {children}
     </div>
   );

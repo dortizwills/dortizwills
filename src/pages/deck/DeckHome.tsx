@@ -350,7 +350,7 @@ export default function DeckHome() {
   const windowName = over ? pageContent[over].title : view === 'project' ? titleFor(selectedPath) : view === 'deck' ? '' : pageContent[view].title;
   useEffect(() => {
     const previous = document.title;
-    if (windowName) document.title = `${windowName} · Daniel Ortiz-Wills`;
+    if (windowName) document.title = `${windowName} · Danny Ortiz-Wills`;
     return () => { document.title = previous; };
   }, [windowName]);
 

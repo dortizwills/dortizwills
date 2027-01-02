@@ -93,9 +93,9 @@ const STYLES = `
   .hm-shell { min-height: 100vh; background: radial-gradient(ellipse at 18% 0%, #25150f 0, #0D1117 38rem); color: #E6EDF3; font-family: 'Figtree', 'Segoe UI', system-ui, sans-serif; padding-bottom: 54px; }
   .hm-top { position: sticky; top: 0; z-index: 30; background: rgba(13,17,23,.94); border-bottom: 1px solid #2A3441; backdrop-filter: blur(18px); padding: 12px max(18px, calc((100vw - 1440px)/2)); }
   .hm-toprow { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:10px; }
-  .hm-progress-label { font-size:13px; font-weight:700; color:#E6EDF3; white-space:nowrap; }
+  .hm-progress-label { font-size:16px; font-weight:700; color:#E6EDF3; white-space:nowrap; }
   .hm-phase-filters { display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; }
-  .hm-phase-filters button { border:1px solid #2A3441; background:#161B22; color:#9BA8B5; padding:6px 12px; border-radius:999px; cursor:pointer; white-space:nowrap; font-size:12px; }
+  .hm-phase-filters button { border:1px solid #2A3441; background:#161B22; color:#9BA8B5; padding:6px 12px; border-radius:999px; cursor:pointer; white-space:nowrap; font-size:15px; }
   .hm-phase-filters button[aria-pressed=true] { color:#E6EDF3; border-color:#FF5D3B; background:#FF5D3B22; }
   .hm-segments { display:grid; grid-template-columns:repeat(var(--segment-count), minmax(12px,1fr)); gap:4px; }
   .hm-segment { height:8px; border:0; border-radius:99px; background:#2A3441; padding:0; cursor:pointer; }
@@ -105,92 +105,92 @@ const STYLES = `
   .hm-layout { max-width:1440px; margin:0 auto; padding:22px 20px; display:grid; grid-template-columns:minmax(0, 3fr) minmax(320px, 2fr); gap:22px; align-items:start; }
   .hm-main { min-width:0; }
   .hm-hero { padding:26px 28px; border:1px solid #FF5D3B35; border-radius:18px; background:linear-gradient(135deg,#20120f,#161B22 60%,#101722); margin-bottom:14px; }
-  .hm-eyebrow { text-transform:uppercase; letter-spacing:.18em; color:#FF5D3B; font-size:11px; font-weight:800; }
+  .hm-eyebrow { text-transform:uppercase; letter-spacing:.18em; color:#FF5D3B; font-size:15px; font-weight:800; }
   .hm-hero h1 { font:800 clamp(30px,4vw,48px)/1.05 'Outfit', sans-serif; margin:8px 0; letter-spacing:-.04em; }
-  .hm-subtitle { color:#9BA8B5; font-size:14px; }
+  .hm-subtitle { color:#9BA8B5; font-size:16px; }
   .hm-stats { display:flex; gap:22px; flex-wrap:wrap; margin-top:20px; }
   .hm-stat strong { display:block; font:800 23px 'Outfit',sans-serif; }
-  .hm-stat span { color:#6E7F96; text-transform:uppercase; font-size:10px; letter-spacing:.12em; }
-  .hm-info { padding:14px 16px; background:#161B22; border:1px solid #2A3441; border-radius:12px; margin-bottom:12px; font-size:12px; color:#9BA8B5; line-height:1.7; }
+  .hm-stat span { color:#6E7F96; text-transform:uppercase; font-size:15px; letter-spacing:.12em; }
+  .hm-info { padding:14px 16px; background:#161B22; border:1px solid #2A3441; border-radius:12px; margin-bottom:12px; font-size:15px; color:#9BA8B5; line-height:1.7; }
   .hm-info strong { color:#E6EDF3; }
   .hm-info.goals { border-color:#4ADE8044; }
   .hm-info.rhythm { border-color:#60A5FA44; }
   .hm-knee-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:8px; margin-top:10px; }
-  .hm-knee-card { background:#1C2330; border-radius:9px; padding:10px; font-size:11px; line-height:1.5; color:#9BA8B5; }
+  .hm-knee-card { background:#1C2330; border-radius:9px; padding:10px; font-size:15px; line-height:1.5; color:#9BA8B5; }
   .hm-knee-card strong { display:block; color:#F59E0B; margin-bottom:4px; }
   .hm-weeks { display:flex; flex-direction:column; gap:12px; }
   .hm-week { scroll-margin-top:112px; }
   .hm-week-heading { position:sticky; top:116px; z-index:10; border:1px solid #2A3441; border-radius:12px; padding:12px 15px; display:flex; align-items:center; gap:12px; background:rgba(22,27,34,.96); backdrop-filter:blur(12px); }
   .hm-week-num { width:36px; height:36px; flex:none; border-radius:10px; display:grid; place-items:center; font-weight:800; }
   .hm-week-meta { flex:1; min-width:0; }
-  .hm-week-title { font-size:14px; font-weight:800; }
-  .hm-week-range { font-size:11px; color:#6E7F96; margin-top:3px; }
-  .hm-week-total { font-size:12px; font-weight:800; white-space:nowrap; }
-  .hm-week-progress { width:70px; text-align:right; color:#9BA8B5; font-size:11px; }
+  .hm-week-title { font-size:16px; font-weight:800; }
+  .hm-week-range { font-size:15px; color:#6E7F96; margin-top:3px; }
+  .hm-week-total { font-size:15px; font-weight:800; white-space:nowrap; }
+  .hm-week-progress { width:70px; text-align:right; color:#9BA8B5; font-size:15px; }
   .hm-week-body { padding:10px 0 4px; display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
   .hm-week, .hm-day, .hm-workout-groups, .hm-activity { min-width:0; max-width:100%; }
   .hm-chevron { flex:none; width:28px; height:28px; border-radius:8px; border:1px solid #2A3441; background:#1C2330; color:#9BA8B5; display:grid; place-items:center; cursor:pointer; padding:0; transition:transform .2s ease; }
   .hm-chevron svg { width:14px; height:14px; }
   .hm-chevron.is-open { transform:rotate(180deg); }
   .hm-week-heading { cursor:pointer; }
-  .hm-note { color:#2DD4BF; background:#2DD4BF12; border-radius:9px; padding:10px 12px; font-size:12px; line-height:1.55; }
+  .hm-note { color:#2DD4BF; background:#2DD4BF12; border-radius:9px; padding:10px 12px; font-size:15px; line-height:1.55; }
   .hm-day { scroll-margin-top:180px; border:1px solid #2A3441; border-radius:13px; background:#161B22; overflow:visible; }
   .hm-day.is-today { border-color:#FF5D3B99; box-shadow:0 0 0 1px #FF5D3B33; }
   .hm-day.is-past { opacity:.82; }
   .hm-day-summary { width:100%; border:0; background:transparent; color:#E6EDF3; padding:12px; display:flex; align-items:center; gap:11px; text-align:left; cursor:pointer; }
   .hm-day-date { width:55px; min-height:50px; border-radius:10px; flex:none; background:#1C2330; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#2DD4BF; }
-  .hm-day-date b { font-size:11px; }
-  .hm-day-date span { font-size:10px; color:#9BA8B5; margin-top:2px; }
+  .hm-day-date b { font-size:15px; }
+  .hm-day-date span { font-size:15px; color:#9BA8B5; margin-top:2px; }
   .hm-day-main { min-width:0; flex:1; }
-  .hm-day-title { font-size:12px; font-weight:800; }
-  .hm-day-summary-text { margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#9BA8B5; font-size:11px; }
-  .hm-day-status { font-size:10px; color:#6E7F96; white-space:nowrap; }
+  .hm-day-title { font-size:15px; font-weight:800; }
+  .hm-day-summary-text { margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:#9BA8B5; font-size:15px; }
+  .hm-day-status { font-size:15px; color:#6E7F96; white-space:nowrap; }
   .hm-day-status.done { color:#4ADE80; }
   .hm-day-status.missed { color:#F59E0B; }
   .hm-day-content { border-top:1px solid #2A3441; padding:12px; display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
   .hm-activity { min-width:0; }
   .hm-activity-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin:0 2px 7px; }
-  .hm-activity-title { font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:.09em; }
-  .hm-activity-count { color:#6E7F96; font-size:10px; }
+  .hm-activity-title { font-size:15px; font-weight:800; text-transform:uppercase; letter-spacing:.09em; }
+  .hm-activity-count { color:#6E7F96; font-size:15px; }
   .hm-carousel { display:flex; overflow-x:auto; gap:9px; padding:2px 2px 9px; scroll-snap-type:x mandatory; scrollbar-color:#384657 transparent; }
   .hm-card { flex:0 0 min(82%, 272px); min-height:143px; scroll-snap-align:start; border:1px solid #2A3441; border-radius:12px; padding:12px; background:linear-gradient(145deg,#202937,#1C2330 75%); display:flex; flex-direction:column; gap:9px; }
   .hm-card.is-checked { border-color:#4ADE8066; background:linear-gradient(145deg,#183027,#1C2330 75%); }
   .hm-card-top { display:flex; align-items:flex-start; gap:9px; }
   .hm-check { width:19px; height:19px; accent-color:#4ADE80; flex:none; margin:1px 0 0; cursor:pointer; }
   .hm-card-heading { flex:1; min-width:0; }
-  .hm-card-title { font-size:12px; font-weight:800; line-height:1.35; }
-  .hm-card-sub { font-size:10px; color:#6E7F96; margin-top:3px; }
-  .hm-card-body { font-size:11px; line-height:1.55; color:#9BA8B5; }
+  .hm-card-title { font-size:15px; font-weight:800; line-height:1.35; }
+  .hm-card-sub { font-size:15px; color:#6E7F96; margin-top:3px; }
+  .hm-card-body { font-size:15px; line-height:1.55; color:#9BA8B5; }
   .hm-card-bottom { cursor:pointer; margin:auto -12px -12px; padding:9px 12px 12px; border-radius:0 0 12px 12px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .hm-card-bottom:hover { background:#ffffff08; }
-  .hm-watch { border:1px solid #ff5d3b45; background:#ff5d3b12; color:#ff8066; border-radius:8px; text-decoration:none; padding:6px 9px; font-size:10px; font-weight:700; cursor:pointer; }
+  .hm-watch { border:1px solid #ff5d3b45; background:#ff5d3b12; color:#ff8066; border-radius:8px; text-decoration:none; padding:6px 9px; font-size:15px; font-weight:700; cursor:pointer; }
   .hm-watch.search { color:#ff7373; border-color:#ff000033; background:#ff000010; }
-  .hm-card-index { color:#6E7F96; font-size:10px; }
+  .hm-card-index { color:#6E7F96; font-size:15px; }
   .hm-menu-wrap { position:relative; }
-  .hm-menu-button { border:1px solid #2A3441; border-radius:8px; background:#1C2330; color:#9BA8B5; width:31px; height:31px; font-size:18px; cursor:pointer; }
+  .hm-menu-button { border:1px solid #2A3441; border-radius:8px; background:#1C2330; color:#9BA8B5; width:31px; height:31px; font-size:19px; cursor:pointer; }
   .hm-menu { position:absolute; right:0; top:36px; z-index:22; width:min(230px,75vw); padding:6px; border:1px solid #384657; border-radius:10px; background:#101722; box-shadow:0 14px 35px #0008; display:grid; gap:3px; }
-  .hm-menu button { text-align:left; border:0; background:transparent; color:#E6EDF3; padding:9px; border-radius:7px; font-size:11px; cursor:pointer; }
+  .hm-menu button { text-align:left; border:0; background:transparent; color:#E6EDF3; padding:9px; border-radius:7px; font-size:15px; cursor:pointer; }
   .hm-menu button:hover { background:#1C2330; }
   .hm-video-panel { position:sticky; top:112px; min-height:240px; border:1px solid #2A3441; border-radius:16px; background:#161B22; overflow:hidden; }
   .hm-video-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 15px; border-bottom:1px solid #2A3441; }
-  .hm-video-title { font-size:13px; font-weight:800; }
-  .hm-video-open { color:#ff7373; font-size:11px; text-decoration:none; white-space:nowrap; }
+  .hm-video-title { font-size:16px; font-weight:800; }
+  .hm-video-open { color:#ff7373; font-size:15px; text-decoration:none; white-space:nowrap; }
   .hm-video-frame { aspect-ratio:16/9; background:#050607; }
   .hm-video-frame iframe { width:100%; height:100%; border:0; }
-  .hm-video-empty { min-height:190px; padding:24px; display:grid; place-items:center; text-align:center; color:#6E7F96; font-size:12px; line-height:1.6; }
+  .hm-video-empty { min-height:190px; padding:24px; display:grid; place-items:center; text-align:center; color:#6E7F96; font-size:15px; line-height:1.6; }
   .hm-video-empty span { display:block; font-size:30px; margin-bottom:8px; }
-  .hm-video-caption { padding:10px 14px; font-size:11px; color:#9BA8B5; }
+  .hm-video-caption { padding:10px 14px; font-size:15px; color:#9BA8B5; }
   .hm-settings { border:1px solid #2A3441; background:#161B22; border-radius:12px; padding:12px 14px; margin:12px 0; }
-  .hm-settings summary { cursor:pointer; font-size:12px; font-weight:800; }
-  .hm-settings-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; color:#9BA8B5; font-size:11px; }
+  .hm-settings summary { cursor:pointer; font-size:15px; font-weight:800; }
+  .hm-settings-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; color:#9BA8B5; font-size:15px; }
   .hm-settings input[type=date], .hm-date-input, .hm-shift-input { background:#0D1117; color:#E6EDF3; border:1px solid #384657; border-radius:8px; padding:7px 9px; }
   .hm-settings button, .hm-dialog button { background:#FF5D3B; border:0; color:white; font-weight:700; padding:8px 11px; border-radius:8px; cursor:pointer; }
   .hm-settings button.secondary, .hm-dialog button.secondary { background:#1C2330; border:1px solid #384657; color:#E6EDF3; }
   .hm-dialog-backdrop { position:fixed; inset:0; z-index:100; background:#000a; display:grid; place-items:center; padding:18px; }
   .hm-dialog { width:min(420px,100%); background:#161B22; border:1px solid #384657; border-radius:16px; padding:18px; box-shadow:0 20px 60px #000a; }
-  .hm-dialog h2 { font-size:17px; margin:0 0 5px; }
-  .hm-dialog p { color:#9BA8B5; font-size:12px; line-height:1.55; }
-  .hm-warning { color:#F59E0B; background:#F59E0B15; border:1px solid #F59E0B44; padding:9px; border-radius:8px; margin:9px 0; font-size:11px; }
+  .hm-dialog h2 { font-size:18px; margin:0 0 5px; }
+  .hm-dialog p { color:#9BA8B5; font-size:15px; line-height:1.55; }
+  .hm-warning { color:#F59E0B; background:#F59E0B15; border:1px solid #F59E0B44; padding:9px; border-radius:8px; margin:9px 0; font-size:15px; }
   .hm-dialog-actions { display:flex; justify-content:flex-end; gap:8px; margin-top:14px; }
   .hm-start-state, .hm-finished { border:1px solid #2DD4BF55; background:#2DD4BF10; border-radius:14px; padding:19px; margin-bottom:14px; color:#B7F6E9; line-height:1.6; }
   .hm-finished { border-color:#4ADE8055; background:#4ADE8010; color:#BDF5CD; }
@@ -199,7 +199,7 @@ const STYLES = `
   @media(max-width:700px) {
     .hm-top { padding:10px 12px; }
     .hm-toprow { align-items:flex-start; flex-direction:column; gap:9px; margin-bottom:9px; }
-    .hm-progress-label { font-size:12px; }
+    .hm-progress-label { font-size:15px; }
     .hm-segments { gap:3px; }
     .hm-segment { height:6px; }
     .hm-layout { display:block; padding:12px; }
@@ -507,8 +507,8 @@ function CurrentPRPlan({ onProgress }) {
           <div className="hm-settings-row"><label htmlFor="hm-race-date">Race day</label><input id="hm-race-date" type="date" value={raceDate} onChange={event => event.target.value && setRaceDate(event.target.value)} /><span>Race date stays fixed while shifting workouts. Change it here when needed.</span></div>
           <div className="hm-settings-row"><button type="button" className="secondary" onClick={resetSchedule}>Reset all workouts to original dates</button></div>
         </details>
-        <div className="hm-info hm-santa-care"><strong>Knee & Shin Care — Daily Habits</strong><div className="hm-knee-grid">{[["Before every run", "5 min dynamic warm-up: leg swings, hip circles, high knees"], ["After every run", "Ice shins/knees 10–15 min if any tenderness"], ["Daily", "Calf raises 3×15 to build shin & knee resilience"], ["Red Flags", "Sharp pain = stop immediately. Dull ache OK, sharp never."]].map(([title, text]) => <div className="hm-knee-card" key={title}><strong>{title}</strong>{text}</div>)}</div><div style={{fontSize:11,marginTop:10}}>Tempo and interval days plus strength work add load. If shin pain lingers 2+ days, swap the quality run for an easy one and check in with a sports medicine pro.</div></div>
-        <div className="hm-info" style={{fontSize:10}}>Check-offs are saved in this browser on this device. This plan contains {planDayCount} individual activity cards.</div>
+        <div className="hm-info hm-santa-care"><strong>Knee & Shin Care — Daily Habits</strong><div className="hm-knee-grid">{[["Before every run", "5 min dynamic warm-up: leg swings, hip circles, high knees"], ["After every run", "Ice shins/knees 10–15 min if any tenderness"], ["Daily", "Calf raises 3×15 to build shin & knee resilience"], ["Red Flags", "Sharp pain = stop immediately. Dull ache OK, sharp never."]].map(([title, text]) => <div className="hm-knee-card" key={title}><strong>{title}</strong>{text}</div>)}</div><div style={{fontSize:15,marginTop:10}}>Tempo and interval days plus strength work add load. If shin pain lingers 2+ days, swap the quality run for an easy one and check in with a sports medicine pro.</div></div>
+        <div className="hm-info" style={{fontSize:15}}>Check-offs are saved in this browser on this device. This plan contains {planDayCount} individual activity cards.</div>
       </main>
       <WeekStretchPlayer week={week.planWeek} title={`Week ${week.planWeek} videos`} videos={videos} index={Math.min(videoIndex, Math.max(0, videos.length - 1))} onIndex={setVideoIndex} open={videoOpen} onToggle={() => setVideoOpen(current => !current)} />
     </div>
@@ -557,7 +557,7 @@ const PLAN_NAMES = { "santa-cruz":"Santa Cruz Half Marathon", current:"Spring Tr
 
 function SiteBar({ plan }) {
   return <header className="hm-sitebar"><div className="hm-sitebar-inner">
-    <Link to="/" className="hm-sitebar-home" aria-label="Back to dortizwills.com home"><ArrowLeft size={15} aria-hidden="true" /><span className="hm-sitebar-mark">DO</span><span className="hm-sitebar-name">Daniel Ortiz-Wills</span></Link>
+    <Link to="/" className="hm-sitebar-home" aria-label="Back to dortizwills.com home"><ArrowLeft size={15} aria-hidden="true" /><span className="hm-sitebar-mark">DO</span><span className="hm-sitebar-name">Danny Ortiz-Wills</span></Link>
     <nav className="hm-sitebar-crumbs" aria-label="Breadcrumb">
       {plan === "list" ? <span aria-current="page">Training plans</span> : <><Link to={PLAN_PATHS.list}>Training plans</Link><span className="hm-sitebar-sep" aria-hidden="true">/</span><span aria-current="page">{PLAN_NAMES[plan]}</span></>}
     </nav>
