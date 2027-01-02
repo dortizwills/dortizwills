@@ -5,10 +5,6 @@
 - Use semantic CSS/Tailwind media-surface tokens for project artwork backgrounds, so white artwork areas can respect theming.
 - Build Hivey case studies from the shared case-study parts, one page component per study, so styling stays consistent and an auth gate can wrap each page later.
 
-- Hidden lab projects live under /lab/* and are not linked from navigation, so they stay unlisted.
-- Keep ARKit scanning in a Capacitor iOS plugin and the viewer in shared Three.js code; browsers cannot access native spatial APIs.
-- Distinguish native triangle meshes, sparse tracking points, and measured photo-assisted shells; never present estimated or synthetic geometry as a completed scan.
-- Render uploaded room images as aspect-correct planes positioned by surface raycasts, not textured furniture boxes.
 - Keep training history in separate browser-storage keys from active training and archive immutable workout/check-off snapshots, so reviewing prior plans never changes the active plan.
 - Keep training-plan selection in one nullable plan ID and share tutorial cards/player across active and archived views, so only one plan expands and tutorial behavior stays consistent.
 - Use Embla with its auto-scroll plugin for the race gallery, so continuous motion, seamless looping and manual snapping share one scroll engine.
