@@ -40,10 +40,10 @@ const AdherePlus = () => {
             <h2 className="text-2xl font-unbounded font-semibold">Background</h2>
           </div>
           <div className="col-span-2 max-sm:col-span-1">
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-editorial-muted leading-relaxed">
               Adhere+, the client of Raborn Media and a healthcare SaaS platform, focused on helping patients follow recovery plans and stay on track with their medications.
             </p>
-            <p className="text-gray-700 leading-relaxed mt-4">
+            <p className="text-editorial-muted leading-relaxed mt-4">
               In this project, I led the UX and web design efforts to answer the client's goals to meet needs of both healthcare professionals and patients — aligning usability, clarity, and trust in a sensitive space.
             </p>
           </div>
@@ -58,32 +58,32 @@ const AdherePlus = () => {
             {/* Research subsection */}
             <div className="mb-6">
               <h3 className="text-xl font-unbounded font-medium mb-4">Research</h3>
-              <p className="text-gray-700 leading-relaxed mb-6">
+              <p className="text-editorial-muted leading-relaxed mb-6">
                 Before jumping into design, I took time to understand the core users. I utilized the client's information as well as gathering research from chatbots and forums; this found a few key pieces for our end user's needs:
               </p>
               
               <div className="space-y-4 mb-6">
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 bg-editorial-fg text-editorial-bg rounded-full flex items-center justify-center flex-shrink-0">
                     <span className="font-unbounded text-lg font-semibold">1</span>
                   </div>
-                  <p className="text-gray-700">Medical Practitioners desire to monitor patients and assess provider performance.</p>
+                  <p className="text-editorial-muted">Medical Practitioners desire to monitor patients and assess provider performance.</p>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 bg-editorial-fg text-editorial-bg rounded-full flex items-center justify-center flex-shrink-0">
                     <span className="font-unbounded text-lg font-semibold">2</span>
                   </div>
-                  <p className="text-gray-700">Patients require assistance to stay consistent with medication schedules and treatment plans.</p>
+                  <p className="text-editorial-muted">Patients require assistance to stay consistent with medication schedules and treatment plans.</p>
                 </div>
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 bg-editorial-fg text-editorial-bg rounded-full flex items-center justify-center flex-shrink-0">
                     <span className="font-unbounded text-lg font-semibold">3</span>
                   </div>
-                  <p className="text-gray-700">Executives desire reducing cost from expensive treatments from disconnections between Patients and Practitioners.</p>
+                  <p className="text-editorial-muted">Executives desire reducing cost from expensive treatments from disconnections between Patients and Practitioners.</p>
                 </div>
               </div>
               
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-editorial-muted leading-relaxed">
                 These insights helped us shape a design that was not only functional but empathetic — reducing friction for each vertical that would use this website.
               </p>
             </div>
@@ -96,36 +96,36 @@ const AdherePlus = () => {
             <h2 className="text-2xl font-unbounded font-semibold">Goals & Strategy</h2>
           </div>
           <div className="col-span-2 max-sm:col-span-1">
-            <p className="text-gray-700 leading-relaxed mb-6">
+            <p className="text-editorial-muted leading-relaxed mb-6">
               After conducting some follow up conversations I uncovered Adhere Plus' core goals:
             </p>
             
             <div className="space-y-4 mb-6">
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 bg-editorial-fg text-editorial-bg rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="font-unbounded text-lg font-semibold">1</span>
                 </div>
-                <p className="text-gray-700">Increase demo bookings for their mobile platform.</p>
+                <p className="text-editorial-muted">Increase demo bookings for their mobile platform.</p>
               </div>
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 bg-editorial-fg text-editorial-bg rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="font-unbounded text-lg font-semibold">2</span>
                 </div>
-                <p className="text-gray-700">Patients require assistance to stay consistent with medication schedules and treatment plans.</p>
+                <p className="text-editorial-muted">Patients require assistance to stay consistent with medication schedules and treatment plans.</p>
               </div>
               <div className="flex items-start gap-4">
-                <div className="w-10 h-10 bg-editorial-fg text-white rounded-full flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 bg-editorial-fg text-editorial-bg rounded-full flex items-center justify-center flex-shrink-0">
                   <span className="font-unbounded text-lg font-semibold">3</span>
                 </div>
-                <p className="text-gray-700">Create a consistent visual style for web and social channels.</p>
+                <p className="text-editorial-muted">Create a consistent visual style for web and social channels.</p>
               </div>
             </div>
             
-            <p className="text-gray-700 leading-relaxed mb-6">
+            <p className="text-editorial-muted leading-relaxed mb-6">
               From Raborn Media's side, this was also a strategic project. We aimed to build long-term trust with the client and create portfolio-quality work we could reference in future pitches.
             </p>
             
-            <p className="text-gray-700 leading-relaxed mb-4">
+            <p className="text-editorial-muted leading-relaxed mb-4">
               Below is the timeline we developed to deliver this project on time.
             </p>
             <img 
@@ -143,10 +143,10 @@ const AdherePlus = () => {
           </div>
           <div className="col-span-2 max-sm:col-span-1">            
             <div className="space-y-6">
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-editorial-muted leading-relaxed">
                 This project had a shorter timeline and lower budget. This led to a few compromises from the ideal design process of this project and we broke it into a few phases:
               </p>
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-editorial-muted leading-relaxed">
                 I did some quick iterations and presented them internally to my managers. After 2 rounds of internal presentations the designs were refined and aligned to match our client's goals, this took just under 2 weeks to produce.
               </p>
               <div className="aspect-video rounded-lg overflow-hidden">
@@ -156,7 +156,7 @@ const AdherePlus = () => {
                   className="w-full h-full object-contain"
                 />
               </div>
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-editorial-muted leading-relaxed">
                 I presented our first round of designs to the client Adhere+, where we received notes on how to course correct and finalize our visual designs and I added some functional prototypes to explain some unique features. This took roughly another week.
               </p>
               <div className="mb-6">
@@ -169,10 +169,10 @@ const AdherePlus = () => {
             </div>  
             <div>
               <div className="space-y-6">
-                <p className="text-gray-700 leading-relaxed">
+                <p className="text-editorial-muted leading-relaxed">
                   After rushing these designs over, the Adhere+ team consulted their C-Suite and deliberated for 4 weeks to ensure all their comments were up to date before our final design corrections and development could begin. <br></br> The main adjustment we had was on the About Us page. I adjusted the final designs based on their comments and made a handoff to our developers, where some additional compromises were made to aid a junior developer deliver the product on time.
                 </p>
-                <p className="text-gray-700 leading-relaxed">
+                <p className="text-editorial-muted leading-relaxed">
                   Below you'll see the solution that we were able to implement.
                 </p>
               </div>
@@ -199,7 +199,7 @@ const AdherePlus = () => {
           </div>
           <div className="col-span-2 max-sm:col-span-1">
             <div className="space-y-6">
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-editorial-muted leading-relaxed">
                 The final homepage designs represent a balance between my design vision and practical development constraints. The responsive designs and interactive elements were primarly implemented in the final design, such as tab navigation, parallax elements, and image interactions.
               </p>
               <div className="bg-designer-gray rounded-lg flex items-center justify-center">
@@ -229,10 +229,10 @@ const AdherePlus = () => {
           </div>
           <div className="col-span-2 max-sm:col-span-1">
             <div className="space-y-6">
-              <p className="text-gray-700 leading-relaxed mb-4">
+              <p className="text-editorial-muted leading-relaxed mb-4">
                 The About Us and How It Works page designs were impacted more during development and QA. I was instructed to conduct some scope reduction and compromises to help Raborn adhere to our agreed schedule with Adhere+.
               </p>
-              <p className="text-gray-700 leading-relaxed mb-4">
+              <p className="text-editorial-muted leading-relaxed mb-4">
                 We made the decision to cut the Whitepages and Evidence pages and include their designs in a future collaboration with Adhere+. Below are some unique elements for those two pages.
               </p>
               <div className="mb-10">
@@ -255,14 +255,14 @@ const AdherePlus = () => {
             <div className="space-y-6">
               <div>
                 <h3 className="text-xl font-unbounded font-medium mb-3">Booking Increases:</h3>
-                <p className="text-gray-700 leading-relaxed">
+                <p className="text-editorial-muted leading-relaxed">
                   Adhere Plus saw an over 20% increase in conversions from site landings over the next 6 months. More importantly, this satisfaction on this initial build was helpful in the perceived value from Raborn Media, which in turn positioned Raborn for completing future projects with Adhere.
                 </p>
               </div>
               
               <div>
                 <h3 className="text-xl font-unbounded font-medium mb-3">Future Roadmap:</h3>
-                <p className="text-gray-700 leading-relaxed">
+                <p className="text-editorial-muted leading-relaxed">
                   Adhere+ now has the ability to focus on their app and potentially leverage Raborn's engineering team on not only web but application development. This was a goal of Raborn to expand into new verticals and Adhere's mobile app would bolster Raborn's portfolio for future new client contracts.
                 </p>
               </div>

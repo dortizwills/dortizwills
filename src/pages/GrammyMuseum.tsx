@@ -30,7 +30,7 @@ const GrammyMuseum = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-1">
             <div className="sticky top-[76px]">
-              <div className="bg-gray-50 rounded-lg p-6">
+              <div className="bg-editorial-card rounded-lg p-6">
                 <div className="flex items-center gap-3 mb-6">
                   <h2 className="text-2xl font-unbounded font-semibold">Project Details</h2>
                 </div>
@@ -38,24 +38,24 @@ const GrammyMuseum = () => {
                 <div className="space-y-6">
                   <div>
                     <h3 className="text-lg font-unbounded font-semibold mb-3">Timeline</h3>
-                    <p className="text-sm text-muted-foreground">6 Weeks Total: 4 weeks for sitewide branding and design system, 2 additional weeks for final designs</p>
+                    <p className="text-sm text-editorial-muted">6 Weeks Total: 4 weeks for sitewide branding and design system, 2 additional weeks for final designs</p>
                   </div>
                   
                   <div>
                     <h3 className="text-lg font-unbounded font-semibold mb-3">Responsibilities</h3>
-                    <p className="text-sm text-muted-foreground">Branding, User flows, Responsive Design, Usability Testing, Prototyping, Project Management</p>
+                    <p className="text-sm text-editorial-muted">Branding, User flows, Responsive Design, Usability Testing, Prototyping, Project Management</p>
                   </div>
                   
                   <div>
                     <h3 className="text-lg font-unbounded font-semibold mb-3">Project Overview</h3>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-editorial-muted">
                       This project focuses on creating an engaging and interactive platform that brings the Grammy Museum MS's rich content to life online. The goal was to create an immersive, educational experience that would engage visitors of all ages and encourage donations and event bookings.
                     </p>
                   </div>
                   
                   <div>
                     <h3 className="text-lg font-unbounded font-semibold mb-3">Results</h3>
-                    <p className="text-sm text-muted-foreground">100% client satisfaction, ~15% boost in ticket sales since July, ~30% increase on Demo Page views</p>
+                    <p className="text-sm text-editorial-muted">100% client satisfaction, ~15% boost in ticket sales since July, ~30% increase on Demo Page views</p>
                   </div>
                 </div>
               </div>
@@ -69,7 +69,7 @@ const GrammyMuseum = () => {
               muted
               loop
               playsInline
-              className="w-full rounded-lg border border-[#F1F1FA]"
+              className="w-full rounded-lg border border-editorial-line"
             >
               Your browser does not support the video tag.
             </video>
@@ -77,22 +77,22 @@ const GrammyMuseum = () => {
             <img 
               src="/lovable-uploads/Grammy Museum/Slide 2.png" 
               alt="Grammy Museum MS Redesign - Slide 2" 
-              className="w-full rounded-lg border border-[#F1F1FA]"
+              className="w-full rounded-lg border border-editorial-line"
             />
             <img 
               src="/lovable-uploads/Grammy Museum/Slide 3.png" 
               alt="Grammy Museum MS Redesign - Slide 3" 
-              className="w-full rounded-lg border border-[#F1F1FA]"
+              className="w-full rounded-lg border border-editorial-line"
             />
             <img 
               src="/lovable-uploads/Grammy Museum/Slide 4.png" 
               alt="Grammy Museum MS Redesign - Slide 4" 
-              className="w-full rounded-lg border border-[#F1F1FA]"
+              className="w-full rounded-lg border border-editorial-line"
             />
             <img 
               src="/lovable-uploads/Grammy Museum/Slide 5.png" 
               alt="Grammy Museum MS Redesign - Slide 5" 
-              className="w-full rounded-lg border border-[#F1F1FA]"
+              className="w-full rounded-lg border border-editorial-line"
             />
           </div>
         </div>

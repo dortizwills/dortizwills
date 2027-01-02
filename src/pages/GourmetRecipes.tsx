@@ -127,7 +127,7 @@ const GourmetRecipes = () => {
           <img 
             src="/lovable-uploads/0cd3c2ec-024b-4849-843e-ff8ac287d9dd.png" 
             alt="Initial Findings" 
-            className="w-full rounded-lg mb-6" 
+            className="w-full bg-editorial-media rounded-lg mb-6" 
           />
         </div>
       </div>
@@ -192,13 +192,13 @@ const GourmetRecipes = () => {
           <p className="mb-4">
              In this version users enter a guided path where complexity is added incrementally. Each step adds another layer of filtration to limit the overwhelming number of quality recipes they can choose for themselves.
           </p>
-          <div className="bg-gray-200 aspect-video rounded-lg flex items-center justify-center mb-4">
+          <div className="bg-editorial-soft aspect-video rounded-lg flex items-center justify-center mb-4">
             <video 
               autoPlay 
               muted 
               loop 
               preload="auto"
-              className="w-full max-h-[580px] object-contain bg-gray-200 rounded-lg"
+              className="w-full max-h-[580px] object-contain bg-editorial-soft rounded-lg"
             >
               <source src="/lovable-uploads/01-blue-apron/guided-filters-left-final.mp4" type="video/mp4" />
             </video>          
@@ -218,13 +218,13 @@ const GourmetRecipes = () => {
           <p className="mb-4">
             Or a single search bar where anything can be added. Users could search for anything in the search bar including time, culinary preferences, diets, and more. All they had to do was include it within their search and watch the results update.
           </p>
-          <div className="bg-gray-200 aspect-video rounded-lg flex items-center justify-center mb-4">
+          <div className="bg-editorial-soft aspect-video rounded-lg flex items-center justify-center mb-4">
           <video 
             autoPlay 
             muted 
             loop 
             preload="auto"
-            className="w-full max-h-[580px] object-contain bg-gray-200 rounded-lg"
+            className="w-full max-h-[580px] object-contain bg-editorial-soft rounded-lg"
           >
             <source src="/lovable-uploads/01-blue-apron/smart-search-right-final.mp4" type="video/mp4" />
           </video>
@@ -247,14 +247,14 @@ const GourmetRecipes = () => {
               <p className="mb-4">
                 In this version users enter a guided path where complexity is added incrementally. Each step adds another layer of filtration to limit the overwhelming number of quality recipes they can choose for themselves.
               </p>
-              <div className="bg-gray-200 aspect-video rounded-lg flex items-center justify-center mb-4">
-                <span className="text-gray-600">Guided Filters Video Placeholder</span>
+              <div className="bg-editorial-soft aspect-video rounded-lg flex items-center justify-center mb-4">
+                <span className="text-editorial-muted">Guided Filters Video Placeholder</span>
               </div>
               <a 
                 href="https://www.figma.com/proto/IdHbqz9qHvX4DQTi0Q279G/Side-Projects?page-id=461%3A210&node-id=525-1027&viewport=2573%2C-4462%2C0.38&t=6T33Qa1oKuBrMMot-1&scaling=min-zoom&starting-point-node-id=525%3A1027&show-proto-sidebar=1" 
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block bg-editorial-fg text-white px-4 py-2 rounded hover:bg-editorial-fg/90 transition-colors"
+                className="inline-block bg-editorial-fg text-editorial-bg px-4 py-2 rounded hover:bg-editorial-fg/90 transition-colors"
               >
                 Guided Filters Prototype Testing 1
               </a>
@@ -264,14 +264,14 @@ const GourmetRecipes = () => {
               <p className="mb-4">
                 Or a single search bar where anything can be added. Users could search for anything in the search bar including time, culinary preferences, diets, and more. All they had to do was include it within their search and watch the results update.
               </p>
-              <div className="bg-gray-200 aspect-video rounded-lg flex items-center justify-center mb-4">
-                <span className="text-gray-600">Smart Search Video Placeholder</span>
+              <div className="bg-editorial-soft aspect-video rounded-lg flex items-center justify-center mb-4">
+                <span className="text-editorial-muted">Smart Search Video Placeholder</span>
               </div>
               <a 
                 href="https://www.figma.com/proto/IdHbqz9qHvX4DQTi0Q279G/Side-Projects?page-id=461%3A210&node-id=621-10070&viewport=2573%2C-4462%2C0.38&t=6T33Qa1oKuBrMMot-1&scaling=min-zoom&starting-point-node-id=621%3A10070&show-proto-sidebar=1" 
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block bg-editorial-fg text-white px-4 py-2 rounded hover:bg-editorial-fg/90 transition-colors"
+                className="inline-block bg-editorial-fg text-editorial-bg px-4 py-2 rounded hover:bg-editorial-fg/90 transition-colors"
               >
                 Smart Search Prototype
               </a>

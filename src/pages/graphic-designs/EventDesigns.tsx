@@ -42,7 +42,7 @@ const EventDesigns = () => {
           <p>20 x 40ft</p>
         </div>
         <div className="col-span-2">
-          <img src="/lovable-uploads/fadb49af-7669-4f52-8d33-95bdb1f64d15.png" alt="Tradeshow Booth" className="w-full rounded-lg" />
+          <img src="/lovable-uploads/fadb49af-7669-4f52-8d33-95bdb1f64d15.png" alt="Tradeshow Booth" className="w-full bg-editorial-media rounded-lg" />
         </div>
       </div>
       
@@ -57,7 +57,7 @@ const EventDesigns = () => {
           <p>3.5 x 7 ft</p>
         </div>
         <div className="col-span-2">
-          <img src="/lovable-uploads/f2b1582c-23fb-41b9-b35f-c77a24bace7a.png" alt="Banner Designs" className="w-full rounded-lg" />
+          <img src="/lovable-uploads/f2b1582c-23fb-41b9-b35f-c77a24bace7a.png" alt="Banner Designs" className="w-full bg-editorial-media rounded-lg" />
         </div>
       </div>
       
@@ -72,7 +72,7 @@ const EventDesigns = () => {
           <p>3.5 x 10ft</p>
         </div>
         <div className="col-span-2">
-          <img src="/lovable-uploads/e434be3c-1b46-4d8d-a1c9-a6c3e842581d.png" alt="Demo Station Designs" className="w-full rounded-lg" />
+          <img src="/lovable-uploads/e434be3c-1b46-4d8d-a1c9-a6c3e842581d.png" alt="Demo Station Designs" className="w-full bg-editorial-media rounded-lg" />
         </div>
       </div>
       
