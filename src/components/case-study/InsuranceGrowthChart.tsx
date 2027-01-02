@@ -11,14 +11,14 @@ const x = (i: number) => L + step * i + step / 2;
 const yRev = (v: number) => T + ph - (v / REV_MAX) * ph;
 const yVen = (v: number) => T + ph - (v / VEN_MAX) * ph;
 
-const GREEN = '#2F9A6E';
-const NAVY = '#1F3A68';
+const GREEN = 'var(--chart-green, #2F9A6E)';
+const NAVY = 'var(--chart-ink, #1F3A68)';
 
 const InsuranceGrowthChart = () => (
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Chart projecting incremental insurance revenue and total vendors per quarter, Q3 2026 through Q4 2028" className="h-auto w-full" style={{ fontFamily: 'Figtree, sans-serif' }}>
     {[0, 30, 60, 90, 120, 150].map((v) => (
       <g key={v}>
-        <line x1={L} x2={W - R} y1={yRev(v)} y2={yRev(v)} stroke="#E3E8EC" />
+        <line x1={L} x2={W - R} y1={yRev(v)} y2={yRev(v)} stroke="var(--chart-grid, #E3E8EC)" />
         <text x={L - 12} y={yRev(v) + 5} textAnchor="end" fontSize="16" fontWeight="700" fill={GREEN}>${v}K</text>
       </g>
     ))}
@@ -33,7 +33,7 @@ const InsuranceGrowthChart = () => (
     {revenue.map((v, i) => (
       <g key={i}>
         <rect x={x(i) - barW / 2} y={yRev(v)} width={barW} height={T + ph - yRev(v)} rx="3" fill={GREEN} />
-        <text x={x(i)} y={yRev(v) + 22} textAnchor="middle" fontSize="16" fontWeight="700" fill="#FFFFFF">${v}K</text>
+        <text x={x(i)} y={yRev(v) + 22} textAnchor="middle" fontSize="16" fontWeight="700" fill="var(--chart-on-green, #FFFFFF)">${v}K</text>
         <text x={x(i)} y={T + ph + 28} textAnchor="middle" fontSize="16" fontWeight="700" fill={NAVY}>{quarters[i]}</text>
       </g>
     ))}

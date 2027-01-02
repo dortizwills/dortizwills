@@ -181,13 +181,13 @@ const CampingApp = () => {
           <img 
             src="/lovable-uploads/7ee7e5de-82c4-4eef-951d-5fad478f3f12.png" 
             alt="Flow 4" 
-            className="w-full rounded-lg mb-6 border border-[#F1F1FA]"
+            className="w-full rounded-lg mb-6 border border-editorial-line"
           />
           <br></br>
           <img 
             src="/lovable-uploads/113eed40-b2fc-4f3c-b070-046f7b0b6f3e.png" 
             alt="Flow 5" 
-            className="w-full rounded-lg mb-6 border border-[#F1F1FA]"
+            className="w-full rounded-lg mb-6 border border-editorial-line"
           />
         </div>
       </div>

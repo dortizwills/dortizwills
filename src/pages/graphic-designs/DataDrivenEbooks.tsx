@@ -65,7 +65,7 @@ const DataDrivenEbooks = () => {
               href="https://go.shopmonkey.io/hubfs/Resources/ebooks/Driven%20by%20Results/Drive-results-for-your-auto-shop_ebook_web.pdf" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-designer-red hover:underline flex items-center"
+              className="text-editorial-accent hover:underline flex items-center"
             >
               View full ebook pdf <span className="ml-1">→</span>
             </a>
@@ -90,7 +90,7 @@ const DataDrivenEbooks = () => {
               href="https://go.shopmonkey.io/hubfs/Resources/ebooks/5%20Automotive%20Service%20Industry%20Trends/5-automotive-trends-ebook.pdf" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-designer-red hover:underline flex items-center"
+              className="text-editorial-accent hover:underline flex items-center"
             >
               View full ebook pdf <span className="ml-1">→</span>
             </a>
@@ -114,7 +114,7 @@ const DataDrivenEbooks = () => {
               href="https://go.shopmonkey.io/hubfs/Resources/ebooks/Ebook%205%20Steps%20to%20Grow%20Your%20Auto%20Shops%20Revenue.pdf" 
               target="_blank" 
               rel="noopener noreferrer"
-              className="text-designer-red hover:underline flex items-center"
+              className="text-editorial-accent hover:underline flex items-center"
             >
               View full ebook pdf <span className="ml-1">→</span>
             </a>

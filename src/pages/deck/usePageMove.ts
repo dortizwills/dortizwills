@@ -177,7 +177,8 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
       }
       draw(ghost.current, card.w, card.h, p * 180);
     }
-    ring.style.opacity = String(1 - smoothBetween(0.1, 0.9, p));
+    // Gone by halfway, when the page's side comes round: it is glass, and the cards would show through its text.
+    ring.style.opacity = String(1 - smoothBetween(0.05, 0.5, p));
     // The fan folds up behind the page and opens again under it.
     latest.current.onProgress(p);
   };

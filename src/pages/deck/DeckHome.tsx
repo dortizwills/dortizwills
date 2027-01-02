@@ -20,6 +20,7 @@ import { fanAngle, mix, PAGE_TURN, type Rect } from './deckMotion';
 import { useDeckIntro } from './useDeckIntro';
 import { originOf, pageRect, usePageMove } from './usePageMove';
 import './deck.css';
+import './deck-pages.css';
 
 const filters: { id: DeckFilter; label: string }[] = [
   { id: 'all', label: 'All' }, { id: 'product', label: 'Product Design' },
@@ -234,7 +235,7 @@ export default function DeckHome() {
     return () => observer.disconnect();
   }, []);
 
-  // ---- Window sheets: next slides the current page away, previous slides the earlier page back on top.
+  // ---- Window sheets: next pushes the current page off to the left, previous brings the earlier page back from there.
   const windowTarget: WindowTarget | undefined = view === 'deck' ? undefined : { view, path: selectedPath };
   const windowKey = windowTarget ? targetKey(windowTarget) : '';
   useEffect(() => {

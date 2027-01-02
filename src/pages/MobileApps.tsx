@@ -42,10 +42,10 @@ const MobileApps = () => {
           <h2 className="text-2xl font-unbounded font-semibold">Overview</h2>
         </div>
         <div className="col-span-2">
-          <p className="text-gray-700 leading-relaxed mb-6">
+          <p className="text-editorial-muted leading-relaxed mb-6">
             These apps are a selection of mobile app designs created as promotional apps for 2 potential investing companies. The focus of each app was to provide a vision and brief demonstration of our agency's services.
           </p>
-          <p className="text-gray-700 leading-relaxed">
+          <p className="text-editorial-muted leading-relaxed">
             Each mobile app was delivered to our CEO who would propose these apps to our prospect to secure additional funding for our agency. Following each project we would debrief on the successes and failures of the presentation.
           </p>
         </div>
@@ -92,13 +92,13 @@ const MobileApps = () => {
           >
             <ToggleGroupItem 
               value="app1" 
-              className="px-6 py-2 bg-white border border-gray-200 hover:bg-gray-50 data-[state=on]:bg-editorial-fg data-[state=on]:text-white w-full"
+              className="px-6 py-2 bg-editorial-card border border-editorial-line hover:bg-editorial-soft data-[state=on]:bg-editorial-fg data-[state=on]:text-editorial-bg w-full"
             >
               App 1: School Safety
             </ToggleGroupItem>
             <ToggleGroupItem 
               value="app2" 
-              className="px-6 py-2 bg-white border border-gray-200 hover:bg-gray-50 data-[state=on]:bg-editorial-fg data-[state=on]:text-white w-full"
+              className="px-6 py-2 bg-editorial-card border border-editorial-line hover:bg-editorial-soft data-[state=on]:bg-editorial-fg data-[state=on]:text-editorial-bg w-full"
             >
               App 2: Pickle Planner
             </ToggleGroupItem>
@@ -120,16 +120,16 @@ const MobileApps = () => {
             </div>  
             <div className="col-span-2">
               {/* paragraph Content */}  
-              <p className="text-gray-700 leading-relaxed mb-4">
+              <p className="text-editorial-muted leading-relaxed mb-4">
                 This project was a proposal, consequently every hour spent was technically unfunded so time was of the essence. Of course there's a lot of pieces working behind the scenes, but here's the gist of the requirements:
               </p>
-              <p className="text-gray-700 leading-relaxed mb-2">
+              <p className="text-editorial-muted leading-relaxed mb-2">
                 <strong>End Goal</strong> – Secure funding from a non-profit during an unprompted meeting.
               </p>
-              <p className="text-gray-700 leading-relaxed mb-2">
+              <p className="text-editorial-muted leading-relaxed mb-2">
                 <strong>Challenges</strong> – Skip user flow diagrams, personas, modernize branding, and rely design intuition.
               </p>
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-editorial-muted leading-relaxed">
                 <strong>My Choices</strong> – Create a rough map of how to simplify the interactions from their existing app, update the UI, and rough prototype to visualize new interactions.
               </p>
             </div>
@@ -141,13 +141,13 @@ const MobileApps = () => {
               <h3 className="text-xl font-unbounded font-medium mb-3">The Presentation</h3>
             </div>
             <div className="col-span-2 max-sm:col-span-1">    
-              <p className="text-gray-700 leading-relaxed mb-6">
+              <p className="text-editorial-muted leading-relaxed mb-6">
                 After 2 iterations, we had a few key changes from their original app
               </p>
               
               <div className="space-y-6">
                 <div>
-                  <p className="text-gray-700 leading-relaxed mb-4">
+                  <p className="text-editorial-muted leading-relaxed mb-4">
                     <strong>1.</strong> Our version in set in dark mode to reduce attention from others, which is especially important when an active shooter is searching for staff/students.
                   </p>
                   <img 
@@ -158,7 +158,7 @@ const MobileApps = () => {
                 </div>
 
                 <div>
-                  <p className="text-gray-700 leading-relaxed mb-4">
+                  <p className="text-editorial-muted leading-relaxed mb-4">
                     <strong>2.</strong> Create consistent actions on each page. Previously users had 3-4 options for where to request help, give status updates, and react to emergencies.
                   </p>
                   <img 
@@ -169,7 +169,7 @@ const MobileApps = () => {
                 </div>
 
                 <div>
-                  <p className="text-gray-700 leading-relaxed mb-4">
+                  <p className="text-editorial-muted leading-relaxed mb-4">
                     <strong>3.</strong> Modernize chats, navigation, statuses, and homepage – Before this redesign the navigation was difficult to locate and distinguish from other actions in app.
                   </p>
                 </div>
@@ -192,10 +192,10 @@ const MobileApps = () => {
               <h3 className="text-xl font-unbounded font-medium mb-3">The Results</h3>
             </div>
             <div className="col-span-2 max-sm:col-span-1">    
-              <p className="text-gray-700 leading-relaxed mb-4">
+              <p className="text-editorial-muted leading-relaxed mb-4">
                 We delivered these designs and explained the benefits of each alteration to our prospect and quickly discovered his funding was not adequate to back our vision.
               </p>
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-editorial-muted leading-relaxed">
                 We instead entered into a verbal agreement that when his non-profit secured funding that we would be able to develop these changes into their app
               </p>
             </div>
@@ -217,16 +217,16 @@ const MobileApps = () => {
             </div>  
             <div className="col-span-2">
               {/* paragraph Content */}  
-              <p className="text-gray-700 leading-relaxed mb-4">
+              <p className="text-editorial-muted leading-relaxed mb-4">
                 This project was an unprompted proposal, consequently every hour spent was technically unfunded so time was of the essence. I was handed branding by our graphic design team and given the following responsibilities:
               </p>
-              <p className="text-gray-700 leading-relaxed mb-2">
+              <p className="text-editorial-muted leading-relaxed mb-2">
                 <strong>End Goal</strong> – Design and demonstrate a pickleball scheduling app from  0→1 for a potential client.
               </p>
-              <p className="text-gray-700 leading-relaxed mb-2">
+              <p className="text-editorial-muted leading-relaxed mb-2">
                 <strong>Overcome Challenges</strong> – Our team was presenting our proposal at an impromptu meeting with no expressed interest from the target client.
               </p>
-              <p className="text-gray-700 leading-relaxed">
+              <p className="text-editorial-muted leading-relaxed">
                 <strong>Deliver A Brand</strong> – Create a visually stunning interface based on other booking apps, modern branding, and rely on design intuition in 2 days. I delivered 2 primary screens and following this I illustrated how they’d be interacted in a short video.
               </p>
             </div>
@@ -238,13 +238,13 @@ const MobileApps = () => {
               <h3 className="text-xl font-unbounded font-medium mb-3">The Changes</h3>
             </div>
             <div className="col-span-2 max-sm:col-span-1">    
-              <p className="text-gray-700 leading-relaxed mb-6">
+              <p className="text-editorial-muted leading-relaxed mb-6">
                 Below are some of the apps I pulled inspiration from alongside the proposed app for our target client
               </p>
               
               <div className="space-y-6">
                 <div>
-                  <p className="text-gray-700 leading-relaxed mb-4">
+                  <p className="text-editorial-muted leading-relaxed mb-4">
                     <strong>1.</strong> I offered 2 versions of the homepage to my director and we decided that version 1 would be more appropriate for this client. Distinct, visible, and concise sections that would help users focus on booking courts and view upcoming events quickly.
 
                   </p>
@@ -256,7 +256,7 @@ const MobileApps = () => {
                 </div>
 
                 <div>
-                  <p className="text-gray-700 leading-relaxed mb-4">
+                  <p className="text-editorial-muted leading-relaxed mb-4">
                     <strong>2.</strong> I increased visibility and flexibility to the booking section. The user’s primary goal is to find a time that fits their needs, by allowing them to interact with the booking section they can see live changes based on the times they choose. The options we chose were based on flexible lengths, reactive start times, and mapped out court locations – because players prefer some courts to others.
                   </p>
                 </div>
@@ -279,7 +279,7 @@ const MobileApps = () => {
               <h3 className="text-xl font-unbounded font-medium mb-3">The Results</h3>
             </div>
             <div className="col-span-2 max-sm:col-span-1">    
-              <p className="text-gray-700 leading-relaxed mb-4">
+              <p className="text-editorial-muted leading-relaxed mb-4">
                 Our CEO pitched these designs alongside our branding and explained the benefits of a personalized booking experience for their members. The target buyer agreed to have further conversations after this initial conversation – no contract was made, but we did secure future meetings to discuss our agency’s potential.
               </p>
             </div>

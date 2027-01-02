@@ -92,7 +92,7 @@ const EmailMarketing = () => {
           {/* Text Based Column */}
           <div className="space-y-4">
             <h3 className="text-xl font-display font-medium">Text Based</h3>
-            <p className="text-gray-600">
+            <p className="text-editorial-muted">
               In order for these news articles to be repeatable between photography heavy content we needed to create a captivating method in displaying text driven emails.
             </p>
             <div className="mt-6">
@@ -107,7 +107,7 @@ const EmailMarketing = () => {
           {/* Article Based Column */}
           <div className="space-y-4">
             <h3 className="text-xl font-display font-medium">Article Based</h3>
-            <p className="text-gray-600">
+            <p className="text-editorial-muted">
               These emails were the highlighted version of Shopmonkey News. These held retention easily since they focused on high performing content like blogs, industry reports, and customer stories.
             </p>
             <div className="mt-6">
@@ -122,7 +122,7 @@ const EmailMarketing = () => {
           {/* Deliverable Based Column */}
           <div className="space-y-4">
             <h3 className="text-xl font-display font-medium">Deliverable Based</h3>
-            <p className="text-gray-600">
+            <p className="text-editorial-muted">
               These emails focused on Shopmonkey's robust offerings of downloadable resources. Viewers enjoyed these articles since they provided action steps in addition to news.
             </p>
             <div className="mt-6">
