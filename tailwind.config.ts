@@ -1,4 +1,3 @@
-
 import type { Config } from "tailwindcss";
 
 export default {
@@ -19,6 +18,19 @@ export default {
 			}
 		},
 		extend: {
+			maxWidth: {
+				// Page content width: 1080 on-screen px, compensating for the root --site-scale zoom
+				content: 'calc(1080px / var(--site-scale, 1))',
+			},
+			screens: {
+				'custom': '680px',
+			},
+			// Sizes as they appear on screen: the root --site-scale zoom shrinks everything, so each is divided by it.
+			// 12px is the smallest text on the site and 44px the largest.
+			fontSize: Object.fromEntries(([
+				['xs', 12, 1.4], ['sm', 13, 1.45], ['base', 14, 1.55], ['lg', 16, 1.6], ['xl', 18, 1.5], ['2xl', 21, 1.35],
+				['3xl', 26, 1.25], ['4xl', 32, 1.2], ['5xl', 40, 1.1], ['6xl', 44, 1.08], ['7xl', 44, 1.05],
+			] as const).map(([name, px, lineHeight]) => [name, [`calc(${px}px / var(--site-scale, 1))`, String(lineHeight)]])),
 			colors: {
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
@@ -63,11 +75,17 @@ export default {
 					border: 'hsl(var(--sidebar-border))',
 					ring: 'hsl(var(--sidebar-ring))'
 				},
-				designer: {
-					red: '#2037C9',
-					gray: '#D2D4FF',
-					darkgray: '#333333',
-					accent: '#00BFA5'
+				// The defaults are the light standalone pages; deck-pages.css turns them dark inside the deck window.
+				editorial: {
+					media: 'hsl(var(--editorial-media))',
+					bg: 'rgb(var(--ed-bg, 244 245 242) / <alpha-value>)',
+					fg: 'rgb(var(--ed-fg, 23 33 27) / <alpha-value>)',
+					muted: 'var(--ed-muted, #535F58)',
+					accent: 'var(--ed-accent, #4A614C)',
+					line: 'var(--ed-line, #D9DDD5)',
+					soft: 'var(--ed-soft, #E8EBE5)',
+					card: 'var(--ed-card, #FAFBF9)',
+					gold: '#B8954F'
 				}
 			},
 			backgroundImage: {
@@ -102,8 +120,12 @@ export default {
 				'accordion-up': 'accordion-up 0.2s ease-out'
 			},
 			fontFamily: {
-				'display': ['Lexend', 'sans-serif'],
-				'sans': ['DM Sans', 'sans-serif']
+				'heading': ['Outfit', 'sans-serif'],
+				'body': ['Figtree', 'sans-serif'],
+				'display': ['Outfit', 'sans-serif'],
+				'sans': ['Figtree', 'sans-serif'],
+				'unbounded': ['Outfit', 'sans-serif'],
+				'hand': ['Caveat', 'cursive']
 			}
 		}
 	},

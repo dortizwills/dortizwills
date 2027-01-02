@@ -25,7 +25,7 @@ const NotFound = () => {
         </p>
         <Link 
           to="/" 
-          className="bg-designer-red hover:bg-red-600 text-white font-medium py-3 px-8 rounded-md transition-colors"
+          className="bg-editorial-fg hover:bg-editorial-fg/90 text-white font-medium py-3 px-8 rounded-md transition-colors"
         >
           Back to Home
         </Link>

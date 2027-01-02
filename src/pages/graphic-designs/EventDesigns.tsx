@@ -32,7 +32,7 @@ const EventDesigns = () => {
       relatedProjects={relatedProjects}
     >      
       {/* Tradeshow Booth Designs */}
-      <div className="grid grid-cols-3 gap-8 mb-10">
+      <div className="grid grid-cols-1 md:grid-cols-3 mb-16 gap-8" style={{marginBottom: '2rem'}}>
         <div className="col-span-1">
           <h2 className="text-2xl font-display font-semibold mb-4">Tradeshow Booth Designs</h2>
           <p className="mb-3">
@@ -42,12 +42,12 @@ const EventDesigns = () => {
           <p>20 x 40ft</p>
         </div>
         <div className="col-span-2">
-          <img src="/lovable-uploads/fadb49af-7669-4f52-8d33-95bdb1f64d15.png" alt="Tradeshow Booth" className="w-full rounded-lg" />
+          <img src="/lovable-uploads/fadb49af-7669-4f52-8d33-95bdb1f64d15.png" alt="Tradeshow Booth" className="w-full bg-editorial-media rounded-lg" />
         </div>
       </div>
       
       {/* Banner Designs */}
-      <div className="grid grid-cols-3 gap-8 mb-10">
+      <div className="grid grid-cols-1 md:grid-cols-3 mb-16 gap-8" style={{marginBottom: '2rem'}}>
         <div className="col-span-1">
           <h2 className="text-2xl font-display font-semibold mb-4">Banner Designs</h2>
           <p className="mb-3">
@@ -57,12 +57,12 @@ const EventDesigns = () => {
           <p>3.5 x 7 ft</p>
         </div>
         <div className="col-span-2">
-          <img src="/lovable-uploads/f2b1582c-23fb-41b9-b35f-c77a24bace7a.png" alt="Banner Designs" className="w-full rounded-lg" />
+          <img src="/lovable-uploads/f2b1582c-23fb-41b9-b35f-c77a24bace7a.png" alt="Banner Designs" className="w-full bg-editorial-media rounded-lg" />
         </div>
       </div>
       
       {/* Demo Station Designs */}
-      <div className="grid grid-cols-3 gap-8 mb-10">
+      <div className="grid grid-cols-1 md:grid-cols-3 mb-16 gap-8" style={{marginBottom: '2rem'}}>
         <div className="col-span-1">
           <h2 className="text-2xl font-display font-semibold mb-4">Demo Station Designs</h2>
           <p className="mb-3">
@@ -72,12 +72,12 @@ const EventDesigns = () => {
           <p>3.5 x 10ft</p>
         </div>
         <div className="col-span-2">
-          <img src="/lovable-uploads/e434be3c-1b46-4d8d-a1c9-a6c3e842581d.png" alt="Demo Station Designs" className="w-full rounded-lg" />
+          <img src="/lovable-uploads/e434be3c-1b46-4d8d-a1c9-a6c3e842581d.png" alt="Demo Station Designs" className="w-full bg-editorial-media rounded-lg" />
         </div>
       </div>
       
       {/* Stationary Deliverables */}
-      <div className="grid grid-cols-3 gap-8 mb-10">
+      <div className="grid grid-cols-1 md:grid-cols-3 mb-16 gap-8" style={{marginBottom: '2rem'}}>
         <div className="col-span-1">
           <h2 className="text-2xl font-display font-semibold mb-4">Stationary Deliverables</h2>
           <p className="mb-3">
@@ -96,7 +96,7 @@ const EventDesigns = () => {
       </div>
       
       {/* Collateral in Context */}
-      <div className="grid grid-cols-3 gap-8 mb-10">
+      <div className="grid grid-cols-1 md:grid-cols-3 mb-16 gap-8" style={{marginBottom: '2rem'}}>
         <div className="col-span-1">
           <h2 className="text-2xl font-display font-semibold mb-4">Collateral in Context</h2>
           <p className="mb-3">
@@ -112,7 +112,7 @@ const EventDesigns = () => {
       </div>
       
       {/* Key Results */}
-      <div className="grid grid-cols-3 gap-8 mb-10">
+      <div className="grid grid-cols-1 md:grid-cols-3 mb-16 gap-8" style={{marginBottom: '2rem'}}>
         <div className="col-span-1">
           <h2 className="text-2xl font-display font-semibold mb-4">Key Results</h2>
         </div>
