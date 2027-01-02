@@ -34,7 +34,8 @@ export function originOf(stage: HTMLElement) {
   const box = stage.getBoundingClientRect();
   return { x: box.left / zoom, y: box.top / zoom };
 }
-const cardFor = (stage: HTMLElement, path: string) => stage.querySelector<HTMLElement>(`.deck-card[data-project-path="${path}"]`);
+/** A short filter repeats its cards: the one hovering rolled to the front comes first. */
+const cardFor = (stage: HTMLElement, path: string) => stage.querySelector<HTMLElement>(`.deck-card[data-project-path="${path}"][data-rolled-to=true]`) ?? stage.querySelector<HTMLElement>(`.deck-card[data-project-path="${path}"]`);
 /** The top card's place, whichever way the wheel is turned. */
 function cardRect(stage: HTMLElement, path: string): Rect | null {
   const card = cardFor(stage, path);
@@ -49,7 +50,7 @@ const IN_SLOT_DEG = 12;
 function cardAsSeen(stage: HTMLElement, path: string): (Rect & { tilt: number }) | null {
   const card = cardFor(stage, path);
   const face = card?.querySelector<HTMLElement>('.deck-card-face');
-  if (!card || !face || !card.classList.contains('is-front')) return null;
+  if (!card || !face || !(card.classList.contains('is-front') || card.dataset.rolledTo === 'true')) return null;
   const tilt = parseFloat(card.style.getPropertyValue('--deck-angle')) || 0;
   if (Math.abs(tilt) > IN_SLOT_DEG) return null;
   const zoom = zoomOf(stage);
@@ -100,6 +101,7 @@ export function usePageMove({ stageRef, radius, path, expanded, closing, startsO
     const copy = document.createElement('div');
     copy.className = `${card.className} deck-ghost`;
     copy.setAttribute('aria-hidden', 'true');
+    copy.dataset.rolledTo = card.dataset.rolledTo ?? 'false';
     copy.style.width = `${card.offsetWidth}px`;
     copy.style.height = `${card.offsetHeight}px`;
     copy.style.setProperty('--deck-grown', card.style.getPropertyValue('--deck-grown') || '1');

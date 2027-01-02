@@ -15,6 +15,7 @@ import { caseStudyContent, pageContent } from './deckContent';
 import { DeckWheel, type DeckWheelHandle } from './DeckWheel';
 import { cardPose, WHEEL, wheelCopies, type DeckMotion } from './deckWheel';
 import { useDeckWheel } from './useDeckWheel';
+import { useWheelPeek } from './useWheelPeek';
 import { fanAngle, mix, PAGE_TURN, type Rect } from './deckMotion';
 import { useDeckIntro } from './useDeckIntro';
 import { originOf, pageRect, usePageMove } from './usePageMove';
@@ -162,15 +163,25 @@ export default function DeckHome() {
     stage.style.setProperty('--deck-shown', shown.toFixed(3));
     // Landing starts the View project button's jiggle, and lets cards pop up on hover again.
     stage.dataset.landed = String(landed);
-    stage.querySelectorAll<HTMLElement>('.deck-ring .deck-card').forEach((element, slot) => {
-      const { angle, scale, size, layer, visible } = cardPose(slot, position, places.length, grown);
-      element.style.setProperty('--deck-angle', `${fanAngle(angle, fanOpen.current).toFixed(3)}deg`);
+    const cards = Array.from(stage.querySelectorAll<HTMLElement>('.deck-ring .deck-card'));
+    const rest = cards.map((_, slot) => cardPose(slot, position, places.length, grown));
+    // Hovering a card shows the wheel rolled round to it.
+    const rolled = peek.view(position, grown, rest.map(pose => pose.offset), landed);
+    const front = peek.atFront();
+    cards.forEach((element, slot) => {
+      const { angle, scale, size, layer, visible } = cardPose(slot, rolled.position, places.length, rolled.grown);
+      const turned = angle + rolled.part(rest[slot].offset);
+      element.style.setProperty('--deck-angle', `${fanAngle(turned, fanOpen.current).toFixed(3)}deg`);
       element.style.setProperty('--deck-scale', scale.toFixed(4));
       element.style.setProperty('--deck-grown', size.toFixed(3));
+      element.style.setProperty('--spot-turn', `${(rest[slot].angle - turned).toFixed(3)}deg`);
+      element.style.setProperty('--spot-scale', rest[slot].scale.toFixed(4));
       element.style.zIndex = String(layer);
       element.style.visibility = visible ? 'visible' : 'hidden';
+      element.dataset.rolledTo = String(slot === front);
     });
   };
+  const peek = useWheelPeek({ stageRef, reduced: reducedMotion, repaint: () => { if (lastPaint.current) paintDeck(lastPaint.current.motion, lastPaint.current.landed); } });
   const wheel = useDeckWheel({
     deckKey, count: deckCards.length, index: frontIndex, instant: () => (expanded && !opening) || reducedMotion(), paint: paintDeck,
     onIndex: index => {
@@ -299,6 +310,22 @@ export default function DeckHome() {
     open(path);
   };
   /** A card opens its project, or its page for the About/Contact cards. */
+  /** The wheel takes over from hovering and goes on to card `slot`, from exactly where the cards are shown. */
+  const settleOn = (slot: number) => {
+    const now = lastPaint.current?.motion;
+    if (slot < 0 || !now) return;
+    const offsets = places.map((_, i) => cardPose(i, now.position, places.length, now.grown).offset);
+    const rolled = peek.view(now.position, now.grown, offsets, true);
+    peek.release();
+    wheel.settleAt(Math.round(now.position + offsets[slot]), rolled.position, rolled.grown);
+  };
+  const settleRolled = useRef(() => {});
+  settleRolled.current = () => settleOn(peek.atFront());
+  /** A click on a card beside the top one: opens it if hovering has brought it to the front, otherwise turns the wheel to it. */
+  const pickCard = (card: DeckCard, slot: number) => {
+    if (slot === peek.atFront()) openCard(card);
+    settleOn(slot);
+  };
   const openCard = (card: DeckCard) => { if (card.page) openPage(card.page); else open(card.path); };
   const chooseFilter = (next: DeckFilter) => {
     const first = filterDeck(deckProjects, next)[0]?.path ?? '';
@@ -439,6 +466,8 @@ export default function DeckHome() {
       if (event.ctrlKey || (vertical && !onWheelBand && page.scrollHeight > page.clientHeight + PAGE_SCROLL_PX)) return;
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 34 : event.deltaMode === 2 ? 180 : 1;
+      // Scrolling carries on from the card the wheel has rolled to.
+      settleRolled.current();
       wheel.scroll((vertical ? event.deltaY : event.deltaX) * unit);
     };
     // Touch: the cards follow the finger, left for the next card and right for the previous.
@@ -540,12 +569,13 @@ export default function DeckHome() {
           data-active-path={front?.path} data-selected-path={selectedPath} data-expanded={expanded} data-view={view}>
           {/* Always in deck order; paintDeck places each card round the wheel. */}
           <div className="deck-ring">
-          {places.map(({ card, index, key }) => {
+          {places.map(({ card, index, key }, slot) => {
             const isFront = index === frontIndex;
             const behind = Math.min((index - frontIndex + deckCards.length) % deckCards.length, (frontIndex - index + deckCards.length) % deckCards.length);
             return <article key={key}
               className={`deck-card deck-${card.category} ${isFront ? 'is-front' : ''}`} aria-hidden={!isFront || expanded} data-project-path={card.path}
-              onClick={!isFront && !expanded ? () => { if (!suppressClick.current) setSelectedPath(card.path); } : undefined}>
+              onClick={!expanded ? () => { if (!suppressClick.current && (!isFront || slot === peek.atFront())) pickCard(card, slot); } : undefined}>
+              <div className="deck-card-spot" aria-hidden="true" />
               <div className="deck-card-face">
                 <div className="deck-card-header"><span className="deck-window-dots"><i /><i /><i /></span><span className="deck-window-title">{card.meta}</span></div>
                 <div className="deck-card-body">
@@ -560,6 +590,8 @@ export default function DeckHome() {
                   <div className="deck-card-caption">
                     {isFront ? <h1>{card.title}</h1> : <h2>{card.title}</h2>}
                     {isFront && <Button variant="ghost" className="deck-view" tabIndex={expanded ? -1 : undefined} aria-label={`${viewLabel(card)}: ${card.title}`} onClick={() => { if (!suppressClick.current) openCard(card); }}>{viewLabel(card)}<ArrowRight aria-hidden="true" /></Button>}
+                    {/* Rolled to the front by hovering, a card looks just like the top one. Clicking anywhere on it opens it. */}
+                    {!isFront && <span className="deck-view" aria-hidden="true">{viewLabel(card)}<ArrowRight /></span>}
                   </div>
                 </div>
                 {/* The whole card opens too; the View button is the one keyboards and screen readers use. */}

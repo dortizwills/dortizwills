@@ -47,6 +47,8 @@ export function nearestTurn(position: number, index: number, count: number): num
 export const wheelCopies = (count: number) => (count ? Math.ceil((2 * WHEEL.inView + 1) / count) : 0);
 
 export interface CardPose {
+  /** Places from the top of the wheel, negative to the left. */
+  offset: number;
   /** Degrees round the wheel: 0 is the top, positive is to the right. */
   angle: number;
   scale: number;
@@ -63,7 +65,7 @@ export function cardPose(slot: number, position: number, total: number, grown: G
   const offset = mod(slot - position + total / 2, total) - total / 2;
   const away = Math.abs(offset);
   const size = grown.find(card => Math.abs(card.at - position - offset) < 0.01)?.size ?? 0;
-  return { angle: offset * degrees + Math.sign(offset) * room * smooth(away), scale: others + (1 - others) * size, size, layer: 30 - Math.round(away * 2), visible: away < inView };
+  return { offset, angle: offset * degrees + Math.sign(offset) * room * smooth(away), scale: others + (1 - others) * size, size, layer: 30 - Math.round(away * 2), visible: away < inView };
 }
 
 /** Critically damped spring: eases in and out, never overshoots, and takes a new target mid-move without a jolt. */

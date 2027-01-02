@@ -193,18 +193,18 @@
 .deck-card-face { position:relative; width:100%; height:100%; overflow:hidden; border:1px solid var(--deck-border); border-radius:10px; background:var(--deck-paper);
   box-shadow:5px 7px 0 color-mix(in srgb, var(--project-color) 55%, #000),var(--deck-shadow);
   transform:scale(var(--deck-scale, 1)); transition:scale var(--deck-rise),translate var(--deck-rise),box-shadow var(--deck-rise); }
-.deck-card.is-front .deck-card-face { box-shadow:5px 7px 0 color-mix(in srgb, var(--project-color) 55%, #000),var(--deck-shadow-top); }
+.deck-card:is(.is-front,[data-rolled-to=true]) .deck-card-face { box-shadow:5px 7px 0 color-mix(in srgb, var(--project-color) 55%, #000),var(--deck-shadow-top); }
 /* A small card's box is still full size, so only its face takes the pointer. */
 .deck-card:not(.is-front) { pointer-events:none; }
 .deck-stage:not([data-expanded=true]) .deck-card-face { pointer-events:auto; }
-/* Hover: the card pops up out of the wheel, away from its middle. Only once the wheel has stopped, so nothing jumps while it turns. */
+/* Hover: a card beside the top one rolls the wheel round to it (useWheelPeek), and the top card rises. Only once the wheel has stopped. */
 @media(hover:hover) {
-  /* It comes to the front at once, and sinks back between its neighbours as it settles. */
-  .deck-stage[data-landed=true] .deck-card { transition:z-index 650ms linear; }
-  .deck-stage[data-landed=true] .deck-card:hover { z-index:45 !important; transition-duration:0s; }
-  .deck-stage[data-landed=true] .deck-card:hover .deck-card-face { scale:calc(1 + .18 / var(--others, .58)); translate:0 -7%; }
-  .deck-stage[data-landed=true] .deck-card.is-front:hover .deck-card-face { scale:1.1; translate:0 calc(-5% - 8px); }
+  .deck-stage[data-landed=true]:not([data-rolled=true]) .deck-card.is-front:hover .deck-card-face { scale:1.1; translate:0 calc(-5% - 8px); }
 }
+/* The pointer follows the cards' places before the wheel rolled, so a card never slips out from under it. */
+.deck-card-spot { position:absolute; inset:0; transform:translateY(var(--ring-r)) rotate(var(--spot-turn, 0deg)) translateY(calc(var(--ring-r) * -1)) scale(var(--spot-scale, 1)); pointer-events:none; }
+.deck-stage:not([data-expanded=true]) .deck-card-spot { pointer-events:auto; }
+.deck-stage .deck-card:not(.is-front,[data-rolled-to=true]) .deck-card-face,.deck-stage[data-rolled=true] .deck-card.is-front .deck-card-face,.deck-stage[data-rolled=true] .deck-card.is-front .deck-card-face * { pointer-events:none; }
 /* Touch: the cards follow sideways swipes; vertical swipes still scroll the page. */
 .deck-stage:not(.is-expanded) { touch-action:pan-y; }
 /* Behind an open window the cards are hidden; usePageMove fades them on the way there and back. */
@@ -227,15 +227,16 @@
 .portfolio-deck .deck-view:not(.deck-embedded *),.portfolio-deck .deck-view:not(.deck-embedded *):hover { position:relative; z-index:2; flex:none; height:40px; padding:0 16px; gap:8px; border-radius:999px; background:var(--project-ink); color:var(--project-color); font-size:var(--deck-type-m); font-weight:700; }
 .portfolio-deck .deck-view:not(.deck-embedded *):focus-visible { outline-color:var(--project-ink); }
 .deck-view { opacity:var(--deck-grown, 1); }
+span.deck-view { display:none; align-items:center; white-space:nowrap; } .deck-card[data-rolled-to=true] span.deck-view { display:inline-flex; }
 .deck-view svg { width:16px; height:16px; transition:translate 250ms var(--deck-ease); }
 .deck-view:hover svg { translate:3px 0; }
-.deck-stage[data-landed=true] .deck-view { animation:deck-jiggle 900ms ease-in-out 120ms; }
+.deck-stage[data-landed=true] button.deck-view { animation:deck-jiggle 900ms ease-in-out 120ms; }
 @keyframes deck-jiggle { 0%,100% { transform:none; } 12% { transform:rotate(-5deg) scale(1.06); } 28% { transform:rotate(5deg) scale(1.08); } 44% { transform:rotate(-4deg) scale(1.06); } 60% { transform:rotate(3deg) scale(1.03); } 78% { transform:rotate(-1.5deg); } }
 .deck-card-caption h1,.deck-card-caption h2 { font-size:var(--card-title, clamp(var(--deck-type-l), 3.1cqw, var(--deck-type-xl))); line-height:1.2; font-weight:600; margin:0; letter-spacing:0; }
 /* Smaller cards carry larger type, so it is still 12px or more on screen. It eases to its new size as the card reaches the top. */
 .deck-card .deck-window-title,.deck-card-caption :is(h1,h2) { transition:font-size 500ms var(--deck-ease); }
-.deck-card:not(.is-front) .deck-window-title { font-size:max(var(--deck-type-m), var(--deck-type-s) / var(--others, .58)); }
-.deck-card:not(.is-front) .deck-card-caption h2 { font-size:max(var(--card-title, clamp(var(--deck-type-l), 3.1cqw, var(--deck-type-xl))), var(--deck-type-s) / var(--others, .58)); }
+.deck-card:not(.is-front,[data-rolled-to=true]) .deck-window-title { font-size:max(var(--deck-type-m), var(--deck-type-s) / var(--others, .58)); }
+.deck-card:not(.is-front,[data-rolled-to=true]) .deck-card-caption h2 { font-size:max(var(--card-title, clamp(var(--deck-type-l), 3.1cqw, var(--deck-type-xl))), var(--deck-type-s) / var(--others, .58)); }
 .deck-open-preview { position:absolute; inset:var(--deck-bar-h) 0 0; }
 
 /* Description under the bar while the navigation is collapsed: it waits for the cards to settle, then takes 800ms to appear. */
@@ -386,7 +387,7 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .portfolio-deck .deck-see-more:not(.deck-embedded *),.deck-see-more :is(svg,span),.deck-list-wrap::after,.deck-motion svg,.deck-layout,.deck-filters-fold,.deck-sidebar .deck-nav,.deck-sidebar .deck-nav-label,.deck-sidebar .deck-collapse-label,.deck-sidebar .deck-link-label,.portfolio-deck .deck-sidebar .deck-nav-item,.portfolio-deck .deck-sidebar .deck-collapse,.deck-sidebar .deck-pages-nav,.portfolio-deck .deck-sidebar .deck-pages-nav a,.deck-stage,.deck-card,.deck-card-face,.deck-window-title,.deck-card-caption :is(h1,h2),.deck-wheel-handle,.deck-sidebar,.deck-project-list,.deck-card-header,.deck-pager-label,.deck-pager-arrow { transition:none; }
-  .deck-sheets > .deck-sheet,.deck-pager,.deck-description,.deck-stage[data-landed=true] .deck-view { animation:none; }
+  .deck-sheets > .deck-sheet,.deck-pager,.deck-description,.deck-stage[data-landed=true] button.deck-view { animation:none; }
   .deck-window,.deck-window.deck-layer,.portfolio-deck .deck-peek:not(.deck-embedded *) { transition:none; animation:none; }
 }
 
